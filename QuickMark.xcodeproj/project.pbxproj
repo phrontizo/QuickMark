@@ -430,23 +430,23 @@
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
 					068CEFDEFEFF5BFAF7169E9D = {
-						DevelopmentTeam = SC2Z4R6ETB;
+						DevelopmentTeam = U43DUH8DPY;
 						ProvisioningStyle = Automatic;
 					};
 					8F92A9919B4E821B3F91E453 = {
-						DevelopmentTeam = SC2Z4R6ETB;
+						DevelopmentTeam = U43DUH8DPY;
 						ProvisioningStyle = Automatic;
 					};
 					B85FFBA54E4768FA892422DD = {
-						DevelopmentTeam = SC2Z4R6ETB;
+						DevelopmentTeam = U43DUH8DPY;
 						ProvisioningStyle = Automatic;
 					};
 					C56F086387193D1662C234B4 = {
-						DevelopmentTeam = SC2Z4R6ETB;
+						DevelopmentTeam = U43DUH8DPY;
 						ProvisioningStyle = Automatic;
 					};
 					EB70D779CBD93150B865048E = {
-						DevelopmentTeam = SC2Z4R6ETB;
+						DevelopmentTeam = U43DUH8DPY;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -688,7 +688,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = SC2Z4R6ETB;
+				DEVELOPMENT_TEAM = U43DUH8DPY;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -834,7 +834,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = SC2Z4R6ETB;
+				DEVELOPMENT_TEAM = U43DUH8DPY;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -911,6 +911,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = QuickMark/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -926,6 +927,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = QuickMark/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
