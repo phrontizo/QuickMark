@@ -18,13 +18,13 @@ enum MxGraphHelper {
     </script>
     """
 
-    /// Evaluates to the `[width, height]` of the rendered diagram and its tab bar in
-    /// points, or null if it isn't there yet. Measures the elements because the
+    /// Evaluates to the `[width, height]` of the rendered diagram (or its error message)
+    /// and the tab bar in points, or null if it isn't there yet. Measures the elements because the
     /// document is never smaller than the viewport.
     static let measureScript = """
     (function() {
         var diagram = document.querySelector(".mxgraph");
-        if (!diagram || !diagram.querySelector("svg")) return null;
+        if (!diagram || !diagram.querySelector("svg, .drawio-error")) return null;
         var box = diagram.getBoundingClientRect();
         var tab = document.querySelector(".drawio-tab:last-child");
         var tabsRight = tab ? Math.min(tab.getBoundingClientRect().right, window.innerWidth) : 0;
@@ -42,6 +42,7 @@ enum MxGraphHelper {
     /// 2. HTML-attribute-escape the JSON string (escape &, <, >, and ")
     static func drawioDiv(xml: String) -> String {
         let config: [String: Any] = [
+            "dark-mode": "auto",
             "highlight": "#0000ff",
             "nav": true,
             "resize": true,
@@ -83,8 +84,10 @@ enum MxGraphHelper {
             white-space: nowrap; color: #666; font-size: 12px;
         }
         .drawio-tab.active { color: #1a1a1a; border-bottom-color: #0969da; font-weight: 600; }
+        .drawio-error { margin: 0; padding: 20px; color: #656d76; font: 13px -apple-system, system-ui, sans-serif; }
         @media (prefers-color-scheme: dark) {
             body { background: #0d1117; }
+            .drawio-error { color: #8b949e; }
             .drawio-tabs { background: #161b22; border-color: #30363d; }
             .drawio-tab { color: #8b949e; }
             .drawio-tab.active { color: #e6edf3; border-bottom-color: #58a6ff; }
@@ -115,18 +118,26 @@ enum MxGraphHelper {
                 }
             }
             el.innerText = "";
-            GraphViewer.createViewerForElement(el, function(viewer) {
-                if (diagrams.length <= 1) return;
-                tabBar.addEventListener("click", function(e) {
-                    var tab = e.target.closest(".drawio-tab");
-                    if (!tab) return;
-                    var page = parseInt(tab.getAttribute("data-page"), 10);
-                    viewer.selectPage(page);
-                    var tabs = tabBar.querySelectorAll(".drawio-tab");
-                    for (var j = 0; j < tabs.length; j++)
-                        tabs[j].classList.toggle("active", j === page);
+            try {
+                GraphViewer.createViewerForElement(el, function(viewer) {
+                    if (diagrams.length <= 1) return;
+                    tabBar.addEventListener("click", function(e) {
+                        var tab = e.target.closest(".drawio-tab");
+                        if (!tab) return;
+                        var page = parseInt(tab.getAttribute("data-page"), 10);
+                        viewer.selectPage(page);
+                        var tabs = tabBar.querySelectorAll(".drawio-tab");
+                        for (var j = 0; j < tabs.length; j++)
+                            tabs[j].classList.toggle("active", j === page);
+                    });
                 });
-            });
+            } catch (e) {
+                console.error("Draw.io viewer initialization failed:", e);
+                var message = document.createElement("p");
+                message.className = "drawio-error";
+                message.textContent = "This draw.io diagram can't be displayed: " + (e.message || e);
+                el.replaceChildren(message);
+            }
         })();
         </script>
         </body>
