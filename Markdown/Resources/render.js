@@ -163,6 +163,53 @@
         return;
     }
 
+    // --- In-page links ---
+    // The <base> tag makes "#section" resolve against the document's directory, so
+    // following these links natively would leave the page.
+
+    function scrollToTarget(target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        // Delay highlight until scroll finishes (no scrollend in WebKit,
+        // so poll until scroll position stabilises, max 3 seconds)
+        var lastY = -1;
+        var pollCount = 0;
+        var poll = setInterval(function() {
+            var curY = window.scrollY;
+            if (curY === lastY || ++pollCount >= 60) {
+                clearInterval(poll);
+                target.classList.remove("targeted");
+                void target.offsetWidth;
+                target.classList.add("targeted");
+                target.addEventListener("animationend", function() {
+                    target.classList.remove("targeted");
+                }, { once: true });
+            }
+            lastY = curY;
+        }, 50);
+    }
+
+    // Finds the element for a link fragment: a footnote id, or a heading by its
+    // GitHub-style slug (ours carry a "heading-" prefix).
+    function findAnchor(fragment) {
+        try { fragment = decodeURIComponent(fragment); } catch (e) {}
+        var ids = [fragment, "heading-" + fragment, "heading-" + fragment.toLowerCase()];
+        for (var i = 0; i < ids.length; i++) {
+            var el = document.getElementById(ids[i]);
+            if (el && el !== contentEl && contentEl.contains(el)) return el;
+        }
+        return null;
+    }
+
+    contentEl.addEventListener("click", function(e) {
+        var link = e.target.closest("a[href^='#']");
+        if (!link) return;
+        e.preventDefault();
+        var fragment = link.getAttribute("href").slice(1);
+        var target = findAnchor(fragment);
+        if (target) scrollToTarget(target);
+        else if (!fragment || fragment.toLowerCase() === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
     // --- Table of Contents ---
     (function() {
         var tocEl = document.getElementById("toc");
@@ -228,28 +275,8 @@
             var link = e.target.closest("a");
             if (!link) return;
             e.preventDefault();
-            var targetId = link.getAttribute("href").slice(1);
-            var target = document.getElementById(targetId);
-            if (target) {
-                target.scrollIntoView({ behavior: "smooth" });
-                // Delay highlight until scroll finishes (no scrollend in WebKit,
-                // so poll until scroll position stabilises, max 3 seconds)
-                var lastY = -1;
-                var pollCount = 0;
-                var poll = setInterval(function() {
-                    var curY = window.scrollY;
-                    if (curY === lastY || ++pollCount >= 60) {
-                        clearInterval(poll);
-                        target.classList.remove("targeted");
-                        void target.offsetWidth;
-                        target.classList.add("targeted");
-                        target.addEventListener("animationend", function() {
-                            target.classList.remove("targeted");
-                        }, { once: true });
-                    }
-                    lastY = curY;
-                }, 50);
-            }
+            var target = document.getElementById(link.getAttribute("href").slice(1));
+            if (target) scrollToTarget(target);
         });
 
         // Resize drag
@@ -276,7 +303,8 @@
 
     // --- RTL detection ---
     (function() {
-        var rtlPattern = /[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u0780-\u07FF\u0800-\u085F\u08A0-\u08FF]/;
+        // Hebrew to Arabic Extended-A, then the Hebrew and Arabic presentation forms
+        var rtlPattern = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
         // Sample the first meaningful text content
         var walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT, null, false);
         var rtlCount = 0, ltrCount = 0, sampled = 0;

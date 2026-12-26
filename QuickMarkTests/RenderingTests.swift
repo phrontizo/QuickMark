@@ -39,9 +39,10 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     // MARK: - Helpers
 
     /// Builds HTML, loads it in WKWebView, waits for navigation to finish.
-    private func loadMarkdown(_ markdown: String) throws {
+    private func loadMarkdown(_ markdown: String, baseHref: String? = nil, initialAnchor: String? = nil) throws {
         let bundle = Bundle(for: type(of: self))
-        let html = HTMLBuilder.build(markdown: markdown, bundle: bundle)
+        let html = HTMLBuilder.build(
+            markdown: markdown, bundle: bundle, baseHref: baseHref, initialAnchor: initialAnchor)
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-render-\(UUID().uuidString).html")
@@ -672,5 +673,90 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
             let length = evaluateJS("document.getElementById('content').innerHTML.length") as? Int
             XCTAssertGreaterThan(length ?? 0, 0, "\(file.lastPathComponent) should render non-empty content")
         }
+    }
+
+    // MARK: - Links
+
+    private static let filler = String(repeating: "\n\npara", count: 100) + "\n\n"
+
+    /// Polls until the JS expression is true, for up to 5 seconds.
+    private func waitForJS(_ expression: String) -> Bool {
+        for _ in 0..<50 {
+            if evaluateJS(expression) as? Bool == true { return true }
+            let exp = expectation(description: "poll wait")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { exp.fulfill() }
+            wait(for: [exp], timeout: 1)
+        }
+        return false
+    }
+
+    func testInPageLinkScrollsDespiteBaseTag() throws {
+        try loadMarkdown("[go](#my-section)" + Self.filler + "# My Section" + Self.filler, baseHref: "file:///tmp/")
+        _ = evaluateJS("document.querySelector('#content a').click(); true")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading")
+    }
+
+    func testFootnoteLinkScrollsDespiteBaseTag() throws {
+        try loadMarkdown("Text[^1]" + Self.filler + "[^1]: Note", baseHref: "file:///tmp/")
+        _ = evaluateJS("document.querySelector('.footnote-ref a').click(); true")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "Footnote reference should scroll to the footnote")
+    }
+
+    func testInitialAnchorScrollsToHeading() throws {
+        try loadMarkdown("# Top" + Self.filler + "# My Section" + Self.filler, initialAnchor: "my-section")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "Should open at the linked heading")
+    }
+
+    func testFileNamesAreNotAutolinked() throws {
+        try loadMarkdown("README.md and main.rs, but www.example.com and https://example.org")
+        let links = evaluateJS(
+            "Array.from(document.querySelectorAll('#content a')).map(a => a.textContent).join(' ')"
+        ) as? String
+        XCTAssertEqual(links, "www.example.com https://example.org")
+    }
+
+    func testRemoteImageBecomesLink() throws {
+        try loadMarkdown("![Badge](https://example.invalid/a.png)\n\n![Local](a.png)")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content img').length") as? Int, 1,
+                       "Only the local image should produce an <img>")
+        XCTAssertEqual(evaluateJS("document.querySelector('#content a').textContent") as? String, "Badge")
+    }
+
+    // MARK: - Interaction
+
+    func testTaskListCheckboxesAreDisabled() throws {
+        try loadMarkdown("- [ ] todo\n- [x] done")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content input:disabled').length") as? Int, 2)
+    }
+
+    func testTocResizeHandleStaysInPlaceWhenListScrolls() throws {
+        try loadMarkdown((1...100).map { "# Heading \($0)" }.joined(separator: "\n\n"))
+        let top = evaluateJS(
+            "document.querySelector('#toc ul').scrollTop = 300;" +
+            "document.querySelector('.toc-resize-handle').getBoundingClientRect().top"
+        ) as? Double
+        XCTAssertEqual(top, 0, "Handle should not scroll away with the list")
+    }
+
+    // MARK: - Alert and Page Edge Cases
+
+    func testAlertMarkerVariants() throws {
+        try loadMarkdown("> [!note]\n> lower case\n\n> [!TIP]\n>\n> separate paragraph\n\n> - [!NOTE]\n>   in a list")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('.markdown-alert').length") as? Int, 2,
+                       "A marker inside a nested list should not turn the blockquote into an alert")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('.markdown-alert-tip p').length") as? Int, 1,
+                       "The marker's own paragraph should be removed")
+    }
+
+    func testDrawioPageNameStartingWithDigit() throws {
+        let xml = "<mxfile><diagram name=\"a\"/><diagram name=\"b\"/><diagram name=\"1st draft\"/></mxfile>"
+        try loadMarkdown("```drawio page=1st draft\n\(xml)\n```")
+        let page = evaluateJS("JSON.parse(document.querySelector('.mxgraph').getAttribute('data-mxgraph')).page") as? Int
+        XCTAssertEqual(page, 2, "'1st draft' is a page name, not index 1")
+    }
+
+    func testRTLPresentationForms() throws {
+        try loadMarkdown("\u{FB2A}\u{FE8D}\u{FEFB}")
+        XCTAssertEqual(evaluateJS("document.documentElement.dir") as? String, "rtl")
     }
 }

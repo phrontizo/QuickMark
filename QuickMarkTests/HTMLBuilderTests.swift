@@ -74,6 +74,13 @@ class HTMLBuilderTests: XCTestCase {
         XCTAssertFalse(html.contains("with\"quotes"), "Raw quotes must be escaped")
     }
 
+    func testAssembleHTMLIncludesEscapedInitialAnchor() {
+        let html = HTMLBuilder.assembleHTML(
+            markdownBase64: "", scriptURLs: [], styleURLs: [], initialAnchor: "a\"b"
+        )
+        XCTAssertTrue(html.contains("<article id=\"content\" data-initial-anchor=\"a&quot;b\">"))
+    }
+
     func testAssembleHTMLOmitsBaseTagWhenNil() {
         let html = HTMLBuilder.assembleHTML(
             markdownBase64: "",
