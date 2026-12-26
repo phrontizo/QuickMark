@@ -19,11 +19,23 @@
         }
     });
 
+    // Only autolink what GitHub does: explicit URLs, "www." and email addresses.
+    // Fuzzy links would turn file names such as README.md or main.rs into web links,
+    // because .md and .rs are top-level domains.
+    md.linkify.set({ fuzzyLink: false }).add("www.", {
+        validate: function(text, pos, self) {
+            var match = text.slice(pos - 4).match(self.re.link_no_ip_fuzzy);
+            return match && match.index === 0 ? match[0].length - 4 : 0;
+        },
+        normalize: function(match) { match.url = "http://" + match.url; }
+    });
+
     // Register plugins
     // Note: the global name may be markdownItTaskLists (capital I) depending on
     // the version downloaded. Verify against the actual .min.js file and adjust.
+    // Checkboxes are disabled: toggling one can't change the file.
     var taskListPlugin = window.markdownitTaskLists || window.markdownItTaskLists;
-    if (taskListPlugin) md.use(taskListPlugin, { enabled: true, label: true });
+    if (taskListPlugin) md.use(taskListPlugin, { enabled: false });
     if (typeof markdownitFootnote !== "undefined") md.use(markdownitFootnote);
 
     if (typeof texmath !== "undefined" && typeof katex !== "undefined") {
