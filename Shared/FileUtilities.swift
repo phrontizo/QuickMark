@@ -5,7 +5,16 @@ enum FileUtilities {
     /// Reads a text file. A byte order mark decides the encoding when there is one
     /// (and is dropped from the result); otherwise UTF-8 is tried first, falling
     /// back to Windows-1252.
-    static func readFile(at url: URL) throws -> String {
+    ///
+    /// Fails for a file larger than `maximumSize`, because a page takes many times the
+    /// memory of the file it shows.
+    static func readFile(at url: URL, maximumSize: Int = 50_000_000) throws -> String {
+        // Reading a named pipe or a device may never end. stat() follows symbolic links.
+        var info = stat()
+        if stat(url.path, &info) == 0 {
+            guard info.st_mode & S_IFMT == S_IFREG else { throw CocoaError(.fileReadUnknown) }
+            guard info.st_size <= maximumSize else { throw CocoaError(.fileReadTooLarge) }
+        }
         let data = try Data(contentsOf: url)
         for (bom, encoding) in byteOrderMarks where data.starts(with: bom) {
             if let text = String(data: data.dropFirst(bom.count), encoding: encoding) {
