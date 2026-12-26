@@ -27,7 +27,7 @@ How to install a release candidate, what to check, and how to go back.
 
 ## Check
 
-The test suite can't see the parts that involve Finder, Quick Look and the sandbox. The files are in `TestFiles/`. Select each one in Finder and press Space.
+CI checks that previews appear in Quick Look and that the app opens a diagram. It can't click, switch settings or judge how something looks. The files are in `TestFiles/`. Select each one in Finder and press Space.
 
 - [ ] A Markdown file opens with its contents, local images and any embedded draw.io diagram.
 - [ ] Clicking a table of contents entry scrolls to it, and the highlighted entry follows as you scroll.

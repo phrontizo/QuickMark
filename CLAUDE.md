@@ -86,7 +86,7 @@ Releases are tag-driven (`v1.2.0-rc.1` publishes a pre-release, see above): push
 
 ## Testing
 
-- Tests don't run in the App Sandbox: Xcode loads the test bundle into its own unsandboxed `xctest` process, whatever entitlements the bundle has. `scripts/check-entitlements.sh` checks the entitlements of the built extensions instead, in CI and in the release workflow. Problems that only appear in the sandbox have to be found with an installed build
+- Tests don't run in the App Sandbox: Xcode loads the test bundle into its own unsandboxed `xctest` process, whatever entitlements the bundle has. `scripts/check-entitlements.sh` checks the entitlements of the built extensions instead, in CI and in the release workflow. `scripts/smoke-test.sh` installs the built app in CI, previews files with the sandboxed extensions, opens a diagram in the app and looks for the expected colours on the screen. It replaces `/Applications/QuickMark.app`, so don't run it on a Mac in use
 - `RenderingTests` load HTML in a real WKWebView and verify content renders — catches CSP and script-loading regressions
 - After bumping a library version in `scripts/download-libs.sh`, run it with `--rehash`. It replaces the bundled files and updates `scripts/libs.sha256` and `scripts/drawio-assets.sha256`, which CI checks the committed files against. Check for security advisories when choosing a version
 - When adding a new third-party dependency, add its licence to `THIRD-PARTY-NOTICES` following the existing format
