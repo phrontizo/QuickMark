@@ -48,34 +48,41 @@ SWIFT
 xcrun swiftc -o "$TOOL" "$TOOL.swift"
 
 failed=0
-# check <name>: takes a screenshot and looks for the colours of the shapes in sample.drawio
+# check <name> <minimum> <colour>...: looks for more than <minimum> pixels of each colour on the screen
 check() {
-  screencapture -x "$SHOTS/$1.png"
+  local name=$1 minimum=$2 colour count
+  shift 2
+  screencapture -x "$SHOTS/$name.png"
   "$TOOL" windows
-  local colour count
-  for colour in dae8fc d5e8d4 fff2cc; do
-    count=$("$TOOL" "$SHOTS/$1.png" "$colour")
-    echo "$1: $count pixels of #$colour"
-    [ "$count" -gt 2000 ] || failed=1
+  for colour in "$@"; do
+    count=$("$TOOL" "$SHOTS/$name.png" "$colour")
+    echo "$name: $count pixels of #$colour"
+    [ "$count" -gt "$minimum" ] || failed=1
   done
 }
 
+# preview <file> <arguments of check>
 preview() {
-  qlmanage -p "$1" >"$SHOTS/qlmanage.log" 2>&1 &
+  local file=$1
+  shift
+  qlmanage -p "$file" >"$SHOTS/qlmanage.log" 2>&1 &
   local id=$!
   sleep 10
-  check "$2"
+  check "$@"
   pgrep -fl QuickMark || true
   kill "$id" || true
 }
 
-preview TestFiles/sample.drawio quicklook-drawio
-preview TestFiles/drawio-test.md quicklook-markdown
-preview TestFiles/sample.json quicklook-structured
+# The colours of the shapes in sample.drawio, and of keys in JSON
+SHAPES=(2000 dae8fc d5e8d4 fff2cc)
+preview TestFiles/sample.drawio quicklook-drawio "${SHAPES[@]}"
+preview TestFiles/drawio-test.md quicklook-markdown "${SHAPES[@]}"
+preview TestFiles/sample.json quicklook-structured 200 005cc5
 open -a "$INSTALLED" TestFiles/sample.drawio
 sleep 8
-check app-drawio
+check app-drawio "${SHAPES[@]}"
 osascript -e 'quit app "QuickMark"' || true
 
 log show --last 3m --style compact --predicate 'process BEGINSWITH "QuickMark"' | grep -iE "error|deny|QuickMark:|QuickDrawio" | tail -60 || true
 echo "failed=$failed"
+exit "$failed"
