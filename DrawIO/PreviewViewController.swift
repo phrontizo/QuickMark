@@ -78,10 +78,13 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             // Defer completion until diagram is measured so QuickLook
             // gets the right preferredContentSize before showing the window.
             self.completionHandler = handler
-            webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            let currentLoad = loadID
+            RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] in
+                guard let self, self.loadID == currentLoad else { return }
+                self.webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            }
 
             // The page may never answer, for example if a script in it hangs
-            let currentLoad = loadID
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.renderTimeout) { [weak self] in
                 guard let self, self.loadID == currentLoad, self.completionHandler != nil else { return }
                 NSLog("QuickDrawio: timed out waiting for the diagram")
@@ -109,8 +112,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     ) {
         guard navigationAction.navigationType == .linkActivated,
               let url = navigationAction.request.url else {
-            let isAllowed = navigationAction.targetFrame?.isMainFrame == false
-                || LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+            let isAllowed = LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
             decisionHandler(isAllowed ? .allow : .cancel)
             return
         }

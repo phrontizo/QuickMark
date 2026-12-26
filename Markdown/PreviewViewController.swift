@@ -57,7 +57,11 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         try html.write(to: tempFile, atomically: true, encoding: .utf8)
         tempFileURL = tempFile
         hasReloadedAfterCrash = false
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] in
+            // Another document may have replaced this one in the meantime
+            guard let self, self.tempFileURL == tempFile else { return }
+            self.webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        }
     }
 
 }
@@ -71,8 +75,7 @@ extension PreviewViewController: WKNavigationDelegate {
     ) {
         guard navigationAction.navigationType == .linkActivated,
               let url = navigationAction.request.url else {
-            let isAllowed = navigationAction.targetFrame?.isMainFrame == false
-                || LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+            let isAllowed = LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
             decisionHandler(isAllowed ? .allow : .cancel)
             return
         }

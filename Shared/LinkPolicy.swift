@@ -22,7 +22,7 @@ enum LinkPolicy {
         return .block
     }
 
-    /// Whether a navigation that isn't a link click may go ahead in the main frame.
+    /// Whether a navigation that isn't a link click may go ahead.
     /// Only the generated page may load (or reload) this way, so that a script can't
     /// replace the preview. Compares names, which contain a UUID, because the system
     /// may resolve /var to /private/var.
