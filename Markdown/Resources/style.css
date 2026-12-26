@@ -44,8 +44,6 @@ body.has-toc #toc {
     width: var(--toc-width);
     min-width: 140px;
     max-width: 40vw;
-    overflow-y: auto;
-    padding: 16px 0;
     border-inline-end: 1px solid var(--border);
     font-size: 0.8125em;
     line-height: 1.4;
@@ -64,10 +62,13 @@ body.has-toc article {
     display: none;
 }
 
+/* The list scrolls, not #toc, so that the resize handle stays put */
 #toc ul {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 16px 0;
+    height: 100%;
+    overflow-y: auto;
 }
 
 #toc li {
