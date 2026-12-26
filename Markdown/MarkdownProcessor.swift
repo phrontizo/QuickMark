@@ -36,7 +36,9 @@ enum MarkdownProcessor {
     /// References inside code are left alone, and so are those in table rows,
     /// because a table cell can't hold a fenced block.
     static func resolveDrawioReferences(_ markdown: String, baseURL: URL) -> String {
-        guard markdown.range(of: ".drawio", options: .caseInsensitive) != nil else { return markdown }
+        // Going through a very long document line by line takes seconds
+        guard markdown.utf8.count <= 10_000_000,
+              markdown.range(of: ".drawio", options: .caseInsensitive) != nil else { return markdown }
 
         var output: [String] = []
         var didReplace = false
@@ -128,11 +130,10 @@ enum MarkdownProcessor {
             }
 
             // The container is repeated on each line of the diagram, on those of the
-            // fence, and on that of the text before it
+            // fence, and on that of the text before it. A line also has a cost of its own.
             let lineCount = xml.utf8.count { $0 == UInt8(ascii: "\n") } + 4
-            let size = xml.utf8.count + lineCount * container.utf8.count
-            guard size <= remainingSize else { continue }
-            remainingSize -= size
+            remainingSize -= xml.utf8.count + lineCount * (container.utf8.count + 16)
+            guard remainingSize >= 0 else { continue }
 
             let range = includingEnclosingLink(match.range, in: content)
             let before = content[cursor..<range.lowerBound].trimmingCharacters(in: .whitespaces)
@@ -288,8 +289,7 @@ enum MarkdownProcessor {
     }
 
     /// Reads a markdown file; see `FileUtilities.readFile` for how the encoding is chosen.
-    /// The limit is lower than for other files because looking for diagrams takes a while.
     static func readFile(at url: URL) throws -> String {
-        try FileUtilities.readFile(at: url, maximumSize: 10_000_000)
+        try FileUtilities.readFile(at: url)
     }
 }
