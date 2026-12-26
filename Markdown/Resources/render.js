@@ -119,11 +119,11 @@
             var doc = new DOMParser().parseFromString(xml, "text/xml");
             var diagrams = doc.querySelectorAll("diagram");
             if (pageParam !== null && diagrams.length > 1) {
-                // Resolve page param to 0-based index
+                // Resolve page param to 0-based index. Only an all-digit value is an
+                // index: "2nd draft" is a page name.
                 var initialPage = 0;
-                var asInt = parseInt(pageParam, 10);
-                if (!isNaN(asInt) && asInt >= 0 && asInt < diagrams.length) {
-                    initialPage = asInt;
+                if (/^\d+$/.test(pageParam) && Number(pageParam) < diagrams.length) {
+                    initialPage = Number(pageParam);
                 } else {
                     for (var p = 0; p < diagrams.length; p++) {
                         if (diagrams[p].getAttribute("name") === pageParam) { initialPage = p; break; }
