@@ -7,6 +7,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     private var webView: WKWebView!
     nonisolated(unsafe) private var tempFileURL: URL?
+    private var hasReloadedAfterCrash = false
     private static let tempFilePrefix = "quickstructured-"
 
     deinit {
@@ -39,6 +40,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
                 .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).html")
             try html.write(to: tempFile, atomically: true, encoding: .utf8)
             tempFileURL = tempFile
+            hasReloadedAfterCrash = false
             webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
             handler(nil)
         } catch {
@@ -99,11 +101,10 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-        if navigationAction.navigationType == .linkActivated {
-            decisionHandler(.cancel)
-        } else {
-            decisionHandler(.allow)
-        }
+        // The page has no links, so nothing but the page itself should load
+        let isAllowed = navigationAction.navigationType != .linkActivated
+            && LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+        decisionHandler(isAllowed ? .allow : .cancel)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -115,8 +116,10 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        NSLog("QuickStructured: WebContent process terminated — reloading")
-        if let temp = tempFileURL {
+        NSLog("QuickStructured: WebContent process terminated")
+        // Reload once: a file that crashes the process every time would loop forever
+        if let temp = tempFileURL, !hasReloadedAfterCrash {
+            hasReloadedAfterCrash = true
             webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
         }
     }

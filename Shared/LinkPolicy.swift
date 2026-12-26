@@ -21,4 +21,13 @@ enum LinkPolicy {
         }
         return .block
     }
+
+    /// Whether a navigation that isn't a link click may go ahead in the main frame.
+    /// Only the generated page may load (or reload) this way, so that a script can't
+    /// replace the preview. Compares names, which contain a UUID, because the system
+    /// may resolve /var to /private/var.
+    static func isPreviewPage(_ url: URL?, tempFile: URL?) -> Bool {
+        guard let url, let tempFile, url.isFileURL else { return false }
+        return url.lastPathComponent == tempFile.lastPathComponent
+    }
 }

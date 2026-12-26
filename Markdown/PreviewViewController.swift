@@ -7,6 +7,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     private var webView: WKWebView!
     nonisolated(unsafe) private var tempFileURL: URL?
+    private var hasReloadedAfterCrash = false
     private static let tempFilePrefix = "quickmark-"
 
     deinit {
@@ -22,6 +23,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         #endif
         webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
         webView.navigationDelegate = self
+        webView.uiDelegate = self
         self.view = webView
     }
 
@@ -37,11 +39,14 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     }
 
     private func renderMarkdown(at url: URL) throws {
-        let markdown = try MarkdownProcessor.readFile(at: url)
-        let baseURL = url.deletingLastPathComponent()
+        // A link to another document can carry a fragment, which isn't part of its path
+        let documentURL = MarkdownProcessor.documentURL(for: URL(fileURLWithPath: url.path))
+        let markdown = try MarkdownProcessor.readFile(at: documentURL)
+        let baseURL = documentURL.deletingLastPathComponent()
         let processed = MarkdownProcessor.process(markdown, baseURL: baseURL)
         let bundle = Bundle(for: type(of: self))
-        let html = HTMLBuilder.build(markdown: processed, bundle: bundle, baseHref: baseURL.absoluteString)
+        let html = HTMLBuilder.build(
+            markdown: processed, bundle: bundle, baseHref: baseURL.absoluteString, initialAnchor: url.fragment)
 
         // Write to temp file and use loadFileURL instead of loadHTMLString,
         // because loadHTMLString doesn't grant WKWebView access to local
@@ -51,6 +56,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).html")
         try html.write(to: tempFile, atomically: true, encoding: .utf8)
         tempFileURL = tempFile
+        hasReloadedAfterCrash = false
         webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
     }
 
@@ -63,10 +69,11 @@ extension PreviewViewController: WKNavigationDelegate {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-        // Allow the initial page load
         guard navigationAction.navigationType == .linkActivated,
               let url = navigationAction.request.url else {
-            decisionHandler(.allow)
+            let isAllowed = navigationAction.targetFrame?.isMainFrame == false
+                || LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+            decisionHandler(isAllowed ? .allow : .cancel)
             return
         }
 
@@ -95,9 +102,29 @@ extension PreviewViewController: WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        NSLog("QuickMarkPreview: WebContent process terminated — reloading")
-        if let temp = tempFileURL {
+        NSLog("QuickMarkPreview: WebContent process terminated")
+        // Reload once: a document that crashes the process every time would loop forever
+        if let temp = tempFileURL, !hasReloadedAfterCrash {
+            hasReloadedAfterCrash = true
             webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
         }
+    }
+}
+
+extension PreviewViewController: WKUIDelegate {
+
+    /// Shape links in draw.io diagrams open through window.open, which needs a click
+    /// because `javaScriptCanOpenWindowsAutomatically` is off.
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        if let url = navigationAction.request.url,
+           case .openExternal(let externalURL) = LinkPolicy.action(for: url) {
+            NSWorkspace.shared.open(externalURL)
+        }
+        return nil
     }
 }

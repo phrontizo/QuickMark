@@ -111,4 +111,18 @@ class LinkPolicyTests: XCTestCase {
             return
         }
     }
+
+    // MARK: - Navigation Without a Click
+
+    func testOnlyThePreviewPageLoadsWithoutAClick() {
+        let page = URL(fileURLWithPath: "/var/tmp/quickmark-1234.html")
+        XCTAssertTrue(LinkPolicy.isPreviewPage(page, tempFile: page))
+        XCTAssertTrue(LinkPolicy.isPreviewPage(
+            URL(string: "file:///private/var/tmp/quickmark-1234.html#top"), tempFile: page))
+        for other in ["file:///etc/passwd", "https://example.com/quickmark-1234.html", "about:blank"] {
+            XCTAssertFalse(LinkPolicy.isPreviewPage(URL(string: other), tempFile: page), other)
+        }
+        XCTAssertFalse(LinkPolicy.isPreviewPage(page, tempFile: nil))
+        XCTAssertFalse(LinkPolicy.isPreviewPage(nil, tempFile: page))
+    }
 }
