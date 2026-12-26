@@ -35,6 +35,8 @@ enum MxGraphHelper {
     /// Makes draw.io's own pictures load from the bundle where a file contains their full
     /// address, and where they are images in the HTML of a label. The viewer leaves those
     /// to WebKit, but passes all labels through DOMPurify.
+    ///
+    /// Also limits how large a compressed diagram can get. The viewer shows the error.
     static let viewerPatchScript = """
     <script>
     if (typeof GraphViewer !== "undefined") (function() {
@@ -49,6 +51,19 @@ enum MxGraphHelper {
                 node.setAttribute("src", url.replace(ownPicture, window.DRAWIO_BASE_URL + "/"));
             }
         });
+        // A compressed diagram of a few kilobytes can unpack to gigabytes
+        pako.inflateRaw = function(data, options) {
+            var inflator = new pako.Inflate(Object.assign({}, options, {raw: true}));
+            var onData = inflator.onData, size = 0;
+            inflator.onData = function(chunk) {
+                size += chunk.length;
+                if (size > 50000000) throw new Error("The diagram is too large");
+                onData.call(this, chunk);
+            };
+            inflator.push(data, true);
+            if (inflator.err) throw inflator.msg || inflator.err;
+            return inflator.result;
+        };
     })();
     </script>
     """
