@@ -86,4 +86,22 @@ class MxGraphHelperTests: XCTestCase {
 
         XCTAssertTrue(html.contains("&amp;amps"), "Ampersands in viewer URL should be escaped")
     }
+
+    // MARK: - HTML Escaping
+
+    func testHTMLEscapingIgnoresCombiningCharacters() {
+        // A combining mark joins the preceding character into one Swift Character,
+        // but an HTML parser still sees the bare quote or bracket.
+        for (raw, escaped) in [("\"", "&quot;"), ("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("'", "&#x27;")] {
+            for mark in ["\u{0301}", "\u{0338}", "\u{200D}", "\u{FE0F}"] {
+                XCTAssertEqual(Array((raw + mark).htmlEscaped.unicodeScalars), Array((escaped + mark).unicodeScalars))
+            }
+        }
+    }
+
+    func testDrawioDivCannotBeBrokenOutOf() {
+        let result = MxGraphHelper.drawioDiv(xml: "<diagram name=\"a\"\u{0301} onfocus=\"x\"/>")
+        let quotes = result.unicodeScalars.filter { $0 == "\"" }.count
+        XCTAssertEqual(quotes, 4, "Only the quotes around the two attributes may be unescaped")
+    }
 }
