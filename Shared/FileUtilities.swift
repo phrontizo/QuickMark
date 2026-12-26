@@ -2,13 +2,33 @@ import Foundation
 
 enum FileUtilities {
 
-    /// Reads a text file, trying UTF-8 first and falling back to ISO Latin 1.
+    /// Reads a text file. A byte order mark decides the encoding when there is one
+    /// (and is dropped from the result); otherwise UTF-8 is tried first, falling
+    /// back to ISO Latin 1.
     static func readFile(at url: URL) throws -> String {
-        if let utf8 = try? String(contentsOf: url, encoding: .utf8) {
+        let data = try Data(contentsOf: url)
+        for (bom, encoding) in byteOrderMarks where data.starts(with: bom) {
+            if let text = String(data: data.dropFirst(bom.count), encoding: encoding) {
+                return text
+            }
+        }
+        if let utf8 = String(data: data, encoding: .utf8) {
             return utf8
         }
-        return try String(contentsOf: url, encoding: .isoLatin1)
+        guard let latin1 = String(data: data, encoding: .isoLatin1) else {
+            throw CocoaError(.fileReadInapplicableStringEncoding)
+        }
+        return latin1
     }
+
+    /// The UTF-32 marks come first: the little-endian one starts with the UTF-16 mark.
+    private static let byteOrderMarks: [(bom: [UInt8], encoding: String.Encoding)] = [
+        ([0xEF, 0xBB, 0xBF], .utf8),
+        ([0xFF, 0xFE, 0x00, 0x00], .utf32LittleEndian),
+        ([0x00, 0x00, 0xFE, 0xFF], .utf32BigEndian),
+        ([0xFF, 0xFE], .utf16LittleEndian),
+        ([0xFE, 0xFF], .utf16BigEndian),
+    ]
 
     /// Removes temp HTML files with the given prefix that are older than 5 minutes.
     static func cleanupStaleTempFiles(prefix: String) {

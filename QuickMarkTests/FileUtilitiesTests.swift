@@ -79,4 +79,24 @@ class FileUtilitiesTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: otherFile.path),
                       "Files with different prefix should not be removed")
     }
+
+    // MARK: - Encoding
+
+    func testReadFileHonoursByteOrderMark() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("test-bom-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+        let text = "# Tïtle\n"
+
+        let cases: [([UInt8], String.Encoding)] = [
+            ([0xEF, 0xBB, 0xBF], .utf8),
+            ([0xFF, 0xFE], .utf16LittleEndian),
+            ([0xFE, 0xFF], .utf16BigEndian),
+            ([0xFF, 0xFE, 0x00, 0x00], .utf32LittleEndian),
+            ([0x00, 0x00, 0xFE, 0xFF], .utf32BigEndian),
+        ]
+        for (bom, encoding) in cases {
+            try (Data(bom) + text.data(using: encoding)!).write(to: file)
+            XCTAssertEqual(try FileUtilities.readFile(at: file), text, "\(encoding)")
+        }
+    }
 }
