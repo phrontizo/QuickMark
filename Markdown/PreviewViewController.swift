@@ -5,9 +5,8 @@ import WebKit
 @MainActor
 class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController {
 
-    private var webView: WKWebView!
+    private var previewView: PreviewView!
     nonisolated(unsafe) private var tempFileURL: URL?
-    private var hasReloadedAfterCrash = false
     private static let tempFilePrefix = "quickmark-"
 
     deinit {
@@ -16,19 +15,22 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     override func loadView() {
         FileUtilities.cleanupStaleTempFiles(prefix: Self.tempFilePrefix)
-        let config = WKWebViewConfiguration()
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        #if DEBUG
-        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
-        #endif
-        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-        self.view = webView
+        previewView = PreviewView { [weak self] in
+            let config = WKWebViewConfiguration()
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            #if DEBUG
+            config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+            #endif
+            let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+            webView.navigationDelegate = self
+            webView.uiDelegate = self
+            return webView
+        }
+        self.view = previewView
     }
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
-        webView.appearance = AppearancePreference.markdown.nsAppearance
+        previewView.appearance = AppearancePreference.markdown.nsAppearance
         preferredContentSize = NSSize(width: 1100, height: 800)
         do {
             try renderMarkdown(at: url)
@@ -56,12 +58,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).html")
         try html.write(to: tempFile, atomically: true, encoding: .utf8)
         tempFileURL = tempFile
-        hasReloadedAfterCrash = false
-        RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] in
-            // Another document may have replaced this one in the meantime
-            guard let self, self.tempFileURL == tempFile else { return }
-            self.webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        }
+        previewView.load(page: tempFile, plainText: markdown)
     }
 
 }
@@ -109,11 +106,7 @@ extension PreviewViewController: WKNavigationDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         NSLog("QuickMarkPreview: WebContent process terminated")
-        // Reload once: a document that crashes the process every time would loop forever
-        if let temp = tempFileURL, !hasReloadedAfterCrash {
-            hasReloadedAfterCrash = true
-            webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        }
+        previewView.recoverFromCrash()
     }
 }
 

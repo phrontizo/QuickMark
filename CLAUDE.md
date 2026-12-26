@@ -40,6 +40,10 @@ Do NOT re-add CSP or remove the network entitlement — both break WKWebView ren
 
 `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blockquote syntax is handled by a custom markdown-it core ruler plugin in `render.js` (not an external library — the npm package is ESM-only). The plugin adds classes to the `<blockquote>` element and replaces the `[!TYPE]` marker with a title such as "Note".
 
+## Hanging Pages
+
+`Shared/PreviewView.swift` owns the web view in all three extensions. It asks the page for a sign of life every second, and after 10 seconds without an answer (or a second crash) it replaces the web view with the file's plain text, because nothing can interrupt a running script. This can't help against slow Swift code, which runs on the extension's main thread, so `MarkdownProcessor` has to stay fast for any input. Load pages through `PreviewView.load`, which also installs `RemoteContentBlocker`.
+
 ## YAML Front Matter
 
 `splitFrontMatter` in `render.js` recognises a `---` block of `key: value` lines at the start of a document and shows it as a table, as GitHub does. It is not a full YAML parser: scalars, lists of plain values and text blocks are formatted, anything else is shown as written.

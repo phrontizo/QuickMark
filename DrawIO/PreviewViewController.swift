@@ -5,12 +5,10 @@ import WebKit
 @MainActor
 class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController, WKNavigationDelegate, WKUIDelegate {
 
-    private var webView: WKWebView!
+    private var previewView: PreviewView!
+    private var webView: WKWebView { previewView.webView }
     /// Identifies the current file, so that callbacks for an earlier one are ignored.
     private var loadID = 0
-    /// The current file's page load, so that events of an earlier one are ignored.
-    private var currentNavigation: WKNavigation?
-    private var hasReloadedAfterCrash = false
     nonisolated(unsafe) private var completionHandler: ((Error?) -> Void)?
     nonisolated(unsafe) private var tempFileURL: URL?
     private static let tempFilePrefix = "quickdrawio-"
@@ -30,18 +28,22 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     override func loadView() {
         FileUtilities.cleanupStaleTempFiles(prefix: Self.tempFilePrefix)
-        let config = WKWebViewConfiguration()
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        #if DEBUG
-        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
-        #endif
-        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-        webView.allowsMagnification = true
-        // Hidden until content is measured and scaled to prevent flash
-        webView.alphaValue = 0
-        self.view = webView
+        previewView = PreviewView { [weak self] in
+            let config = WKWebViewConfiguration()
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            #if DEBUG
+            config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+            #endif
+            let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+            webView.navigationDelegate = self
+            webView.uiDelegate = self
+            webView.allowsMagnification = true
+            // Hidden until content is measured and scaled to prevent flash
+            webView.alphaValue = 0
+            return webView
+        }
+        previewView.onFallback = { [weak self] in self?.finish() }
+        self.view = previewView
     }
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
@@ -49,11 +51,9 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         completionHandler?(nil)
         completionHandler = nil
         loadID += 1
-        currentNavigation = nil
-        hasReloadedAfterCrash = false
         webView.magnification = 1
         webView.alphaValue = 0
-        webView.appearance = AppearancePreference.drawio.nsAppearance
+        previewView.appearance = AppearancePreference.drawio.nsAppearance
 
         do {
             let xml = try FileUtilities.readFile(at: url)
@@ -79,10 +79,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             // gets the right preferredContentSize before showing the window.
             self.completionHandler = handler
             let currentLoad = loadID
-            RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] in
-                guard let self, self.loadID == currentLoad else { return }
-                self.currentNavigation = self.webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-            }
+            previewView.load(page: tempFile, plainText: xml)
 
             // The page may never answer, for example if a script in it hangs
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.renderTimeout) { [weak self] in
@@ -140,7 +137,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     /// Starts measuring here rather than in `didFinish`, which waits for every
     /// image in the page to load.
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        guard completionHandler != nil, navigation === currentNavigation else { return }
+        guard completionHandler != nil, navigation === previewView.currentNavigation else { return }
         pollForDiagram(load: loadID)
     }
 
@@ -153,7 +150,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     }
 
     private func navigationFailed(_ navigation: WKNavigation?, _ error: Error) {
-        guard let currentNavigation, navigation === currentNavigation else { return }
+        guard let currentNavigation = previewView.currentNavigation, navigation === currentNavigation else { return }
         if (error as? URLError)?.code == .cancelled { return }
         NSLog("QuickDrawio: navigation failed: %@", error.localizedDescription)
         finish(error: error)
@@ -163,11 +160,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         NSLog("QuickDrawio: WebContent process terminated")
         // Complete any pending handler so QuickLook doesn't hang waiting
         finish()
-        // Reload once: a diagram that crashes the process every time would loop forever
-        if let temp = tempFileURL, !hasReloadedAfterCrash {
-            hasReloadedAfterCrash = true
-            currentNavigation = webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        }
+        previewView.recoverFromCrash()
     }
 
     // MARK: - Sizing

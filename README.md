@@ -83,7 +83,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 2. Line numbers are added for easy reference
 3. The result is rendered in a WKWebView with light/dark theme support
 
-All rendering happens locally. Previews make no network requests. The pictures of draw.io's shape libraries, such as Azure and SAP, are part of the app.
+All rendering happens locally. If a file takes longer than 10 seconds to draw, the preview shows its plain text instead. Previews make no network requests. The pictures of draw.io's shape libraries, such as Azure and SAP, are part of the app.
 
 ## Project structure
 
