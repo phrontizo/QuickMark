@@ -40,6 +40,15 @@ final class PreviewViewTests: XCTestCase {
         _ = try await waitForText("Another file", in: view)
     }
 
+    func testNewPageLoadsBeforeAHangIsNoticed() async throws {
+        let view = makeView(responseTimeout: 10)
+        view.onFallback = { XCTFail("The new page responds") }
+        view.load(html: Self.hangingPage, plainText: "Text")
+        try await Task.sleep(for: .seconds(1))
+        view.load(html: "<p>Another file</p>", plainText: "")
+        _ = try await waitForText("Another file", in: view)
+    }
+
     func testPageThatHangsLaterIsReplaced() async throws {
         let view = makeView(responseTimeout: 3)
         let page = "<p>Page</p><script>setTimeout(() => { while (true) {} }, 1500)</script>"

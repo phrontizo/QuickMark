@@ -28,14 +28,14 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         }
     }
 
-    private func renderMarkdown(at url: URL) throws {
+    private func renderMarkdown(at url: URL, isLinked: Bool = false) throws {
         // A link to another document can carry a fragment, which isn't part of its path
         let documentURL = MarkdownProcessor.documentURL(for: URL(fileURLWithPath: url.path))
         let markdown = try MarkdownProcessor.readFile(at: documentURL)
         let baseURL = documentURL.deletingLastPathComponent()
         let processed = MarkdownProcessor.process(markdown, baseURL: baseURL)
         let html = HTMLBuilder.build(markdown: processed, directory: baseURL, initialAnchor: url.fragment)
-        previewView.load(html: html, plainText: markdown)
+        previewView.load(html: html, plainText: markdown, keepsWebView: isLinked)
     }
 }
 
@@ -60,7 +60,7 @@ extension PreviewViewController: WKNavigationDelegate {
         switch LinkPolicy.action(for: url) {
         case .renderMarkdown(let fileURL):
             do {
-                try renderMarkdown(at: fileURL)
+                try renderMarkdown(at: fileURL, isLinked: true)
             } catch {
                 NSLog("QuickMarkPreview: failed to render linked markdown: %@", error.localizedDescription)
             }

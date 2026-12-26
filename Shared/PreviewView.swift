@@ -55,9 +55,13 @@ final class PreviewView: NSView, WKNavigationDelegate {
     }
 
     /// Loads a generated page. `plainText` is what to show if the page can't be.
-    func load(html: String, plainText: String) {
-        let isStuck = unansweredSince.map { Date().timeIntervalSince($0) > 1 } ?? false
-        if isStuck || stage == .plainText || stage == .noticeOnly {
+    ///
+    /// Every page gets a web view of its own, because the previous one may hang without
+    /// anyone having noticed yet. `keepsWebView` avoids the flash of a new one, for a page
+    /// that has just reacted to a click.
+    func load(html: String, plainText: String, keepsWebView: Bool = false) {
+        let hasPage = stage == .page || stage == .reloadedPage
+        if handler.page != nil, !(keepsWebView && hasPage) {
             replaceWebView(with: Self.makeWebView(handler: handler))
             configure(webView)
         }
@@ -122,11 +126,13 @@ final class PreviewView: NSView, WKNavigationDelegate {
     }
 
     private func replaceWebView(with newWebView: WKWebView) {
+        let hadFocus = (window?.firstResponder as? NSView)?.isDescendant(of: webView) ?? false
         webView.navigationDelegate = nil
         webView.uiDelegate = nil
         webView.removeFromSuperview()
         webView = newWebView
         addWebView()
+        if hadFocus { window?.makeFirstResponder(newWebView) }
     }
 
     private func addWebView() {

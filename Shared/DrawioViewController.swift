@@ -49,8 +49,6 @@ class DrawioViewController: NSViewController, WKNavigationDelegate, WKUIDelegate
         completionHandler?(nil)
         completionHandler = completion
         loadID += 1
-        webView.magnification = 1
-        webView.alphaValue = 0
         previewView.appearance = AppearancePreference.drawio.nsAppearance
         previewView.load(html: MxGraphHelper.buildHTML(xml: xml), plainText: xml)
 
