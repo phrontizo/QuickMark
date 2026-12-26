@@ -10,14 +10,14 @@ set -euo pipefail
 # files of the library you bumped should change.
 # ───────────────────────────────────────────────────────────────────────
 
-MARKDOWN_IT_VER="14.1.0"
+MARKDOWN_IT_VER="14.3.4"
 TASK_LISTS_VER="2.1.1"
 FOOTNOTE_VER="4.0.0"
 ANCHOR_VER="9.2.0"
 TEXMATH_VER="1.0.0"
 HLJS_VER="11.11.1"
-KATEX_VER="0.16.21"
-MERMAID_VER="11.4.1"
+KATEX_VER="0.18.11"
+MERMAID_VER="11.17.2"
 DRAWIO_VER="29.6.4"
 
 # ──────────────────────────────────────────────────────────────────────
