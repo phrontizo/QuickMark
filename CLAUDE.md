@@ -38,7 +38,7 @@ Do NOT re-add CSP or remove the network entitlement — both break WKWebView ren
 
 ## GitHub Alerts
 
-`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blockquote syntax is handled by a custom markdown-it core ruler plugin in `render.js` (not an external library — the npm package is ESM-only). The plugin adds classes to the `<blockquote>` element and strips the `[!TYPE]` marker from rendered text.
+`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blockquote syntax is handled by a custom markdown-it core ruler plugin in `render.js` (not an external library — the npm package is ESM-only). The plugin adds classes to the `<blockquote>` element and replaces the `[!TYPE]` marker with a title such as "Note".
 
 ## RTL Support
 
@@ -47,6 +47,12 @@ Do NOT re-add CSP or remove the network entitlement — both break WKWebView ren
 ## Draw.io in Markdown
 
 Draw.io diagrams referenced as `![alt](file.drawio)` are converted to `` ```drawio `` fenced code blocks by `MarkdownProcessor`. An optional fragment selects a page by name or 0-based index: `![](file.drawio#Page Name)` or `![](file.drawio#2)`, producing `` ```drawio page=Page Name ``. The `render.js` fence rule creates a `<div class="mxgraph">` with a tab bar for multi-page diagrams, and uses `GraphViewer.createViewerForElement` with a callback to wire up page switching. This is necessary because `html: false` would escape raw HTML divs injected pre-rendering.
+
+CSS rules for plain elements in `style.css` end in `:where(:not(.mxgraph *, .geDiagramContainer *))`, because labels in diagrams contain HTML of their own (a UML class is made of `<p>` and `<hr>`). Add it to new rules of that kind.
+
+## Draw.io Sizing
+
+The standalone page renders a diagram unscaled, stores the size it needs in `window.quickMarkSize`, and then has the viewer shrink each page to the window (`allow-zoom-out` and `max-height`), again whenever the window changes. The Swift side only reads the size to set `preferredContentSize`. Don't scale with `WKWebView.magnification`: it would shrink the page tabs too, and it belongs to the user's pinch gesture.
 
 ## SharedResources
 

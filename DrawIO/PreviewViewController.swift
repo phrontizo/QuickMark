@@ -6,12 +6,10 @@ import WebKit
 class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController, WKNavigationDelegate, WKUIDelegate {
 
     private var webView: WKWebView!
-    private var contentSize: CGSize = .zero
-    /// The view size and magnification of the last automatic fit.
-    private var fittedViewSize: CGSize = .zero
-    private var fittedMagnification: CGFloat = 1
     /// Identifies the current file, so that callbacks for an earlier one are ignored.
     private var loadID = 0
+    /// The current file's page load, so that events of an earlier one are ignored.
+    private var currentNavigation: WKNavigation?
     private var hasReloadedAfterCrash = false
     nonisolated(unsafe) private var completionHandler: ((Error?) -> Void)?
     nonisolated(unsafe) private var tempFileURL: URL?
@@ -51,7 +49,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         completionHandler?(nil)
         completionHandler = nil
         loadID += 1
-        contentSize = .zero
+        currentNavigation = nil
         hasReloadedAfterCrash = false
         webView.magnification = 1
         webView.alphaValue = 0
@@ -82,7 +80,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             let currentLoad = loadID
             RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] in
                 guard let self, self.loadID == currentLoad else { return }
-                self.webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+                self.currentNavigation = self.webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
             }
 
             // The page may never answer, for example if a script in it hangs
@@ -141,20 +139,20 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     /// Starts measuring here rather than in `didFinish`, which waits for every
     /// image in the page to load.
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        guard completionHandler != nil else { return }
+        guard completionHandler != nil, navigation === currentNavigation else { return }
         pollForDiagram(load: loadID)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        navigationFailed(error)
+        navigationFailed(navigation, error)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        navigationFailed(error)
+        navigationFailed(navigation, error)
     }
 
-    private func navigationFailed(_ error: Error) {
-        // Loading another file cancels the previous load; that is not a failure of the new one
+    private func navigationFailed(_ navigation: WKNavigation?, _ error: Error) {
+        guard let currentNavigation, navigation === currentNavigation else { return }
         if (error as? URLError)?.code == .cancelled { return }
         NSLog("QuickDrawio: navigation failed: %@", error.localizedDescription)
         finish(error: error)
@@ -167,7 +165,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         // Reload once: a diagram that crashes the process every time would loop forever
         if let temp = tempFileURL, !hasReloadedAfterCrash {
             hasReloadedAfterCrash = true
-            webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            currentNavigation = webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
         }
     }
 
@@ -194,8 +192,6 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     }
 
     private func applyDiagramSize(width: CGFloat, height: CGFloat) {
-        contentSize = CGSize(width: width, height: height)
-
         // Tell QuickLook the ideal window size: not too small to be useful,
         // and capped at screen bounds
         let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1200, height: 900)
@@ -203,12 +199,15 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             width: min(max(width + 20, 400), screen.width * 0.8),
             height: min(max(height + 20, 300), screen.height * 0.8))
 
-        // Scale once QuickLook has had a chance to resize the view, then show it
+        // Scale once QuickLook has had a chance to resize the view, then show it.
+        // The page follows later size changes itself.
         let currentLoad = loadID
         DispatchQueue.main.async { [weak self] in
             guard let self, self.loadID == currentLoad else { return }
-            self.fitDiagram()
-            self.webView.alphaValue = 1
+            self.webView.evaluateJavaScript(MxGraphHelper.fitScript) { [weak self] _, _ in
+                guard let self, self.loadID == currentLoad else { return }
+                self.webView.alphaValue = 1
+            }
         }
 
         // Signal QuickLook that the preview is ready (with correct size set)
@@ -216,23 +215,4 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         completionHandler = nil
         pendingHandler?(nil)
     }
-
-    /// Shrinks the diagram to fit the view.
-    private func fitDiagram() {
-        let viewSize = view.bounds.size
-        guard contentSize.width > 0, contentSize.height > 0,
-              viewSize.width > 0, viewSize.height > 0 else { return }
-        fittedViewSize = viewSize
-        fittedMagnification = min(viewSize.width / contentSize.width, viewSize.height / contentSize.height, 1)
-        webView.magnification = fittedMagnification
-    }
-
-    override func viewDidLayout() {
-        super.viewDidLayout()
-        // Re-fit on window resize, unless the user has zoomed
-        guard view.bounds.size != fittedViewSize,
-              abs(webView.magnification - fittedMagnification) < 0.01 else { return }
-        fitDiagram()
-    }
-
 }

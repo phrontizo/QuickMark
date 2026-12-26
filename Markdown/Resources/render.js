@@ -73,6 +73,16 @@
             inlineToken.content = inlineToken.content.slice(match[0].length);
             if (!inlineToken.content) tokens.splice(i + 1, 3);
 
+            var title = new state.Token("inline", "", 0);
+            title.content = alertType.charAt(0).toUpperCase() + alertType.slice(1);
+            title.children = [];
+            var titleOpen = new state.Token("paragraph_open", "p", 1);
+            titleOpen.block = true;
+            titleOpen.attrSet("class", "markdown-alert-title");
+            var titleClose = new state.Token("paragraph_close", "p", -1);
+            titleClose.block = true;
+            tokens.splice(i + 1, 0, titleOpen, title, titleClose);
+
             // Add alert classes to the blockquote_open token
             tokens[i].attrJoin("class", "markdown-alert markdown-alert-" + alertType);
         }
@@ -361,8 +371,9 @@
         while (sampled < 200) {
             var node = walker.nextNode();
             if (!node) break;
-            // Code and formulas are Latin text in any language
-            if (node.parentElement.closest("pre, code, .katex, .mermaid, .mxgraph, .drawio-tabs")) continue;
+            // Code, formulas and alert titles are Latin text in any language
+            if (node.parentElement.closest(
+                "pre, code, .katex, .mermaid, .mxgraph, .drawio-tabs, .markdown-alert-title")) continue;
             var text = node.textContent.trim();
             if (!text) continue;
             for (var ci = 0; ci < text.length && sampled < 200; ci++) {
@@ -408,11 +419,13 @@
                     tabBar.addEventListener("click", function(e) {
                         var tab = e.target.closest(".drawio-tab");
                         if (!tab) return;
-                        var page = parseInt(tab.getAttribute("data-page"), 10);
-                        viewer.selectPage(page);
+                        viewer.selectPage(parseInt(tab.getAttribute("data-page"), 10));
+                    });
+                    // Shapes can link to other pages too
+                    viewer.addListener("graphChanged", function() {
                         var tabs = tabBar.querySelectorAll(".drawio-tab");
                         for (var j = 0; j < tabs.length; j++)
-                            tabs[j].classList.toggle("active", j === page);
+                            tabs[j].classList.toggle("active", j === viewer.currentPage);
                     });
                 });
             } catch (e) {

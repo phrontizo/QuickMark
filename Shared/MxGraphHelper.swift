@@ -24,21 +24,13 @@ enum MxGraphHelper {
     </script>
     """
 
-    /// Evaluates to the `[width, height]` of the rendered diagram (or its error message)
-    /// and the tab bar in points, or null if it isn't there yet. Measures the elements because the
-    /// document is never smaller than the viewport.
-    static let measureScript = """
-    (function() {
-        var diagram = document.querySelector(".mxgraph");
-        if (!diagram || !diagram.querySelector("svg, .drawio-error")) return null;
-        var box = diagram.getBoundingClientRect();
-        var tab = document.querySelector(".drawio-tab:last-child");
-        var tabsRight = tab ? Math.min(tab.getBoundingClientRect().right, window.innerWidth) : 0;
-        var width = Math.ceil(Math.max(box.right, tabsRight));
-        var height = Math.ceil(box.bottom);
-        return width > 0 && height > 0 ? [width, height] : null;
-    })()
-    """
+    /// Evaluates to the `[width, height]` that the page needs to show the diagram (or its
+    /// error message) and the tab bar without scaling, or null if it isn't rendered yet.
+    static let measureScript = "window.quickMarkSize || null"
+
+    /// Scales the diagram to the current size of the web view. The page also does this
+    /// itself when its size changes, after a short delay.
+    static let fitScript = "window.quickMarkFit && window.quickMarkFit(); null"
 
     /// Creates an HTML div that the draw.io viewer will render.
     ///
@@ -48,8 +40,12 @@ enum MxGraphHelper {
     /// 2. HTML-attribute-escape the JSON string (escape &, <, >, and ")
     static func drawioDiv(xml: String) -> String {
         let config: [String: Any] = [
+            // Render at natural size first, to measure it
+            "allow-zoom-out": false,
             "dark-mode": "auto",
             "highlight": "#0000ff",
+            // Would open the same diagram on top of itself
+            "lightbox": false,
             "nav": true,
             "resize": true,
             "xml": xml
@@ -136,15 +132,19 @@ enum MxGraphHelper {
             }
             try {
                 GraphViewer.createViewerForElement(el, function(viewer) {
+                    measure();
+                    scaleToFit(viewer);
                     if (diagrams.length <= 1) return;
                     tabBar.addEventListener("click", function(e) {
                         var tab = e.target.closest(".drawio-tab");
                         if (!tab) return;
-                        var page = parseInt(tab.getAttribute("data-page"), 10);
-                        viewer.selectPage(page);
+                        viewer.selectPage(parseInt(tab.getAttribute("data-page"), 10));
+                    });
+                    // Shapes can link to other pages too
+                    viewer.addListener("graphChanged", function() {
                         var tabs = tabBar.querySelectorAll(".drawio-tab");
                         for (var j = 0; j < tabs.length; j++)
-                            tabs[j].classList.toggle("active", j === page);
+                            tabs[j].classList.toggle("active", j === viewer.currentPage);
                     });
                 });
             } catch (e) {
@@ -153,6 +153,37 @@ enum MxGraphHelper {
                 message.className = "drawio-error";
                 message.textContent = "This draw.io diagram can't be displayed: " + (e.message || e);
                 el.replaceChildren(message);
+                measure();
+            }
+
+            // Measures the elements, because the document is never smaller than the viewport
+            function measure() {
+                var box = el.getBoundingClientRect();
+                var lastTab = tabBar.lastElementChild;
+                var tabsRight = lastTab ? Math.min(lastTab.getBoundingClientRect().right, window.innerWidth) : 0;
+                window.quickMarkSize = [Math.ceil(Math.max(box.right, tabsRight)), Math.ceil(box.bottom)];
+            }
+
+            // From here on the viewer shrinks each page it draws to the space below the tabs
+            function scaleToFit(viewer) {
+                var fittedWidth, fittedHeight, timer;
+                viewer.allowZoomOut = true;
+                window.quickMarkFit = function() {
+                    clearTimeout(timer);
+                    var root = document.documentElement;
+                    if (root.clientWidth === fittedWidth && root.clientHeight === fittedHeight) return;
+                    fittedWidth = root.clientWidth;
+                    fittedHeight = root.clientHeight;
+                    viewer.graphConfig["max-height"] = Math.max(1, fittedHeight - tabBar.offsetHeight);
+                    var pages = viewer.diagrams;
+                    viewer.setGraphXml(
+                        pages.length ? Editor.parseDiagramNode(pages[viewer.currentPage]) : viewer.xmlNode);
+                };
+                window.addEventListener("resize", function() {
+                    clearTimeout(timer);
+                    timer = setTimeout(window.quickMarkFit, 50);
+                });
+                window.quickMarkFit();
             }
         })();
         </script>

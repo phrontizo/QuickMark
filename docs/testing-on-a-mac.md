@@ -32,8 +32,8 @@ The test suite can't see the parts that involve Finder, Quick Look and the sandb
 - [ ] A Markdown file opens with its contents, local images and any embedded draw.io diagram.
 - [ ] Clicking a table of contents entry scrolls to it, and the highlighted entry follows as you scroll.
 - [ ] A web link opens in the browser. A link to another `.md` file opens in the preview.
-- [ ] `sample.drawio` opens at a size that fits the diagram, with two connectors. Pinching zooms, and resizing the window afterwards keeps your zoom.
-- [ ] `multi-page.drawio` switches pages from its tabs, and each page is readable. The Icons page shows an AWS icon and, with an internet connection, an Azure icon.
+- [ ] `sample.drawio` opens at a size that fits the diagram, with two connectors. Making the window smaller shrinks the diagram, and pinching zooms in.
+- [ ] `multi-page.drawio` switches pages from its tabs. Each page fits the window, and the tabs keep their size. The Icons page shows an AWS icon and, with an internet connection, an Azure icon.
 - [ ] A JSON, YAML, TOML and XML file each open with colours and line numbers. Text copied from one keeps its blank lines and leaves out the line numbers.
 - [ ] Moving through several files with the arrow keys while the preview is open shows each one, without a blank window.
 - [ ] Previews follow the system when you switch between light and dark, and the appearance settings in the QuickMark app override it.

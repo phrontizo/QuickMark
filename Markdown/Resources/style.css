@@ -136,7 +136,11 @@ body.has-toc article {
     animation: heading-highlight 1s ease-out;
 }
 
-* {
+/* Labels in draw.io diagrams contain HTML that is styled by the diagram, so the rules
+   for plain elements leave them alone. :where() keeps the specificity unchanged.
+   .geDiagramContainer is the enlarged view that opens on a click. */
+
+*:where(:not(.mxgraph *, .geDiagramContainer *)) {
     box-sizing: border-box;
 }
 
@@ -161,30 +165,30 @@ article {
 
 /* --- Headings --- */
 
-h1, h2, h3, h4, h5, h6 {
+:is(h1, h2, h3, h4, h5, h6):where(:not(.mxgraph *, .geDiagramContainer *)) {
     margin-top: 24px;
     margin-bottom: 16px;
     font-weight: 600;
     line-height: 1.25;
 }
 
-h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
-h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
-h3 { font-size: 1.25em; }
-h4 { font-size: 1em; }
+h1:where(:not(.mxgraph *, .geDiagramContainer *)) { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+h2:where(:not(.mxgraph *, .geDiagramContainer *)) { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+h3:where(:not(.mxgraph *, .geDiagramContainer *)) { font-size: 1.25em; }
+h4:where(:not(.mxgraph *, .geDiagramContainer *)) { font-size: 1em; }
 
 /* --- Paragraphs & inline --- */
 
-p { margin-top: 0; margin-bottom: 16px; }
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
-strong { font-weight: 600; }
-img { max-width: 100%; height: auto; }
-hr { height: 0.25em; padding: 0; margin: 24px 0; background: var(--border); border: 0; }
+p:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0; margin-bottom: 16px; }
+a:where(:not(.mxgraph *, .geDiagramContainer *)) { color: var(--link); text-decoration: none; }
+a:hover:where(:not(.mxgraph *, .geDiagramContainer *)) { text-decoration: underline; }
+strong:where(:not(.mxgraph *, .geDiagramContainer *)) { font-weight: 600; }
+img:where(:not(.mxgraph *, .geDiagramContainer *)) { max-width: 100%; height: auto; }
+hr:where(:not(.mxgraph *, .geDiagramContainer *)) { height: 0.25em; padding: 0; margin: 24px 0; background: var(--border); border: 0; }
 
 /* --- Code --- */
 
-code {
+code:where(:not(.mxgraph *, .geDiagramContainer *)) {
     padding: 0.2em 0.4em;
     font-size: 85%;
     background: var(--code-bg);
@@ -192,7 +196,7 @@ code {
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
 }
 
-pre {
+pre:where(:not(.mxgraph *, .geDiagramContainer *)) {
     padding: 16px;
     overflow: auto;
     font-size: 85%;
@@ -202,7 +206,7 @@ pre {
     margin-bottom: 16px;
 }
 
-pre code {
+pre code:where(:not(.mxgraph *, .geDiagramContainer *)) {
     padding: 0;
     font-size: 100%;
     background: transparent;
@@ -211,7 +215,7 @@ pre code {
 
 /* Code is always LTR regardless of document direction. Inline elements ignore
    direction unless they are isolated. */
-pre, code {
+:is(pre, code):where(:not(.mxgraph *, .geDiagramContainer *)) {
     direction: ltr;
     unicode-bidi: isolate;
     text-align: start;
@@ -225,7 +229,7 @@ eq, eqn, .mermaid, .mxgraph {
 
 /* --- Blockquotes --- */
 
-blockquote {
+blockquote:where(:not(.mxgraph *, .geDiagramContainer *)) {
     margin-block: 0 16px;
     margin-inline: 0;
     padding: 0 1em;
@@ -238,8 +242,7 @@ blockquote {
 .markdown-alert {
     padding: 8px 1em;
     margin-bottom: 16px;
-    border-inline-start-width: 0.25em;
-    border-inline-start-style: solid;
+    border-inline-start: 0.25em solid var(--alert);
     color: var(--text);
 }
 
@@ -247,23 +250,29 @@ blockquote {
     margin-bottom: 0;
 }
 
-.markdown-alert-note      { border-inline-start-color: #0969da; background: rgba(9, 105, 218, 0.05); }
-.markdown-alert-tip       { border-inline-start-color: #1a7f37; background: rgba(26, 127, 55, 0.05); }
-.markdown-alert-important { border-inline-start-color: #8250df; background: rgba(130, 80, 223, 0.05); }
-.markdown-alert-warning   { border-inline-start-color: #9a6700; background: rgba(154, 103, 0, 0.05); }
-.markdown-alert-caution   { border-inline-start-color: #cf222e; background: rgba(207, 34, 46, 0.05); }
+.markdown-alert .markdown-alert-title {
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--alert);
+}
+
+.markdown-alert-note      { --alert: #0969da; background: rgba(9, 105, 218, 0.05); }
+.markdown-alert-tip       { --alert: #1a7f37; background: rgba(26, 127, 55, 0.05); }
+.markdown-alert-important { --alert: #8250df; background: rgba(130, 80, 223, 0.05); }
+.markdown-alert-warning   { --alert: #9a6700; background: rgba(154, 103, 0, 0.05); }
+.markdown-alert-caution   { --alert: #cf222e; background: rgba(207, 34, 46, 0.05); }
 
 @media (prefers-color-scheme: dark) {
-    .markdown-alert-note      { border-inline-start-color: #58a6ff; background: rgba(88, 166, 255, 0.08); }
-    .markdown-alert-tip       { border-inline-start-color: #3fb950; background: rgba(63, 185, 80, 0.08); }
-    .markdown-alert-important { border-inline-start-color: #a371f7; background: rgba(163, 113, 247, 0.08); }
-    .markdown-alert-warning   { border-inline-start-color: #d29922; background: rgba(210, 153, 34, 0.08); }
-    .markdown-alert-caution   { border-inline-start-color: #f85149; background: rgba(248, 81, 73, 0.08); }
+    .markdown-alert-note      { --alert: #58a6ff; background: rgba(88, 166, 255, 0.08); }
+    .markdown-alert-tip       { --alert: #3fb950; background: rgba(63, 185, 80, 0.08); }
+    .markdown-alert-important { --alert: #a371f7; background: rgba(163, 113, 247, 0.08); }
+    .markdown-alert-warning   { --alert: #d29922; background: rgba(210, 153, 34, 0.08); }
+    .markdown-alert-caution   { --alert: #f85149; background: rgba(248, 81, 73, 0.08); }
 }
 
 /* --- Tables --- */
 
-table {
+table:where(:not(.mxgraph *, .geDiagramContainer *)) {
     border-collapse: collapse;
     width: 100%;
     margin-bottom: 16px;
@@ -278,18 +287,18 @@ table {
     margin-bottom: 0;
 }
 
-th, td {
+:is(th, td):where(:not(.mxgraph *, .geDiagramContainer *)) {
     padding: 6px 13px;
     border: 1px solid var(--table-border);
 }
 
-th { font-weight: 600; }
-tr:nth-child(even) { background: var(--table-alt-bg); }
+th:where(:not(.mxgraph *, .geDiagramContainer *)) { font-weight: 600; }
+tr:nth-child(even):where(:not(.mxgraph *, .geDiagramContainer *)) { background: var(--table-alt-bg); }
 
 /* --- Lists --- */
 
-ul, ol { padding-inline-start: 2em; margin-bottom: 16px; }
-li + li { margin-top: 0.25em; }
+:is(ul, ol):where(:not(.mxgraph *, .geDiagramContainer *)) { padding-inline-start: 2em; margin-bottom: 16px; }
+li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
 
 /* --- Task lists --- */
 

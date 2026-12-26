@@ -441,6 +441,47 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         }.joined() + "</mxfile>"
     }
 
+    func testLargeDrawioPagesAreMeasuredUnscaledAndThenFitted() throws {
+        try loadDrawio(Self.diagramXML(pages: [("Wide", 1200, 300), ("Tall", 300, 2000)]))
+        let size = try XCTUnwrap(evaluateJS(MxGraphHelper.measureScript) as? [Double])
+        XCTAssertGreaterThan(size[0], 1200, "The window should be sized for the unscaled diagram")
+
+        let fits = "(r => r.width > 50 && r.right <= innerWidth && r.bottom <= innerHeight)"
+            + "(document.querySelector('.mxgraph svg rect').getBoundingClientRect())"
+        XCTAssertTrue(waitForJS(fits), "The first page should be scaled to the view")
+        _ = evaluateJS("document.querySelectorAll('.drawio-tab')[1].click(); 0")
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg').textContent.includes('Tall') && " + fits),
+                      "Another page should be scaled to the view by its own size")
+    }
+
+    func testTabFollowsPageLinks() throws {
+        for load in [loadDrawio, { try self.loadMarkdown("```drawio\n\($0)\n```") }] {
+            try load(Self.diagramXML(pages: [("One", 80, 40), ("Two", 80, 40)]))
+            XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"))
+            // Shapes that link to a page end up in the same viewer method
+            _ = evaluateJS("""
+                (function() {
+                    var viewer, select = GraphViewer.prototype.updateGraphXml;
+                    GraphViewer.prototype.updateGraphXml = function() { viewer = this; return select.apply(this, arguments); };
+                    document.querySelectorAll('.drawio-tab')[0].click();
+                    viewer.selectPage(1);
+                    return 0;
+                })()
+                """)
+            XCTAssertTrue(waitForJS("document.querySelector('.drawio-tab.active').textContent === 'Two'"))
+        }
+    }
+
+    func testPageStylesStayOutOfDiagramLabels() throws {
+        let xml = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+            + "<mxCell id=\"2\" value=\"&lt;p&gt;Class&lt;/p&gt;&lt;hr&gt;method\" style=\"html=1;\" vertex=\"1\" parent=\"1\">"
+            + "<mxGeometry width=\"160\" height=\"90\" as=\"geometry\"/></mxCell></root></mxGraphModel>"
+        try loadMarkdown("---\n\n```drawio\n\(xml)\n```")
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph hr') !== null"))
+        XCTAssertEqual(evaluateJS("getComputedStyle(document.querySelector('#content > hr')).marginTop") as? String, "24px")
+        XCTAssertNotEqual(evaluateJS("getComputedStyle(document.querySelector('.mxgraph hr')).marginTop") as? String, "24px")
+    }
+
     func testDrawioMeasurementFitsDiagramRatherThanViewport() throws {
         try loadDrawio(Self.diagramXML(pages: [("Small", 80, 40), ("Other", 80, 40)]))
 
@@ -717,8 +758,9 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         try loadMarkdown("> [!note]\n> lower case\n\n> [!TIP]\n>\n> separate paragraph\n\n> - [!NOTE]\n>   in a list")
         XCTAssertEqual(evaluateJS("document.querySelectorAll('.markdown-alert').length") as? Int, 2,
                        "A marker inside a nested list should not turn the blockquote into an alert")
-        XCTAssertEqual(evaluateJS("document.querySelectorAll('.markdown-alert-tip p').length") as? Int, 1,
-                       "The marker's own paragraph should be removed")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('.markdown-alert-tip p').length") as? Int, 2,
+                       "The title should replace the marker's own paragraph")
+        XCTAssertEqual(evaluateJS("document.querySelector('.markdown-alert-title').textContent") as? String, "Note")
     }
 
     func testDrawioPageNameStartingWithDigit() throws {
