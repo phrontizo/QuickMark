@@ -30,8 +30,12 @@ jobs:
           xcodebuild build
           -scheme QuickMark
           -destination "platform=macOS"
+          -derivedDataPath build/DerivedData
           CODE_SIGN_IDENTITY="-"
           -quiet
+
+      - name: Check extension entitlements
+        run: ./scripts/check-entitlements.sh build/DerivedData/Build/Products/Debug/QuickMark.app
 
       - name: Test
         run: >

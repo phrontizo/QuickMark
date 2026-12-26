@@ -23,11 +23,15 @@ jobs:
 
       - name: Derive version
         run: |
-          MARKETING="${VERSION#v}"
-          if ! [[ "$MARKETING" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "Error: Tag must be in format vX.Y or vX.Y.Z (e.g., v1.1 or v1.1.0)"
+          if ! [[ "$VERSION" =~ ^v([0-9]+\.[0-9]+(\.[0-9]+)?)(-rc\.[0-9]+)?$ ]]; then
+            echo "Error: Tag must be in format vX.Y or vX.Y.Z (e.g., v1.1 or v1.1.0),"
+            echo "optionally followed by -rc.N for a release candidate (e.g., v1.1.0-rc.1)"
             exit 1
           fi
+          # Bundle versions must be numeric, so a release candidate carries the final version
+          MARKETING="${BASH_REMATCH[1]}"
+          [ -n "${BASH_REMATCH[3]}" ] && PRERELEASE=true || PRERELEASE=false
+          echo "PRERELEASE=$PRERELEASE" >> "$GITHUB_ENV"
           BUILD=$(git rev-list --count HEAD)
           echo "MARKETING_VERSION=$MARKETING" >> "$GITHUB_ENV"
           echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
@@ -60,6 +64,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: \
             -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm "$CERT_PATH"
 
       - name: Test
         run: |
@@ -86,9 +91,12 @@ jobs:
             OTHER_CODE_SIGN_FLAGS=--timestamp \
             -quiet
 
+      - name: Check extension entitlements
+        run: ./scripts/check-entitlements.sh build/DerivedData/Build/Products/Release/QuickMark.app
+
       - name: Create DMG
         run: |
-          APP_PATH=$(find build/DerivedData -name "QuickMark.app" -type d | head -1)
+          APP_PATH="build/DerivedData/Build/Products/Release/QuickMark.app"
           DMG_NAME="QuickMark-${VERSION}.dmg"
           STAGING="build/dmg-staging"
 
@@ -122,20 +130,19 @@ jobs:
 
           # Poll until notarisation completes (condition-based, not fixed timeout)
           DEADLINE=$(( SECONDS + 1800 ))  # 30-minute overall limit
-          while [ $SECONDS -lt $DEADLINE ]; do
+          STATUS="In Progress"
+          while [ "$STATUS" = "In Progress" ] && [ $SECONDS -lt $DEADLINE ]; do
             sleep 30
-            INFO_OUT=$(xcrun notarytool info "$SUBMISSION_ID" \
-              --apple-id "$APPLE_ID" \
-              --password "$APPLE_ID_PASSWORD" \
-              --team-id "$APPLE_TEAM_ID" \
-              --output-format json) || true
-
-            STATUS=$(echo "$INFO_OUT" | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])")
-            echo "Notarisation status: $STATUS"
-
-            if [ "$STATUS" != "In Progress" ]; then
-              break
+            # If a request fails, STATUS stays "In Progress" and the next round tries again
+            if INFO_OUT=$(xcrun notarytool info "$SUBMISSION_ID" \
+                --apple-id "$APPLE_ID" \
+                --password "$APPLE_ID_PASSWORD" \
+                --team-id "$APPLE_TEAM_ID" \
+                --output-format json); then
+              STATUS=$(echo "$INFO_OUT" | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])") \
+                || STATUS="In Progress"
             fi
+            echo "Notarisation status: $STATUS"
           done
 
           if [ "$STATUS" = "In Progress" ]; then
@@ -158,10 +165,17 @@ jobs:
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/certificate.p12"
 
+      # Uses the preinstalled gh rather than a third-party action, because this job
+      # holds the signing secrets and can write to the repository.
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: "QuickMark ${{ env.MARKETING_VERSION }}"
-          files: "QuickMark-${{ env.VERSION }}.dmg"
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="QuickMark ${VERSION#v}"
+          gh release create "$VERSION" "QuickMark-${VERSION}.dmg" \
+            --verify-tag \
+            --title "$TITLE" \
+            --generate-notes \
+            --prerelease="$PRERELEASE"
