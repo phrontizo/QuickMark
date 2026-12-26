@@ -6,15 +6,23 @@ import WebKit
 class RenderingTests: XCTestCase, WKNavigationDelegate {
 
     private var webView: WKWebView!
+    private var window: NSWindow!
     private var navigationExpectation: XCTestExpectation?
 
     override func setUp() {
         super.setUp()
         webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
         webView.navigationDelegate = self
+        // WebKit suspends animations, including smooth scrolling, in a view that isn't on screen
+        window = NSWindow(contentRect: webView.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = webView
+        window.orderFrontRegardless()
     }
 
     override func tearDown() {
+        window.close()
+        window = nil
         webView.navigationDelegate = nil
         webView = nil
         super.tearDown()
@@ -65,6 +73,12 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         }
         wait(for: [exp], timeout: 5)
         return jsResult
+    }
+
+    /// What decides whether WebKit scrolls smoothly, for failure messages.
+    private func pageState() -> String {
+        evaluateJS("document.visibilityState + ', at ' + window.scrollY + ' of ' + document.documentElement.scrollHeight"
+            ) as? String ?? "unknown"
     }
 
     // MARK: - Tests
@@ -652,13 +666,13 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     func testInPageLinkScrollsDespiteBaseTag() throws {
         try loadMarkdown("[go](#my-section)" + Self.filler + "# My Section" + Self.filler, baseHref: "file:///tmp/")
         _ = evaluateJS("document.querySelector('#content a').click(); true")
-        XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading (\(pageState()))")
     }
 
     func testFootnoteLinkScrollsDespiteBaseTag() throws {
         try loadMarkdown("Text[^1]" + Self.filler + "[^1]: Note", baseHref: "file:///tmp/")
         _ = evaluateJS("document.querySelector('.footnote-ref a').click(); true")
-        XCTAssertTrue(waitForJS("window.scrollY > 200"), "Footnote reference should scroll to the footnote")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "Footnote reference should scroll to the footnote (\(pageState()))")
     }
 
     func testInitialAnchorScrollsToHeading() throws {
@@ -760,7 +774,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(evaluateJS(active) as? String, "A", "The top of the document belongs to the first heading")
         // C can't scroll up to the reading line because the document ends below it
         _ = evaluateJS("document.querySelector('#toc a[href=\"#heading-c\"]').click(); 0")
-        XCTAssertTrue(waitForJS("window.scrollY > 200"))
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "ToC link should scroll to the heading (\(pageState()))")
         XCTAssertEqual(evaluateJS(active) as? String, "C")
     }
 

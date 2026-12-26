@@ -38,9 +38,16 @@ jobs:
         run: ./scripts/check-entitlements.sh build/DerivedData/Build/Products/Debug/QuickMark.app
 
       - name: Test
+        id: test
         run: >
           xcodebuild test
           -scheme QuickMark
           -destination "platform=macOS"
+          -resultBundlePath build/Tests.xcresult
           CODE_SIGN_IDENTITY="-"
           -quiet
+
+      # -quiet leaves only the names of failed tests in the log
+      - name: Show test failures
+        if: failure() && steps.test.outcome == 'failure'
+        run: xcrun xcresulttool get test-results summary --path build/Tests.xcresult
