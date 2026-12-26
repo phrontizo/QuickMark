@@ -81,7 +81,10 @@ extension PreviewViewController: WKNavigationDelegate {
         }
 
         decisionHandler(.cancel)
+        openLink(url)
+    }
 
+    private func openLink(_ url: URL) {
         switch LinkPolicy.action(for: url) {
         case .renderMarkdown(let fileURL):
             do {
@@ -124,10 +127,7 @@ extension PreviewViewController: WKUIDelegate {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        if let url = navigationAction.request.url,
-           case .openExternal(let externalURL) = LinkPolicy.action(for: url) {
-            NSWorkspace.shared.open(externalURL)
-        }
+        if let url = navigationAction.request.url { openLink(url) }
         return nil
     }
 }

@@ -11,10 +11,16 @@ enum MxGraphHelper {
     ///   pages into it.
     /// - A defined `DrawioMathJax` stops the viewer from downloading and running MathJax
     ///   from viewer.diagrams.net for diagrams with formulas.
+    /// - `window.open` always asks for a new window, so that `LinkPolicy` decides about
+    ///   links whose target is `_self` or `_top` too. The viewer opens local files that way.
     static let viewerSetupScript = """
     <script>
     window.onDrawioViewerLoad = function() {};
     window.DrawioMathJax = {};
+    (function() {
+        var open = window.open;
+        window.open = function(url, target, features) { return open.call(window, url, "_blank", features); };
+    })();
     </script>
     """
 

@@ -462,6 +462,13 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(evaluateJS(remoteScripts) as? Int, 0, "Markdown previews use the viewer too")
     }
 
+    func testDiagramLinksCannotReplaceThePreview() throws {
+        try loadDrawio(Self.diagramXML(pages: [("Page", 80, 40)]))
+        _ = evaluateJS("window.open('about:blank', '_self'); 0")
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertEqual(evaluateJS("typeof GraphViewer") as? String, "function", "The preview page should still be there")
+    }
+
     func testStencilsAreDrawnFromTheBundle() throws {
         let xml = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
             + "<mxCell id=\"2\" style=\"shape=mxgraph.aws4.lambda_function;fillColor=#ED7100;\" vertex=\"1\" parent=\"1\">"
