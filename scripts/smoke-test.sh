@@ -29,7 +29,8 @@ let arguments = CommandLine.arguments
 if arguments[1] == "windows" {
     let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
     for window in windows as? [[String: Any]] ?? [] {
-        print(window[kCGWindowOwnerName as String] ?? "", window[kCGWindowBounds as String] ?? "")
+        let bounds = window[kCGWindowBounds as String] as? [String: Int] ?? [:]
+        print(window[kCGWindowOwnerName as String] ?? "", bounds["Width"] ?? 0, "x", bounds["Height"] ?? 0)
     }
 } else {
     let image = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: arguments[1])))!
@@ -83,6 +84,7 @@ sleep 8
 check app-drawio "${SHAPES[@]}"
 osascript -e 'quit app "QuickMark"' || true
 
-log show --last 3m --style compact --predicate 'process BEGINSWITH "QuickMark"' | grep -iE "error|deny|QuickMark:|QuickDrawio" | tail -60 || true
+# What QuickMark itself logged
+log show --last 3m --style compact --predicate 'process BEGINSWITH "QuickMark" AND sender BEGINSWITH "QuickMark"' | tail -40 || true
 echo "failed=$failed"
 exit "$failed"

@@ -169,10 +169,12 @@ class StructuredTests: PageTestCase {
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
 
         let controller = PreviewViewController()
-        var result: Error??
-        controller.preparePreviewOfFile(at: file) { result = .some($0) }
-        XCTAssertNotNil(result, "The preview should be ready")
-        XCTAssertNil(result ?? nil)
+        var isReady = false
+        controller.preparePreviewOfFile(at: file) { error in
+            XCTAssertNil(error)
+            isReady = true
+        }
+        XCTAssertTrue(isReady)
 
         previewView = try XCTUnwrap(controller.view as? PreviewView)
         XCTAssertTrue(waitForJS("document.querySelector('.hljs-attr')?.textContent === '\"key\"'"))

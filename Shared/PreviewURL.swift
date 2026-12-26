@@ -40,7 +40,7 @@ enum PreviewURL {
     static func appFile(for url: URL, in resources: URL) -> URL? {
         guard let components = components(of: url, host: "app"),
               !components.path.split(separator: "/").contains("..") else { return nil }
-        return resources.appendingPathComponent(components.path)
+        return resources.appendingPathComponent(String(components.path.dropFirst()))
     }
 
     private static func components(of url: URL, host: String) -> URLComponents? {
