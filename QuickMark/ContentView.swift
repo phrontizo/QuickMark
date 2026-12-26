@@ -174,9 +174,12 @@ struct ContentView: View {
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
             let output = String(data: data, encoding: .utf8) ?? ""
-            let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
-            // pluginkit prefixes disabled extensions with "-"
-            return !trimmed.isEmpty && !trimmed.hasPrefix("-")
+            // One line per installed copy, starting with "-" if the user disabled it.
+            // Without a match pluginkit can print a message instead.
+            return output.split(separator: "\n").contains { line in
+                let line = line.trimmingCharacters(in: .whitespaces)
+                return line.contains(bundleId) && !line.hasPrefix("-")
+            }
         } catch {
             NSLog("QuickMark: pluginkit check failed for %@: %@", bundleId, error.localizedDescription)
             return false
