@@ -4,8 +4,8 @@ import WebKit
 /// back to whoever wrote it.
 enum RemoteContentBlocker {
 
-    /// The one exception is draw.io's own servers, for the pictures and stencils of its
-    /// shape libraries (AWS, Azure, Cisco...), which are too large to bundle.
+    /// The one exception is pictures from draw.io's own servers. Some of its shape
+    /// libraries (Azure, SAP...) consist of thousands of them, too many to bundle.
     ///
     /// WebKit's filters don't support alternatives such as `(app|viewer)`.
     /// "popup" and "document" are left out on purpose: links open through those, and
@@ -32,10 +32,6 @@ enum RemoteContentBlocker {
         },
         {
             "trigger": { "url-filter": "^https://viewer[.]diagrams[.]net/img/", "resource-type": ["image"] },
-            "action": { "type": "ignore-previous-rules" }
-        },
-        {
-            "trigger": { "url-filter": "^https://viewer[.]diagrams[.]net/stencils/", "resource-type": ["raw"] },
             "action": { "type": "ignore-previous-rules" }
         }
     ]

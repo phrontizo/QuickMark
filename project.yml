@@ -74,6 +74,9 @@ targets:
       - path: SharedResources/viewer-static.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/stencils.min.js
+        buildPhase: resources
+        type: file
       - path: SharedResources/highlight.min.js
         buildPhase: resources
         type: file
@@ -121,6 +124,9 @@ targets:
         excludes:
           - "Resources/**"
       - path: SharedResources/viewer-static.min.js
+        buildPhase: resources
+        type: file
+      - path: SharedResources/stencils.min.js
         buildPhase: resources
         type: file
     info:
@@ -217,6 +223,9 @@ targets:
       - path: Markdown/Resources
         buildPhase: resources
       - path: SharedResources/viewer-static.min.js
+        buildPhase: resources
+        type: file
+      - path: SharedResources/stencils.min.js
         buildPhase: resources
         type: file
       - path: SharedResources/highlight.min.js

@@ -312,12 +312,9 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     func testMultiPageDrawioShowsNamedTabs() throws {
         let bundle = Bundle(for: type(of: self))
 
-        guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
-            XCTFail("viewer-static.min.js not found in test bundle")
-            return
-        }
+        let viewerURLs = try Self.viewerURLs(in: bundle)
 
-        let html = MxGraphHelper.buildHTML(xml: Self.multiPageXML, viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: Self.multiPageXML, viewerURLs: viewerURLs)
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-drawio-multipage-\(UUID().uuidString).html")
@@ -364,12 +361,9 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         let xml = try String(contentsOf: sampleURL, encoding: .utf8)
         let bundle = Bundle(for: type(of: self))
 
-        guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
-            XCTFail("viewer-static.min.js not found in test bundle")
-            return
-        }
+        let viewerURLs = try Self.viewerURLs(in: bundle)
 
-        let html = MxGraphHelper.buildHTML(xml: xml, viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs)
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-drawio-single-\(UUID().uuidString).html")
@@ -400,11 +394,17 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(tabsVisible, false, "Tab bar should be hidden for single-page diagrams")
     }
 
+    private static func viewerURLs(in bundle: Bundle) throws -> [URL] {
+        try MxGraphHelper.viewerScriptNames.map {
+            try XCTUnwrap(bundle.url(forResource: $0, withExtension: "js"), "\($0).js not found in test bundle")
+        }
+    }
+
     /// Loads the standalone draw.io page and waits for its result.
     private func loadDrawio(_ xml: String) throws {
         let bundle = Bundle(for: type(of: self))
-        let viewerURL = try XCTUnwrap(bundle.url(forResource: "viewer-static.min", withExtension: "js"))
-        let html = MxGraphHelper.buildHTML(xml: xml, viewerURL: viewerURL)
+        let viewerURLs = try Self.viewerURLs(in: bundle)
+        let html = MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs)
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-drawio-\(UUID().uuidString).html")
@@ -458,8 +458,22 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         let remoteScripts = "document.querySelectorAll('script[src^=\"http\"]').length"
         XCTAssertEqual(evaluateJS(remoteScripts) as? Int, 0, "The viewer should not load MathJax from its server")
 
+        try loadMarkdown("```drawio\n\(Self.diagramXML(pages: [("Page", 80, 40)]))\n```")
+        XCTAssertEqual(evaluateJS(remoteScripts) as? Int, 0, "Markdown previews use the viewer too")
+    }
+
+    func testStencilsAreDrawnFromTheBundle() throws {
+        let xml = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+            + "<mxCell id=\"2\" style=\"shape=mxgraph.aws4.lambda_function;fillColor=#ED7100;\" vertex=\"1\" parent=\"1\">"
+            + "<mxGeometry width=\"78\" height=\"78\" as=\"geometry\"/></mxCell></root></mxGraphModel>"
+        try loadDrawio(xml)
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg path') !== null"),
+                      "An unknown shape would be drawn as a plain rectangle")
+    }
+
+    func testViewerIsOnlyLoadedForDocumentsThatNeedIt() throws {
         try loadMarkdown("# Hello")
-        XCTAssertEqual(evaluateJS(remoteScripts) as? Int, 0, "Markdown previews load the viewer too")
+        XCTAssertEqual(evaluateJS("typeof GraphViewer") as? String, "undefined")
     }
 
     // MARK: - RTL Detection Tests

@@ -39,7 +39,8 @@ enum HTMLBuilder {
         return html
     }
 
-    /// Resource names in the order they must be loaded.
+    /// Resource names in the order they must be loaded. render.js comes last, after the
+    /// draw.io viewer if the document needs it.
     private static let scriptResources: [(name: String, ext: String)] = [
         ("markdown-it.min", "js"),
         ("markdown-it-task-lists.min", "js"),
@@ -49,8 +50,6 @@ enum HTMLBuilder {
         ("texmath.min", "js"),
         ("highlight.min", "js"),
         ("mermaid.min", "js"),
-        ("viewer-static.min", "js"),
-        ("render", "js"),
     ]
 
     private static let styleResources: [(name: String, ext: String)] = [
@@ -64,7 +63,10 @@ enum HTMLBuilder {
     static func build(markdown: String, bundle: Bundle, baseHref: String? = nil, initialAnchor: String? = nil) -> String {
         let markdownBase64 = Data(markdown.utf8).base64EncodedString()
 
-        let scriptURLs = scriptResources.compactMap { res -> URL? in
+        // The viewer is by far the largest script, so leave it out where it can't be used
+        let drawioResources = markdown.contains("drawio") ? MxGraphHelper.viewerScriptNames.map { ($0, "js") } : []
+        let scripts = scriptResources + drawioResources + [("render", "js")]
+        let scriptURLs = scripts.compactMap { res -> URL? in
             guard let url = bundle.url(forResource: res.name, withExtension: res.ext) else {
                 NSLog("QuickMarkPreview: resource not found: %@.%@", res.name, res.ext)
                 return nil

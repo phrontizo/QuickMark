@@ -9,12 +9,12 @@ enum MxGraphHelper {
     ///   render each diagram before our code renders it again. On that second pass the
     ///   viewer takes the first page's width for a fixed width, and squeezes larger
     ///   pages into it.
-    /// - A defined `MathJax` stops the viewer from downloading and running MathJax from
-    ///   viewer.diagrams.net on every load.
+    /// - A defined `DrawioMathJax` stops the viewer from downloading and running MathJax
+    ///   from viewer.diagrams.net for diagrams with formulas.
     static let viewerSetupScript = """
     <script>
     window.onDrawioViewerLoad = function() {};
-    window.MathJax = {};
+    window.DrawioMathJax = {};
     </script>
     """
 
@@ -59,10 +59,16 @@ enum MxGraphHelper {
         return "<div class=\"mxgraph\" data-mxgraph=\"\(htmlEscaped)\"></div>"
     }
 
+    /// Scripts to load for draw.io diagrams, in order. The second one holds the stencils
+    /// (AWS, Cisco, Kubernetes...), which the viewer would otherwise download.
+    static let viewerScriptNames = ["viewer-static.min", "stencils.min"]
+
     /// Builds a complete HTML document for rendering a draw.io diagram.
-    static func buildHTML(xml: String, viewerURL: URL) -> String {
+    static func buildHTML(xml: String, viewerURLs: [URL]) -> String {
         let div = drawioDiv(xml: xml)
-        let escapedURL = viewerURL.absoluteString.htmlEscaped
+        let viewerScripts = viewerURLs
+            .map { "<script src=\"\($0.absoluteString.htmlEscaped)\"></script>" }
+            .joined(separator: "\n")
 
         return """
         <!DOCTYPE html>
@@ -98,7 +104,7 @@ enum MxGraphHelper {
         <div id="drawio-tabs" class="drawio-tabs"></div>
         \(div)
         \(viewerSetupScript)
-        <script src="\(escapedURL)"></script>
+        \(viewerScripts)
         <script>
         (function() {
             var el = document.querySelector(".mxgraph");

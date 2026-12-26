@@ -18,7 +18,7 @@ TEXMATH_VER="1.0.0"
 HLJS_VER="11.11.1"
 KATEX_VER="0.18.11"
 MERMAID_VER="11.17.2"
-DRAWIO_VER="29.6.4"
+DRAWIO_VER="32.8.8"
 
 # ──────────────────────────────────────────────────────────────────────
 
@@ -96,9 +96,10 @@ python3 scripts/inline-katex-fonts.py "$TEMP_DIR/katex.min.css" \
 # --- mermaid ---
 download "$NPM/mermaid@$MERMAID_VER/dist/mermaid.min.js" "$STAGE/$MARKDOWN_DIR/mermaid.min.js"
 
-# --- draw.io viewer (shared between Markdown and DrawIO extensions) ---
-download "https://raw.githubusercontent.com/jgraph/drawio/v$DRAWIO_VER/src/main/webapp/js/viewer-static.min.js" \
-  "$STAGE/$SHARED_DIR/viewer-static.min.js"
+# --- draw.io viewer and stencils (shared between Markdown and DrawIO extensions) ---
+DRAWIO_BASE="https://raw.githubusercontent.com/jgraph/drawio/v$DRAWIO_VER/src/main/webapp/js"
+download "$DRAWIO_BASE/viewer-static.min.js" "$STAGE/$SHARED_DIR/viewer-static.min.js"
+download "$DRAWIO_BASE/stencils.min.js" "$STAGE/$SHARED_DIR/stencils.min.js"
 
 echo ""
 if $REHASH; then

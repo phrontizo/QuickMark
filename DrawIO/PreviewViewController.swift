@@ -61,14 +61,15 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             let xml = try FileUtilities.readFile(at: url)
             let bundle = Bundle(for: type(of: self))
 
-            guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
+            let viewerURLs = MxGraphHelper.viewerScriptNames.compactMap { bundle.url(forResource: $0, withExtension: "js") }
+            guard viewerURLs.count == MxGraphHelper.viewerScriptNames.count else {
                 let error = NSError(domain: "com.phrontizo.QuickMark.QuickMarkDrawio", code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "viewer-static.min.js not found in bundle"])
+                    userInfo: [NSLocalizedDescriptionKey: "The draw.io viewer is missing from the bundle"])
                 handler(error)
                 return
             }
 
-            let html = MxGraphHelper.buildHTML(xml: xml, viewerURL: viewerURL)
+            let html = MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs)
 
             if let old = tempFileURL { try? FileManager.default.removeItem(at: old) }
             let tempFile = FileManager.default.temporaryDirectory

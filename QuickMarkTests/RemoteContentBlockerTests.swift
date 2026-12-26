@@ -15,17 +15,16 @@ final class RemoteContentBlockerTests: XCTestCase, WKNavigationDelegate {
         XCTAssertFalse(try serverIsContacted(blocking: true))
     }
 
-    func testDrawioServersAreOnlyAllowedForShapeLibraries() throws {
+    func testDrawioServersAreOnlyAllowedForPictures() throws {
         let rules = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(RemoteContentBlocker.rules.utf8)) as? [[String: [String: Any]]])
         let allowed = rules.filter { $0["action"]?["type"] as? String == "ignore-previous-rules" }
-        XCTAssertEqual(allowed.count, 3)
+        XCTAssertEqual(allowed.count, 2)
         for rule in allowed {
             let filter = try XCTUnwrap(rule["trigger"]?["url-filter"] as? String)
-            XCTAssertNotNil(filter.range(of: #"^\^https://(app|viewer)\[\.\]diagrams\[\.\]net/(img|stencils)/$"#,
+            XCTAssertNotNil(filter.range(of: #"^\^https://(app|viewer)\[\.\]diagrams\[\.\]net/img/$"#,
                                          options: .regularExpression), filter)
-            let types = try XCTUnwrap(rule["trigger"]?["resource-type"] as? [String])
-            XCTAssertTrue(Set(types).isSubset(of: ["image", "raw"]), "Scripts must stay blocked")
+            XCTAssertEqual(rule["trigger"]?["resource-type"] as? [String], ["image"], "Scripts must stay blocked")
         }
     }
 

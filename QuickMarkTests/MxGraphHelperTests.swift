@@ -65,7 +65,7 @@ class MxGraphHelperTests: XCTestCase {
 
     func testBuildHTMLProducesCompleteDocument() {
         let viewerURL = URL(fileURLWithPath: "/path/to/viewer-static.min.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURLs: [viewerURL])
 
         XCTAssertTrue(html.contains("<!DOCTYPE html>"), "Should start with DOCTYPE")
         XCTAssertTrue(html.contains("</html>"), "Should close HTML tag")
@@ -75,14 +75,14 @@ class MxGraphHelperTests: XCTestCase {
 
     func testBuildHTMLContainsTabBarDiv() {
         let viewerURL = URL(fileURLWithPath: "/path/to/viewer.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURLs: [viewerURL])
 
         XCTAssertTrue(html.contains("id=\"drawio-tabs\""), "Should contain tab bar div")
     }
 
     func testBuildHTMLEscapesViewerURL() {
         let viewerURL = URL(string: "file:///path/with%22quotes&amps")!
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURLs: [viewerURL])
 
         XCTAssertTrue(html.contains("&amp;amps"), "Ampersands in viewer URL should be escaped")
     }

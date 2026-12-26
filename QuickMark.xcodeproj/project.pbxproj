@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0163B3D42EB6D676377BF781 /* stencils.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B740A7BB329C1652C51D97D /* stencils.min.js */; };
 		02EFB1F00D0DA0A73BBB2E61 /* markdown-it-task-lists.min.js in Resources */ = {isa = PBXBuildFile; fileRef = BE3679C89305E3D0C29688BD /* markdown-it-task-lists.min.js */; };
 		04A38CFD007A664ADFFB2834 /* QuickMarkStructured.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C453972B5A1B2B770ED31C35 /* QuickMarkStructured.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		0896D2E744D504BDACD29CB9 /* viewer-static.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 67F47867CF9E28B6C4C527A9 /* viewer-static.min.js */; };
@@ -44,12 +45,14 @@
 		6E7759468C6036E67AD75CB9 /* FileUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7F57AF393FFDB7299F728A /* FileUtilities.swift */; };
 		71264845D4F0327A01513AC2 /* markdownItAnchor.umd.js in Resources */ = {isa = PBXBuildFile; fileRef = 250F918B88FEDB64EAF579A7 /* markdownItAnchor.umd.js */; };
 		74839570D010007FC5047C32 /* hljs-themes.css in Resources */ = {isa = PBXBuildFile; fileRef = D13DA6FEFE9CC2EDAD7BF887 /* hljs-themes.css */; };
+		79245865980B94290EB18C94 /* stencils.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B740A7BB329C1652C51D97D /* stencils.min.js */; };
 		7B08B7DC56B28451F0E51E3B /* LinkPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9972857110EC202F6F3C0833 /* LinkPolicy.swift */; };
 		802E9B7F6F296A388EAEAE7A /* markdown-it.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 733EBB2778133BA55F3D6977 /* markdown-it.min.js */; };
 		817D4640E18EB700302E4632 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 982FCB0E3433F1ABDD5C4FF8 /* PreviewViewController.swift */; };
 		820D5FD883F51564F03DE884 /* HTMLBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FDD838D2D05CF73EC9616B /* HTMLBuilder.swift */; };
 		82725FB873BF2FA202333545 /* MarkdownProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3E88DDF1B9500E5AAF7A593 /* MarkdownProcessor.swift */; };
 		86D9D917876AD6A0DEAD5318 /* MxGraphHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 496D8582B19D7F290F24E99B /* MxGraphHelper.swift */; };
+		92882C44379C1DB1402EDAE4 /* stencils.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B740A7BB329C1652C51D97D /* stencils.min.js */; };
 		93DACCBCDFF928EDD81A8588 /* AppearancePreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992648D1F73305BF7775701D /* AppearancePreference.swift */; };
 		97681CA833DFC0BC225E8F70 /* highlight.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 217F62B0F311CDB8FD194E2A /* highlight.min.js */; };
 		9A80E3117C2E485BE47AF8BE /* structured-style.css in Resources */ = {isa = PBXBuildFile; fileRef = D98CDC0F9E62A0556C589143 /* structured-style.css */; };
@@ -164,6 +167,7 @@
 		982FCB0E3433F1ABDD5C4FF8 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		992648D1F73305BF7775701D /* AppearancePreference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearancePreference.swift; sourceTree = "<group>"; };
 		9972857110EC202F6F3C0833 /* LinkPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkPolicy.swift; sourceTree = "<group>"; };
+		9B740A7BB329C1652C51D97D /* stencils.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = stencils.min.js; sourceTree = "<group>"; };
 		9D587C37C8E931E056EF5C7A /* RemoteContentBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContentBlocker.swift; sourceTree = "<group>"; };
 		A136084A2324C29249FE2BF7 /* QuickMarkTests.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuickMarkTests.entitlements; sourceTree = "<group>"; };
 		A1F48449713EC8C69848C1F7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -210,6 +214,7 @@
 			children = (
 				217F62B0F311CDB8FD194E2A /* highlight.min.js */,
 				D13DA6FEFE9CC2EDAD7BF887 /* hljs-themes.css */,
+				9B740A7BB329C1652C51D97D /* stencils.min.js */,
 				67F47867CF9E28B6C4C527A9 /* viewer-static.min.js */,
 			);
 			path = SharedResources;
@@ -499,6 +504,7 @@
 				F7DECCC77364E7A900B13C37 /* markdownItAnchor.umd.js in Resources */,
 				47ABD3B3E683A8E84AD5A830 /* mermaid.min.js in Resources */,
 				C587BD8E27366A11E0DAB638 /* render.js in Resources */,
+				0163B3D42EB6D676377BF781 /* stencils.min.js in Resources */,
 				ECB8BBF9EB5E4FEEEF39C390 /* style.css in Resources */,
 				E60D3F1EDBDAA8EC3F2F479A /* texmath.min.css in Resources */,
 				C75E4A5423514B8C52E57512 /* texmath.min.js in Resources */,
@@ -510,6 +516,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				79245865980B94290EB18C94 /* stencils.min.js in Resources */,
 				CBCE6793B70FDAD5D597942F /* viewer-static.min.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -528,6 +535,7 @@
 				71264845D4F0327A01513AC2 /* markdownItAnchor.umd.js in Resources */,
 				623C8CDC325A2A47AF2489D4 /* mermaid.min.js in Resources */,
 				B063054690299EAE19264F4C /* render.js in Resources */,
+				92882C44379C1DB1402EDAE4 /* stencils.min.js in Resources */,
 				3F04E8563A64E6D23FC517EC /* structured-render.js in Resources */,
 				9A80E3117C2E485BE47AF8BE /* structured-style.css in Resources */,
 				DDC15C4EB7F5565AAC5193F4 /* style.css in Resources */,

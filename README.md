@@ -72,7 +72,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 
 **Draw.io Preview** — when Finder invokes QuickLook on a `.drawio` file:
 
-1. **PreviewViewController** reads the XML and embeds it in an HTML page with viewer-static.min.js
+1. **PreviewViewController** reads the XML and embeds it in an HTML page with viewer-static.min.js and its stencils
 2. The diagram is rendered, measured, and scaled to fit the QuickLook window
 3. `preferredContentSize` is set from the diagram dimensions so the window opens at the right size
 
@@ -82,7 +82,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 2. Line numbers are added for easy reference
 3. The result is rendered in a WKWebView with light/dark theme support
 
-All rendering happens locally. Previews make no network requests, with one exception: draw.io diagrams that use shape libraries such as AWS, Azure or Cisco load those icons from draw.io's servers (`app.diagrams.net` and `viewer.diagrams.net`). Without a connection the diagram still appears, but those icons are missing.
+All rendering happens locally. Previews make no network requests, with one exception: draw.io diagrams that use picture libraries such as Azure or SAP load those pictures from draw.io's servers (`app.diagrams.net` and `viewer.diagrams.net`). Without a connection the diagram still appears, but those pictures are missing.
 
 ## Project structure
 

@@ -225,10 +225,24 @@ For more information, please refer to <http://unlicense.org/>
 
 ================================================================================
 
-draw.io viewer v29.6.4
+draw.io viewer and stencils v32.8.8
 https://github.com/jgraph/drawio
 
 Copyright (c) JGraph Ltd
+
+The source code is under the Apache License 2.0 below. The draw.io README
+gives these terms for the stencils:
+
+The icon sets and stencil libraries included in this software, and any
+derivatives thereof (including conversions to other formats, traced
+reproductions, substantially similar visual representations, or AI-generated
+images created using these icons as reference or training input), may not be
+used as software assets in, distributed for use with, or incorporated into
+Atlassian products or products distributed through the Atlassian marketplace
+or plugin ecosystem, without explicit written permission.
+
+This restriction does not apply to end-user diagram output (such as exported
+images or documents) created using this software.
 
                               Apache License
                         Version 2.0, January 2004
@@ -1073,12 +1087,12 @@ Libraries bundled in the draw.io viewer
 
 Apache License 2.0; the text is in the draw.io viewer section above:
 
-dompurify v3.3.2
+dompurify v3.5.1
     (c) Cure53 and other contributors
 
 --------------------------------------------------------------------------------
 
-pako v2.1.0
+pako v2.2.0
     Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
 spin.js v2.0.0
     Copyright (c) 2011 Felix Gnass [fgnass at neteye dot de]
@@ -1107,7 +1121,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-zlib port in pako v2.1.0
+zlib port in pako v2.2.0
 
 (C) 1995-2013 Jean-loup Gailly and Mark Adler
 (C) 2014-2017 Vitaly Puzrin and Andrey Tupitsin

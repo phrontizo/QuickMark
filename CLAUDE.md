@@ -26,7 +26,7 @@ Merge and push the final tag after that. Tags are releases, so only push one whe
 Security relies on:
 1. `html: false` in markdown-it — prevents `<script>`, `<img onerror>`, etc. in crafted .md files
 2. `LinkPolicy` — a clicked http/https link opens in the browser, a local `.md`/`.markdown` link renders inline, in-page links scroll, and everything else is blocked. Navigation without a click is only allowed to the generated page
-3. `RemoteContentBlocker` — a content rule list that blocks every remote request except images and stencils from draw.io's servers. This does what CSP can't do here
+3. `RemoteContentBlocker` — a content rule list that blocks every remote request except images from draw.io's servers. This does what CSP can't do here
 4. Pinned library versions with SHA-256 verification — supply chain protection
 5. Fenced code blocks for draw.io embedding — avoids raw HTML injection
 
@@ -50,7 +50,7 @@ Draw.io diagrams referenced as `![alt](file.drawio)` are converted to `` ```draw
 
 ## SharedResources
 
-`SharedResources/` contains resources used by multiple extension targets (`viewer-static.min.js` for Markdown and DrawIO; `highlight.min.js` and `hljs-themes.css` for Markdown and Structured). Each target references the single copy in `project.yml` — Xcode bundles it into each extension at build time. Do NOT duplicate shared resources into individual extension `Resources/` directories.
+`SharedResources/` contains resources used by multiple extension targets (`viewer-static.min.js` and `stencils.min.js` for Markdown and DrawIO; `highlight.min.js` and `hljs-themes.css` for Markdown and Structured). Each target references the single copy in `project.yml` — Xcode bundles it into each extension at build time. Do NOT duplicate shared resources into individual extension `Resources/` directories.
 
 ## Versioning & Releases
 
