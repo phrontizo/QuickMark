@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     /// Empty until macOS has been asked.
     @State private var statuses: [PreviewExtension: PreviewExtension.Status] = [:]
+    @State private var statusCheck: Task<Void, Never>?
     @State private var markdownAppearance = AppearancePreference.markdown
     @State private var drawioAppearance = AppearancePreference.drawio
     @State private var structuredAppearance = AppearancePreference.structured
@@ -88,6 +89,9 @@ struct ContentView: View {
                     appearancePicker(selection: $drawioAppearance)
                         .onChange(of: drawioAppearance) { _, newValue in
                             AppearancePreference.drawio = newValue
+                            for window in NSApp.windows where window.contentViewController is DiagramViewController {
+                                window.contentViewController?.view.appearance = newValue.nsAppearance
+                            }
                         }
                 }
 
@@ -159,12 +163,18 @@ struct ContentView: View {
         }
     }
 
+    /// Runs `action` and checks the extensions, one call after another. Only the newest
+    /// result counts: an older one may be from before the latest switch.
     private func updateStatuses(after action: @escaping @Sendable () -> Void = {}) {
-        Task {
-            statuses = await Task.detached {
+        let previousCheck = statusCheck
+        previousCheck?.cancel()
+        statusCheck = Task {
+            await previousCheck?.value
+            let result = await Task.detached {
                 action()
                 return Dictionary(uniqueKeysWithValues: PreviewExtension.allCases.map { ($0, $0.status()) })
             }.value
+            if !Task.isCancelled { statuses = result }
         }
     }
 }

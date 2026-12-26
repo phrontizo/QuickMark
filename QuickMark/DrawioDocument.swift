@@ -4,7 +4,12 @@ import AppKit
 @objc(DrawioDocument)
 final class DrawioDocument: NSDocument {
 
+    /// Where the next window goes, so that windows of the same size don't hide each other.
+    private static var cascadePoint = NSPoint.zero
+
     nonisolated(unsafe) private var xml = ""
+    private var shownXML = ""
+    private weak var viewController: DiagramViewController?
 
     override nonisolated func read(from url: URL, ofType typeName: String) throws {
         xml = try FileUtilities.readFile(at: url)
@@ -12,18 +17,37 @@ final class DrawioDocument: NSDocument {
 
     override func makeWindowControllers() {
         let viewController = DiagramViewController()
+        self.viewController = viewController
         let window = NSWindow(contentViewController: viewController)
         window.setContentSize(NSSize(width: 800, height: 600))
         window.contentMinSize = NSSize(width: 300, height: 200)
+        window.initialFirstResponder = viewController.webView
         window.center()
-        addWindowController(NSWindowController(window: window))
+        let windowController = NSWindowController(window: window)
+        windowController.shouldCascadeWindows = false
+        addWindowController(windowController)
 
+        let initialFrame = window.frame
+        shownXML = xml
         viewController.show(xml: xml) { [weak viewController, weak window] error in
             if let error { NSLog("QuickMark: can't show the diagram: %@", error.localizedDescription) }
-            guard let viewController, let window, viewController.preferredContentSize != .zero else { return }
+            guard let viewController, let window, viewController.preferredContentSize != .zero,
+                  // Leave a window alone that was moved, or that is a tab or in full screen
+                  window.frame == initialFrame, !window.styleMask.contains(.fullScreen),
+                  (window.tabbedWindows?.count ?? 1) < 2 else { return }
             window.setContentSize(viewController.preferredContentSize)
             window.center()
+            Self.cascadePoint = window.cascadeTopLeft(from: Self.cascadePoint)
         }
+    }
+
+    /// Also called when the file is opened again, perhaps because it has changed.
+    override func showWindows() {
+        super.showWindows()
+        guard let fileURL, let current = try? FileUtilities.readFile(at: fileURL), current != shownXML else { return }
+        xml = current
+        shownXML = current
+        viewController?.show(xml: current) { _ in }
     }
 }
 
