@@ -4,12 +4,14 @@
   var lang = (code.className.match(/language-(\w+)/) || [])[1] || '';
   var highlighted = code.innerHTML;
   try {
-    if (typeof hljs !== 'undefined' && lang) {
+    // Highlighting a file of several megabytes blocks the preview for many seconds
+    if (typeof hljs !== 'undefined' && lang && code.textContent.length <= 1000000) {
       highlighted = hljs.highlight(code.textContent, {language: lang}).value;
     }
   } catch(e) {}
   var lines = highlighted.split('\n');
   if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  // An empty line keeps its newline, or it would be missing from copied text.
   // A highlight span can cover several lines (comments, block strings). Close the
   // open spans at the end of each line and reopen them on the next.
   var open = [];
@@ -19,7 +21,7 @@
       if (tag === '</span>') open.pop(); else open.push(tag);
     });
     return '<span class="line"><span class="line-number">' + (i + 1) + '</span>'
-      + prefix + line + '</span>'.repeat(open.length) + '</span>';
+      + prefix + (line || '\n') + '</span>'.repeat(open.length) + '</span>';
   }).join('');
   code.classList.add('hljs');
   code.setAttribute('data-highlighted', 'yes');

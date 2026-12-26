@@ -256,6 +256,34 @@ class StructuredTests: XCTestCase {
 
         XCTAssertEqual(lineCount, 3, "Should have 3 line numbers")
     }
+
+    func testCopiedTextKeepsBlankLines() throws {
+        let html = PreviewViewController.buildHTML(
+            content: "a: 1\n\n\nb: 2", language: "yaml", bundle: Bundle(for: type(of: self)))
+        let tempFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("test-structured-copy-\(UUID().uuidString).html")
+        try html.write(to: tempFile, atomically: true, encoding: .utf8)
+        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
+
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        let navExp = expectation(description: "Page loaded")
+        let delegate = NavigationHelper { navExp.fulfill() }
+        webView.navigationDelegate = delegate
+        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        wait(for: [navExp], timeout: 10)
+
+        let jsExp = expectation(description: "JS check")
+        var text: String?
+        webView.evaluateJavaScript(
+            "getSelection().selectAllChildren(document.querySelector('code')); getSelection().toString()"
+        ) { result, _ in
+            text = result as? String
+            jsExp.fulfill()
+        }
+        wait(for: [jsExp], timeout: 5)
+
+        XCTAssertEqual(text?.trimmingCharacters(in: .newlines), "a: 1\n\n\nb: 2")
+    }
 }
 
 private class NavigationHelper: NSObject, WKNavigationDelegate {
