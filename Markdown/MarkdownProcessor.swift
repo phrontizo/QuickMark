@@ -5,15 +5,16 @@ enum MarkdownProcessor {
     // MARK: - Draw.io references
 
     /// Matches `![alt](path.drawio)`, with an optional `#fragment`, an optional
-    /// "title", and optional `<…>` around the destination. A bare path may contain
-    /// one level of balanced parentheses, as in `diagram (1).drawio`.
+    /// "title", and optional `<…>` around the destination. A bare path or fragment may
+    /// contain one level of balanced parentheses, as in `diagram (1).drawio`. Every
+    /// class excludes its opening delimiter, so a failed match stops early.
     private static let drawioPattern = #/
-        !\[ [^\]\n]* \]
+        !\[ [^\[\]\n]* \]
         \( [\ \t]*
         (?:
-            < (?<anglePath> [^>\#\n]+ \.(?i:drawio) ) (?: \# (?<angleFragment> [^>\n]* ) )? >
+            < (?<anglePath> [^<>\#\n]+ \.(?i:drawio) ) (?: \# (?<angleFragment> [^<>\n]* ) )? >
           |
-            (?<barePath> (?: [^()\#\n] | \( [^()\n]* \) )+? \.(?i:drawio) ) (?: \# (?<bareFragment> [^)\n]*? ) )?
+            (?<barePath> (?: [^()\#\n] | \( [^()\n]* \) )+? \.(?i:drawio) ) (?: \# (?<bareFragment> (?: [^()\n] | \( [^()\n]* \) )*? ) )?
         )
         (?: [\ \t]+ (?: "[^"\n]*" | '[^'\n]*' ) )?
         [\ \t]* \)
@@ -95,7 +96,8 @@ enum MarkdownProcessor {
     /// own line, so any text around the reference moves to separate lines that stay in
     /// the same blockquote or list item. Returns nil if there is nothing to expand.
     private static func expandReferences(in content: Substring, container: Substring, baseURL: URL) -> [String]? {
-        let codeSpans = codeSpanRanges(in: content)
+        guard content.range(of: ".drawio", options: .caseInsensitive) != nil else { return nil }
+        var codeSpans = codeSpanRanges(in: content)[...]
         // List markers must not repeat, or each line would start a new item.
         let continuation = String(container.map { " \t>".contains($0) ? $0 : " " })
         var output: [String] = []
@@ -106,8 +108,9 @@ enum MarkdownProcessor {
         }
 
         for match in content.matches(of: drawioPattern) {
+            codeSpans = codeSpans.drop { $0.upperBound <= match.range.lowerBound }
             guard match.range.lowerBound >= cursor,
-                  !codeSpans.contains(where: { $0.overlaps(match.range) }),
+                  codeSpans.first?.overlaps(match.range) != true,
                   !isEscaped(match.range.lowerBound, in: content),
                   let path = match.output.anglePath ?? match.output.barePath,
                   let xml = readDiagram(path: String(path), baseURL: baseURL) else {
@@ -124,7 +127,7 @@ enum MarkdownProcessor {
             let page = (rawFragment.removingPercentEncoding ?? rawFragment)
                 .components(separatedBy: .newlines).joined(separator: " ")
             // The info string of a backtick fence can't contain backticks.
-            let fence = fenceFor(content: xml, marker: page.contains("`") ? "~" : "`")
+            let fence = fenceFor(content: xml, marker: page.unicodeScalars.contains("`") ? "~" : "`")
             append(page.isEmpty ? "\(fence)drawio" : "\(fence)drawio page=\(page)")
             for xmlLine in xml.split(separator: "\n", omittingEmptySubsequences: false) {
                 append(String(xmlLine))

@@ -357,6 +357,8 @@ class MarkdownProcessorTests: XCTestCase {
         XCTAssertEqual(try resolve("![A](C.DRAWIO)", files: files), block)
         XCTAssertEqual(try resolve("![A](a.drawio#My Page 'Title')", files: files),
                        "```drawio page=My Page\n<x/>\n```")
+        XCTAssertEqual(try resolve("![A](a.drawio#Page (1))", files: files),
+                       "```drawio page=Page (1)\n<x/>\n```")
         XCTAssertEqual(try resolve("![A](<a b.drawio#My Page>)", files: files),
                        "```drawio page=My Page\n<x/>\n```")
     }
@@ -373,6 +375,15 @@ class MarkdownProcessorTests: XCTestCase {
         try "<x/>".write(to: file, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: file) }
         XCTAssertEqual(try resolve("![A](\(file.path))"), "```drawio\n<x/>\n```")
+    }
+
+    func testDrawioMatchingIsNotQuadratic() throws {
+        for unit in ["![", "![](a ", "![](a.drawio", "`![](a.drawio) "] {
+            let markdown = String(repeating: unit, count: 5_000) + ".drawio"
+            let start = Date()
+            _ = try resolve(markdown, files: [:])
+            XCTAssertLessThan(Date().timeIntervalSince(start), 1.5, "\(unit)")
+        }
     }
 
     // MARK: - TextBundle
