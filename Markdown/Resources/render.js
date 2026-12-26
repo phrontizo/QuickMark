@@ -4,13 +4,22 @@
     // Detect dark mode for mermaid theme
     var isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
+    // Most highlight.js grammars take quadratic time on a long run of plain words or one
+    // long name, such as hex data or a word list. There is nothing to highlight in those.
+    var MAX_RUN = 2000;
+    function hasLongRun(code) {
+        return [/[\w\s$]+/g, /[\w.-]+/g].some(function(pattern) {
+            return (code.match(pattern) || []).some(function(run) { return run.length > MAX_RUN; });
+        });
+    }
+
     // Initialize markdown-it with plugins
     var md = markdownit({
         html: false,
         linkify: true,
         typographer: false,
         highlight: function(str, lang) {
-            if (lang && typeof hljs !== "undefined" && hljs.getLanguage(lang)) {
+            if (lang && typeof hljs !== "undefined" && hljs.getLanguage(lang) && !hasLongRun(str)) {
                 try {
                     return hljs.highlight(str, { language: lang }).value;
                 } catch (_) {}
@@ -22,44 +31,163 @@
     // Only autolink what GitHub does: explicit URLs, "www." and email addresses.
     // Fuzzy links would turn file names such as README.md or main.rs into web links,
     // because .md and .rs are top-level domains.
+    // linkify-it checks every "www." and "//", even inside a link that it has already
+    // found, and a check can read up to the next space. On long lines without spaces that
+    // takes quadratic time, and WebKit gives up on very long links. So a link has a
+    // maximum length, and all checks together may read a few times what an ordinary
+    // document of 1 MB needs.
+    var MAX_LINK_LENGTH = 50000, MAX_CHECKED = 2000000;
+    var checked = 0, last = { text: null, pos: 0, length: 0 };
+    function limited(validate) {
+        return function(text, pos, self) {
+            // markdown-it relies on finding the same link again
+            if (text === last.text && pos === last.pos) return last.length;
+            if (checked > MAX_CHECKED) return 0;
+            var part = text.slice(0, pos + MAX_LINK_LENGTH);
+            var space = /[ \t\n]|$/g;
+            space.lastIndex = pos;
+            checked += space.exec(part).index - pos;
+            var length = validate(part, pos, self);
+            if (length) last = { text: text, pos: pos, length: length };
+            return length;
+        };
+    }
+    ["http:", "//"].forEach(function(name) {
+        md.linkify.add(name, { validate: limited(md.linkify.__schemas__[name].validate) });
+    });
     md.linkify.set({ fuzzyLink: false }).add("www.", {
-        validate: function(text, pos, self) {
+        validate: limited(function(text, pos, self) {
             // Anchored, or each invalid "www." would search the rest of the text
             self.re.www = self.re.www || new RegExp("^(?:" + self.re.link_no_ip_fuzzy.source + ")", "i");
             var match = text.slice(pos - 4).match(self.re.www);
             return match ? match[0].length - 4 : 0;
-        },
+        }),
         normalize: function(match) { match.url = "http://" + match.url; }
     });
 
-    // Register plugins
-    // Note: the global name may be markdownItTaskLists (capital I) depending on
-    // the version downloaded. Verify against the actual .min.js file and adjust.
-    // Checkboxes are disabled: toggling one can't change the file.
-    var taskListPlugin = window.markdownitTaskLists || window.markdownItTaskLists;
-    if (taskListPlugin) md.use(taskListPlugin, { enabled: false });
-    if (typeof markdownitFootnote !== "undefined") md.use(markdownitFootnote);
+    // Task lists: "- [ ] open" and "- [x] done". The checkboxes are disabled: toggling
+    // one can't change the file.
+    md.core.ruler.after("inline", "github-task-lists", function(state) {
+        var lists = [];
+        state.tokens.forEach(function(token, i, tokens) {
+            if (/_list_open$/.test(token.type)) lists.push(token);
+            else if (/_list_close$/.test(token.type)) lists.pop();
+            if (token.type !== "inline" || i < 2 || !/^\[[ xX]\] /.test(token.content)
+                || tokens[i - 1].type !== "paragraph_open" || tokens[i - 2].type !== "list_item_open") return;
+            var checkbox = new state.Token("html_inline", "", 0);
+            checkbox.content = '<input class="task-list-item-checkbox"' +
+                (token.content[1] === " " ? "" : ' checked=""') + ' disabled="" type="checkbox">';
+            token.children[0].content = token.children[0].content.slice(3);
+            token.children.unshift(checkbox);
+            token.content = token.content.slice(3);
+            tokens[i - 2].attrSet("class", "task-list-item");
+            lists[lists.length - 1].attrSet("class", "contains-task-list");
+        });
+    });
 
-    if (typeof texmath !== "undefined" && typeof katex !== "undefined") {
-        md.use(texmath, { engine: katex, delimiters: "dollars", katexOptions: { throwOnError: false } });
-    }
+    if (typeof markdownitFootnote !== "undefined") {
+        md.use(markdownitFootnote);
 
-    // Heading anchors
-    if (typeof markdownItAnchor !== "undefined") {
-        md.use(markdownItAnchor, {
-            slugify: function(s) {
-                return "heading-" + s.trim().toLowerCase()
-                    .replace(/\s+/g, "-")
-                    .replace(/[^\p{L}\p{M}\p{N}_-]/gu, "");
-            },
-            permalink: false
+        // Each "[^" makes the plugin look for the "]", so rule out the ones without a
+        // label first. All the "[^" before the next space or "]" share one search.
+        md.inline.ruler.before("footnote_ref", "footnote_ref_guard", function(state, silent) {
+            var pos = state.pos;
+            if (state.src.charCodeAt(pos) !== 0x5B || state.src.charCodeAt(pos + 1) !== 0x5E) return false;
+            if (!(state.labelFrom <= pos && state.labelEnd >= pos + 2)) {
+                state.labelFrom = pos;
+                var labelEnd = /[\] \n]/g;
+                labelEnd.lastIndex = pos + 2;
+                var end = labelEnd.exec(state.src);
+                state.labelEnd = end ? end.index : Infinity;
+            }
+            // CommonMark allows 999 characters in a link label
+            if (state.src[state.labelEnd] === "]" && state.labelEnd - pos - 2 <= 999) return false;
+            if (!silent) state.pending += "[";
+            state.pos++;
+            return true;
+        });
+
+        // The plugin appends each footnote with concat(), which copies all the tokens
+        class TokenList extends Array {
+            concat(items) {
+                for (var i = 0; i < items.length; i++) this.push(items[i]);
+                return this;
+            }
+        }
+        md.core.ruler.before("footnote_tail", "footnote_tokens", function(state) {
+            if (state.env.footnotes) state.tokens = TokenList.from(state.tokens);
         });
     }
 
+    if (typeof texmath !== "undefined" && typeof katex !== "undefined") {
+        // Each "$" makes texmath search the rest of the line for the closing one, so
+        // rule out the ones that have none first. All the "$" before it share one search.
+        var closing = { text: null, from: 0, index: -1 };
+        texmath.rules.dollars.inline.forEach(function(rule) {
+            if (rule.name !== "math_inline") return;
+            rule.pre = function(text, outerSpace, start) {
+                if (!texmath.$_pre(text, outerSpace, start)) return false;
+                var from = start + 1;
+                if (text !== closing.text || from < closing.from || from > closing.index) {
+                    var pattern = /[^\s\\]\$|[\n\r\u2028\u2029]/g;
+                    pattern.lastIndex = from;
+                    var match = pattern.exec(text);
+                    closing = { text: text, from: from, index: match ? match.index : Infinity,
+                        isDollar: !!match && match[0].length === 2 };
+                }
+                return closing.isDollar && texmath.$_post(text, outerSpace, closing.index + 1);
+            };
+        });
+
+        // KaTeX limits how many macros a formula expands, but not how long they get: a few
+        // KB can fill gigabytes. So the macros that a document defines can add up to ten
+        // times the length of its formulas, plus some. A macro that is a function receives
+        // the expander, which is the only way to reach its class.
+        var macroAllowance = 20000;
+        katex.renderToString("\\limit", { macros: { "\\limit": function(expander) {
+            var prototype = Object.getPrototypeOf(expander), expandOnce = prototype.expandOnce;
+            prototype.expandOnce = function(expandableOnly) {
+                var isOwn = Object.prototype.hasOwnProperty.call(this.macros.current, this.future().text);
+                var length = expandOnce.call(this, expandableOnly);
+                if (isOwn && (macroAllowance -= length) < 0) throw new katex.ParseError("Macros are too long");
+                return length;
+            };
+            return "";
+        } } });
+        var engine = { renderToString: function(tex, options) {
+            macroAllowance = Math.max(macroAllowance, 0) + 10 * tex.length;
+            // Each "#1" is filled in before the result can be checked
+            if ((tex.match(/#[1-9]/g) || []).length * tex.length > 5000000) throw new Error("Macros are too long");
+            return katex.renderToString(tex, options);
+        } };
+        md.use(texmath, { engine: engine, delimiters: "dollars", katexOptions: { throwOnError: false } });
+    }
+
+    // Heading anchors, with "-1", "-2"... after a slug that is already taken
+    md.core.ruler.push("heading-anchors", function(state) {
+        var taken = Object.create(null), nextSuffix = Object.create(null);
+        state.tokens.forEach(function(token, i, tokens) {
+            if (token.type !== "heading_open") return;
+            var text = tokens[i + 1].children.map(function(child) {
+                return child.type === "text" || child.type === "code_inline" ? child.content : "";
+            }).join("");
+            var slug = "heading-" + text.trim().toLowerCase()
+                .replace(/\s+/g, "-")
+                .replace(/[^\p{L}\p{M}\p{N}_-]/gu, "");
+            var id = slug, suffix = nextSuffix[slug] || 1;
+            while (taken[id]) id = slug + "-" + suffix++;
+            nextSuffix[slug] = suffix;
+            taken[id] = true;
+            token.attrSet("id", id);
+            token.attrSet("tabindex", "-1");
+        });
+    });
+
     // GitHub-style alerts: [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]
     md.core.ruler.after("block", "github-alerts", function(state) {
-        var tokens = state.tokens;
+        var tokens = state.tokens, output = [];
         for (var i = 0; i < tokens.length; i++) {
+            output.push(tokens[i]);
             if (tokens[i].type !== "blockquote_open") continue;
 
             // The marker has to open the blockquote's first paragraph
@@ -69,11 +197,7 @@
             if (!match) continue;
 
             var alertType = match[1].toLowerCase();
-
-            // Strip the marker. This runs before the "inline" rule, so the token's
-            // content hasn't been parsed into children yet.
-            inlineToken.content = inlineToken.content.slice(match[0].length);
-            if (!inlineToken.content) tokens.splice(i + 1, 3);
+            tokens[i].attrJoin("class", "markdown-alert markdown-alert-" + alertType);
 
             var title = new state.Token("inline", "", 0);
             title.content = alertType.charAt(0).toUpperCase() + alertType.slice(1);
@@ -83,27 +207,31 @@
             titleOpen.attrSet("class", "markdown-alert-title");
             var titleClose = new state.Token("paragraph_close", "p", -1);
             titleClose.block = true;
-            tokens.splice(i + 1, 0, titleOpen, title, titleClose);
+            output.push(titleOpen, title, titleClose);
 
-            // Add alert classes to the blockquote_open token
-            tokens[i].attrJoin("class", "markdown-alert markdown-alert-" + alertType);
+            // Strip the marker. This runs before the "inline" rule, so the token's
+            // content hasn't been parsed into children yet.
+            inlineToken.content = inlineToken.content.slice(match[0].length);
+            if (!inlineToken.content) i += 3;
         }
+        state.tokens = output;
     });
 
     // Previews make no network requests, so a remote image becomes a link to it
     var defaultImage = md.renderer.rules.image;
+    var linkScan = { tokens: null, index: 0, depth: 0 };
     md.renderer.rules.image = function(tokens, idx, options, env, self) {
         var token = tokens[idx];
         var src = token.attrGet("src");
         if (!/^(https?:)?\/\//i.test(src)) return defaultImage(tokens, idx, options, env, self);
         var label = md.utils.escapeHtml(self.renderInlineAsText(token.children, options, env) || src);
         // An image that is already inside a link can't hold another link
-        for (var depth = 0, i = idx - 1; i >= 0; i--) {
-            if (tokens[i].type === "link_close") depth--;
-            else if (tokens[i].type === "link_open" && ++depth > 0) {
-                return '<span class="remote-image">' + label + "</span>";
-            }
+        if (linkScan.tokens !== tokens || linkScan.index > idx) linkScan = { tokens: tokens, index: 0, depth: 0 };
+        for (; linkScan.index < idx; linkScan.index++) {
+            if (tokens[linkScan.index].type === "link_open") linkScan.depth++;
+            else if (tokens[linkScan.index].type === "link_close") linkScan.depth--;
         }
+        if (linkScan.depth > 0) return '<span class="remote-image">' + label + "</span>";
         return '<a class="remote-image" href="' + md.utils.escapeHtml(src.replace(/^\/\//, "https://")) + '">' + label + "</a>";
     };
 
@@ -246,6 +374,18 @@
         contentEl.textContent = "Failed to render markdown: " + e.message;
         return;
     }
+
+    // WebKit takes quadratic time to number the items of one list (6 s for 40,000), so
+    // very long lists, footnotes included, get their markers from the style sheet.
+    var MAX_LIST_ITEMS = 5000;
+    contentEl.querySelectorAll("ul, ol").forEach(function(list) {
+        if (list.childElementCount <= MAX_LIST_ITEMS) return;
+        list.classList.add("long-list");
+        var number = list.start;
+        for (var item = list.firstElementChild; item; item = item.nextElementSibling) {
+            item.setAttribute("data-marker", list.tagName === "OL" ? number++ + "." : "\u2022");
+        }
+    });
 
     // --- In-page links ---
     // The <base> tag makes "#section" resolve against the document's directory, so
@@ -456,6 +596,19 @@
         }
     })();
 
+    // Mermaid limits a diagram's text and edges, but these two layouts can take minutes
+    // well within those limits: a mindmap with many nodes, and a block diagram with many
+    // gaps, which "space:1000000" writes in a few characters. They stay plain text.
+    function isHugeLayout(source) {
+        var type;
+        try { type = mermaid.detectType(source); } catch (e) { return false; }
+        if (type === "mindmap") return source.split("\n").length > 250;
+        if (type !== "block") return false;
+        var gaps = 0;
+        (source.match(/space(:\d+)?/g) || []).forEach(function(gap) { gaps += Number(gap.slice(6)) || 1; });
+        return gaps > 500;
+    }
+
     // Initialize mermaid (if loaded)
     if (typeof mermaid !== "undefined") {
         try {
@@ -464,9 +617,16 @@
                 theme: isDark ? "dark" : "default",
                 securityLevel: "strict"
             });
-            mermaid.run().catch(function(e) {
-                console.error("Mermaid rendering failed:", e);
+            // One at a time, so that a document with many diagrams stays responsive
+            var diagrams = Array.prototype.filter.call(document.querySelectorAll(".mermaid"), function(el) {
+                return !isHugeLayout(el.textContent);
             });
+            (function renderNext() {
+                if (!diagrams.length) return;
+                mermaid.run({ nodes: [diagrams.shift()] }).catch(function(e) {
+                    console.error("Mermaid rendering failed:", e);
+                }).then(function() { setTimeout(renderNext, 0); });
+            })();
         } catch (e) {
             console.error("Mermaid initialization failed:", e);
         }

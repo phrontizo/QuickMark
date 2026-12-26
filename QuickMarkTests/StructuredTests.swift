@@ -137,6 +137,34 @@ class StructuredTests: XCTestCase {
         XCTAssertEqual(counts, "6,0,3", "Each line should be a direct child, with the comment span reopened per line")
     }
 
+    /// The renderer repeats open highlight spans on every line, so nesting multiplies them.
+    func testUnclosedTagsDoNotMultiply() throws {
+        let content = String(repeating: "<style>", count: 300) + String(repeating: "\n", count: 5_000) + "end"
+        let html = PreviewViewController.buildHTML(
+            content: content, language: "xml", bundle: Bundle(for: type(of: self)))
+
+        let tempFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("test-nesting-\(UUID().uuidString).html")
+        try html.write(to: tempFile, atomically: true, encoding: .utf8)
+        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
+
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        let navExp = expectation(description: "Page loaded")
+        let delegate = NavigationHelper { navExp.fulfill() }
+        webView.navigationDelegate = delegate
+        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        wait(for: [navExp], timeout: 10)
+
+        let jsExp = expectation(description: "JS check")
+        var spans: Int?
+        webView.evaluateJavaScript("document.querySelectorAll('span').length") { result, _ in
+            spans = result as? Int
+            jsExp.fulfill()
+        }
+        wait(for: [jsExp], timeout: 5)
+        XCTAssertLessThan(spans ?? .max, 100_000)
+    }
+
     // MARK: - XML Rendering
 
     func testXmlHighlightingProducesOutput() throws {

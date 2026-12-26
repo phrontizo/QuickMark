@@ -52,9 +52,7 @@ enum HTMLBuilder {
     /// The draw.io viewer comes before these if the document needs it.
     private static let scriptResources: [(name: String, ext: String)] = [
         ("markdown-it.min", "js"),
-        ("markdown-it-task-lists.min", "js"),
         ("markdown-it-footnote.min", "js"),
-        ("markdownItAnchor.umd", "js"),
         ("katex.min", "js"),
         ("texmath.min", "js"),
         ("highlight.min", "js"),

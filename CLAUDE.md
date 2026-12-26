@@ -34,7 +34,7 @@ Do NOT re-add CSP or remove the network entitlement — both break WKWebView ren
 
 ## Table of Contents Sidebar
 
-`render.js` generates a sticky ToC sidebar from h1–h6 headings (requires markdown-it-anchor for `id` attributes). The sidebar uses `body.has-toc` flex layout, scroll tracking, and a draggable resize handle with localStorage persistence (best-effort in sandbox). Auto-hidden when fewer than 2 headings or viewport < 500px. The ToC CSS uses `align-self: flex-start` to make `position: sticky` work inside the flex parent.
+`render.js` generates a sticky ToC sidebar from h1–h6 headings (their `id` attributes come from its `heading-anchors` rule). The sidebar uses `body.has-toc` flex layout, scroll tracking, and a draggable resize handle with localStorage persistence (best-effort in sandbox). Auto-hidden when fewer than 2 headings or viewport < 500px. The ToC CSS uses `align-self: flex-start` to make `position: sticky` work inside the flex parent.
 
 ## GitHub Alerts
 
@@ -43,6 +43,8 @@ Do NOT re-add CSP or remove the network entitlement — both break WKWebView ren
 ## Hanging Pages
 
 `Shared/PreviewView.swift` owns the web view in all three extensions. It asks the page for a sign of life every second, and after 10 seconds without an answer (or a second crash) it replaces the web view with the file's plain text, because nothing can interrupt a running script. This can't help against slow Swift code, which runs on the extension's main thread, so `MarkdownProcessor` has to stay fast for any input. Load pages through `PreviewView.load`, which also installs `RemoteContentBlocker`.
+
+`render.js`, `structured-render.js` and `MxGraphHelper.viewerPatchScript` also limit input that is slow in the libraries or in WebKit: long runs of links or words, lists over 5,000 items, KaTeX macros, two Mermaid layouts and the unpacked size of a diagram. WebKit is often far slower than Chromium with such input, so measure in WebKit. What isn't covered, such as draw.io's sketch style with invalid settings, is left to the 10 seconds.
 
 ## YAML Front Matter
 

@@ -12,9 +12,7 @@ set -euo pipefail
 # ───────────────────────────────────────────────────────────────────────
 
 MARKDOWN_IT_VER="14.4.0"
-TASK_LISTS_VER="2.1.1"
 FOOTNOTE_VER="4.0.0"
-ANCHOR_VER="9.2.0"
 TEXMATH_VER="1.0.0"
 HLJS_VER="11.11.1"
 KATEX_VER="0.18.11"
@@ -55,9 +53,7 @@ echo "Downloading JS/CSS libraries..."
 
 # --- markdown-it and plugins ---
 download "$NPM/markdown-it@$MARKDOWN_IT_VER/dist/markdown-it.min.js" "$STAGE/$MARKDOWN_DIR/markdown-it.min.js"
-download "$NPM/markdown-it-task-lists@$TASK_LISTS_VER/dist/markdown-it-task-lists.min.js" "$STAGE/$MARKDOWN_DIR/markdown-it-task-lists.min.js"
 download "$NPM/markdown-it-footnote@$FOOTNOTE_VER/dist/markdown-it-footnote.min.js" "$STAGE/$MARKDOWN_DIR/markdown-it-footnote.min.js"
-download "$NPM/markdown-it-anchor@$ANCHOR_VER/dist/markdownItAnchor.umd.js" "$STAGE/$MARKDOWN_DIR/markdownItAnchor.umd.js"
 
 # The package has no minified files. Don't request texmath.min.js: jsDelivr would
 # generate it on the fly, so its hash could change.
