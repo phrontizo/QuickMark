@@ -342,4 +342,9 @@
             console.error("Draw.io viewer initialization failed:", e);
         }
     }
+
+    // Opened through a link such as "other.md#section"
+    var initialAnchor = contentEl.getAttribute("data-initial-anchor");
+    var initialTarget = initialAnchor && findAnchor(initialAnchor);
+    if (initialTarget) initialTarget.scrollIntoView();
 })();
