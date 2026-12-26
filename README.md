@@ -27,6 +27,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 - **Auto-fit to window** — diagram scales to fit the QuickLook window
 - **Pinch-to-zoom** — native trackpad zoom with scrollbars when zoomed
 - **Multi-page diagrams** — named tab bar for switching pages
+- **Its own window** — open a diagram with QuickMark to view and zoom it outside Quick Look
 - **Dark mode** — adapts to system appearance
 
 ### Structured Data
@@ -38,6 +39,10 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 ## Install
 
 Download the latest DMG from [Releases](https://github.com/phrontizo/QuickMark/releases), open it, and drag QuickMark to Applications. Then open QuickMark and follow the prompts to enable the extensions in System Settings.
+
+Each kind of preview has its own switch in the QuickMark app. Switch one off to use another app's previews for those files.
+
+To open draw.io diagrams in QuickMark with a double-click, select one in Finder, choose File > Get Info, pick QuickMark under "Open with" and click Change All.
 
 ## Requirements
 
@@ -57,7 +62,7 @@ open QuickMark.xcodeproj
 
 The JS/CSS libraries are in the repository. To upgrade one, change its version in `scripts/download-libs.sh`, then run `./scripts/download-libs.sh --rehash`.
 
-Build and run the **QuickMark** scheme. The host app shows the status of all three extensions and links to System Settings if any need enabling.
+Build and run the **QuickMark** scheme. The host app has a switch for each extension and links to System Settings if any need enabling.
 
 ## How it works
 
@@ -68,7 +73,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 1. **PreviewViewController** reads the file from disk
 2. **MarkdownProcessor** resolves draw.io references (converted to fenced code blocks)
 3. **HTMLBuilder** assembles an HTML page referencing bundled JS/CSS by URL, with a `<base>` tag for relative image paths
-4. The HTML is loaded via `WKWebView.loadFileURL` for local file access
+4. **PreviewView** loads the page. WebKit has no file access: **PreviewSchemeHandler** answers its requests for the bundled resources and for local images
 5. **render.js** (client-side) parses the Markdown with markdown-it and its plugins
 
 **Draw.io Preview** — when Finder invokes QuickLook on a `.drawio` file:
@@ -88,8 +93,8 @@ All rendering happens locally. If a file takes longer than 10 seconds to draw, t
 ## Project structure
 
 ```
-QuickMark/                  # Host app (SwiftUI)
-Shared/                     # Code shared between extensions
+QuickMark/                  # Host app: settings and draw.io viewer
+Shared/                     # Code shared between the app and the extensions
 SharedResources/            # Resources shared between extensions
 Markdown/                   # Markdown QuickLook extension
   ├── PreviewViewController.swift

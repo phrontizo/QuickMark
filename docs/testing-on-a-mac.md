@@ -36,6 +36,9 @@ The test suite can't see the parts that involve Finder, Quick Look and the sandb
 - [ ] `multi-page.drawio` switches pages from its tabs. Each page fits the window, and the tabs keep their size. The Icons page shows an AWS icon and an Azure icon, also without an internet connection.
 - [ ] A JSON, YAML, TOML and XML file each open with colours and line numbers. Text copied from one keeps its blank lines and leaves out the line numbers.
 - [ ] Moving through several files with the arrow keys while the preview is open shows each one, without a blank window.
+- [ ] Switching off Markdown previews in the QuickMark app makes a Markdown file open as plain text or in another app's preview, and the switch agrees with System Settings. Switching it on again brings the preview back.
+- [ ] Right-clicking `multi-page.drawio` and choosing Open With > QuickMark shows it in a window that fits the diagram, without the settings window. The page tabs, pinching, View > Zoom In and View > Fit to Window work. QuickMark > Settings opens the settings, and closing the last window quits the app.
+- [ ] A diagram that was double-clicked before still opens in the same app as before the update.
 - [ ] Previews follow the system when you switch between light and dark, and the appearance settings in the QuickMark app override it.
 
 If a preview stays blank, this shows what the extensions logged in the last five minutes:
