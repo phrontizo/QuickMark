@@ -3,18 +3,22 @@ import WebKit
 
 class AppearancePreferenceTests: XCTestCase {
 
+    private static let keys = ["markdownAppearance", "drawioAppearance", "structuredAppearance"]
+    private var originalPlistPath = ""
+
     override func setUp() {
         super.setUp()
-        // Reset to system before each test
-        AppearancePreference.markdown = .system
-        AppearancePreference.drawio = .system
-        AppearancePreference.structured = .system
+        // Never touch the real preferences file: tests aren't sandboxed
+        originalPlistPath = AppearancePreference.prefsPlistPath
+        AppearancePreference.prefsPlistPath = FileManager.default.temporaryDirectory
+            .appendingPathComponent("test-prefs-\(UUID().uuidString).plist").path
+        Self.keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
     }
 
     override func tearDown() {
-        AppearancePreference.markdown = .system
-        AppearancePreference.drawio = .system
-        AppearancePreference.structured = .system
+        try? FileManager.default.removeItem(atPath: AppearancePreference.prefsPlistPath)
+        AppearancePreference.prefsPlistPath = originalPlistPath
+        Self.keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         super.tearDown()
     }
 
@@ -73,58 +77,34 @@ class AppearancePreferenceTests: XCTestCase {
 
     // MARK: - Plist Fallback
 
+    /// The extensions have no value in their own UserDefaults and read the host app's plist.
+    private func writePlist(_ value: String) {
+        let dict: NSDictionary = ["markdownAppearance": value]
+        XCTAssertTrue(dict.write(toFile: AppearancePreference.prefsPlistPath, atomically: true))
+    }
+
     func testPlistFallbackWhenUserDefaultsMissing() {
-        // Clear the key from UserDefaults so the first read path misses
-        let key = "markdownAppearance"
-        UserDefaults.standard.removeObject(forKey: key)
-
-        // Write directly to the host app's plist file (simulates extension read path)
-        let plistPath = AppearancePreference.prefsPlistPath
-        let dict = NSMutableDictionary(contentsOfFile: plistPath) ?? NSMutableDictionary()
-        let originalValue = dict[key] as? String
-        dict[key] = "dark"
-        dict.write(toFile: plistPath, atomically: true)
-
-        let result = AppearancePreference.markdown
-        XCTAssertEqual(result, .dark, "Should read from plist when UserDefaults has no value")
-
-        // Restore original state
-        if let originalValue = originalValue {
-            dict[key] = originalValue
-        } else {
-            dict.removeObject(forKey: key)
-        }
-        dict.write(toFile: plistPath, atomically: true)
+        writePlist("dark")
+        XCTAssertEqual(AppearancePreference.markdown, .dark, "Should read from plist when UserDefaults has no value")
     }
 
     func testPlistFallbackReturnsSystemForInvalidValue() {
-        let key = "markdownAppearance"
-        UserDefaults.standard.removeObject(forKey: key)
-
-        let plistPath = AppearancePreference.prefsPlistPath
-        let dict = NSMutableDictionary(contentsOfFile: plistPath) ?? NSMutableDictionary()
-        let originalValue = dict[key] as? String
-        dict[key] = "invalid_value"
-        dict.write(toFile: plistPath, atomically: true)
-
-        let result = AppearancePreference.markdown
-        XCTAssertEqual(result, .system, "Invalid plist value should fall back to .system")
-
-        if let originalValue = originalValue {
-            dict[key] = originalValue
-        } else {
-            dict.removeObject(forKey: key)
-        }
-        dict.write(toFile: plistPath, atomically: true)
+        writePlist("invalid_value")
+        XCTAssertEqual(AppearancePreference.markdown, .system, "Invalid plist value should fall back to .system")
     }
 
     // MARK: - WKWebView Appearance
 
     func testWebViewAppearanceAffectsMediaQuery() throws {
+        // Both, because one of them matches the system's appearance anyway
+        XCTAssertEqual(try colorScheme(for: .light), "light")
+        XCTAssertEqual(try colorScheme(for: .dark), "dark")
+    }
+
+    private func colorScheme(for preference: AppearancePreference) throws -> String? {
         let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
 
-        // Force light mode
-        webView.appearance = AppearancePreference.light.nsAppearance
+        webView.appearance = preference.nsAppearance
 
         let html = """
         <!DOCTYPE html><html><head><meta charset="utf-8"></head>
@@ -152,7 +132,7 @@ class AppearancePreferenceTests: XCTestCase {
         }
         wait(for: [jsExp], timeout: 5)
 
-        XCTAssertEqual(result, "light", "Forcing light appearance should make prefers-color-scheme report light")
+        return result
     }
 }
 

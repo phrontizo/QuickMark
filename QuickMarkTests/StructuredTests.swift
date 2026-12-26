@@ -94,6 +94,7 @@ class StructuredTests: XCTestCase {
         let jsExp = expectation(description: "JS check")
         var hasNewlineBetweenSpans = true
         webView.evaluateJavaScript(
+            "document.querySelectorAll('code > .line').length === 3 && " +
             "document.querySelector('code').innerHTML.indexOf('</span>\\n<span class=\"line\">') === -1"
         ) { result, _ in
             hasNewlineBetweenSpans = !(result as? Bool ?? false)

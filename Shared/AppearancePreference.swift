@@ -35,7 +35,8 @@ enum AppearancePreference: String, CaseIterable {
     /// Path to the host app's UserDefaults plist.
     /// Uses getpwuid to get the real home directory, since NSHomeDirectory()
     /// returns the sandbox container path in extensions.
-    static let prefsPlistPath: String = {
+    /// Tests point this at a temporary file.
+    nonisolated(unsafe) static var prefsPlistPath: String = {
         if let pw = getpwuid(getuid()), let dir = pw.pointee.pw_dir {
             let realHome = String(cString: dir)
             return (realHome as NSString).appendingPathComponent("Library/Preferences/com.phrontizo.QuickMark.plist")
