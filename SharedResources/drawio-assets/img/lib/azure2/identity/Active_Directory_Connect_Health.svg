@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18.03" height="16.76" viewBox="0 0 18.03 16.76">
+	<defs>
+		<linearGradient id="u48fg1" x1="13.2" y1="13.45" x2="8.57" y2="4.68" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#1988d9"/>
+			<stop offset=".9" stop-color="#54aef0"/>
+		</linearGradient>
+		<linearGradient id="u48fg2" x1="11.2" y1="10.9" x2="14.41" y2="16.42" gradientUnits="userSpaceOnUse">
+			<stop offset=".1" stop-color="#54aef0"/>
+			<stop offset=".29" stop-color="#4fabee"/>
+			<stop offset=".51" stop-color="#41a2e9"/>
+			<stop offset=".74" stop-color="#2a93e0"/>
+			<stop offset=".88" stop-color="#1988d9"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(.03 -.62)">
+		<polygon points="16.96 9.98 17.97 11.16 8.9 17 -.03 11.16 .99 10 8.9 15.14" fill="#50e6ff"/>
+		<polygon points="16.37 9.35 8.9 14.07 1.58 9.34 8.9 .62" fill="#fff"/>
+		<polygon points="1.58 9.34 8.9 .62 8.9 14.07" fill="#50e6ff"/>
+		<polygon points="16.37 9.35 8.9 .62 8.9 14.07" fill="url(#u48fg1)"/>
+		<polygon points="8.9 14.07 8.9 7.57 16.37 9.35" fill="#53b1e0"/>
+		<polygon points="8.9 7.57 8.9 14.07 1.58 9.34" fill="#9cebff"/>
+		<polygon points="16.96 9.98 8.9 15.14 8.9 17 17.97 11.16" fill="url(#u48fg2)"/>
+		<path d="m13.52 17.38C17.9 14.24 18 12.45 18 11.89c0-.8-.08-2.88-2.17-3A2.27 2.27 0 0 0 13.5 10.41 2.26 2.26 0 0 0 11.2 8.85C9.11 9 9 11.09 9 11.89c0 .56.13 2.35 4.47 5.46" fill="#f04049"/>
+		<path d="m18 11.57h-2a.17.17 0 0 0-.14.08l-.63 1.07a.08.08 0 0 1-.14 0L14.14 11a.16.16 0 0 0-.3 0L13 13.6a.08.08 0 0 1-.15 0l-.76-1.75a.16.16 0 0 0-.29 0l-1 1.82a.16.16 0 0 1-.15.09H9.69a7.13 7.13 0 0 0 .48.65H11a.17.17 0 0 0 .14-.09l.71-1.32 1 2.19a.16.16 0 0 0 .3 0l1-2.93.85 1.66a.16.16 0 0 0 .28 0l1-1.62a.17.17 0 0 1 .14-.08H18" fill="#fff"/>
+	</g>
+</svg>

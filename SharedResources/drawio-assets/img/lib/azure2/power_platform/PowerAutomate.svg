@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="95.632622" height="76" viewBox="0 0 95.632622 76" fill="none">
+	<defs>
+		<clipPath id="bxtwc1">
+			<rect width="96" height="96" fill="#fff" x="0" y="0"/>
+		</clipPath>
+		<clipPath id="bxtwc2">
+			<rect width="96" height="96" fill="#fff" x="0" y="0"/>
+		</clipPath>
+		<linearGradient id="bxtwg1" x1="43" y1="55" x2="29" y2="10" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0D36A5"/>
+			<stop offset="1" stop-color="#1152D4"/>
+		</linearGradient>
+		<filter id="bxtwf1" x="-.0094117648" y="-.012631579" width="1.0188235" height="1.0252632">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+			<feGaussianBlur stdDeviation=".4" result="effect1_foregroundBlur"/>
+		</filter>
+		<filter id="bxtwf2" x="-.094117647" y="-.12631579" width="1.1882353" height="1.2526316">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+			<feGaussianBlur stdDeviation="4" result="effect1_foregroundBlur"/>
+		</filter>
+		<linearGradient id="bxtwg2" x1="46" y1="10" x2="46" y2="86" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#84CAFF"/>
+			<stop offset="1" stop-color="#61B1FB"/>
+		</linearGradient>
+		<linearGradient id="bxtwg3" x1="37.5" y1="10" x2="37.5" y2="86" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#3B90F5"/>
+			<stop offset="1" stop-color="#2A78EE"/>
+		</linearGradient>
+	</defs>
+	<g clip-path="url(#bxtwc1)" transform="translate(0 -10)">
+		<g clip-path="url(#bxtwc2)">
+			<mask id="bxtwm1" mask-type="alpha" maskUnits="userSpaceOnUse" x="-1" y="10" width="97" height="76">
+				<path d="m61.2116 10c1.138 0 2.2221.4847 2.9809 1.3328l30.4211 34c1.3587 1.5186 1.3587 3.8158 0 5.3344l-30.4211 34C63.4337 85.5153 62.3496 86 61.2116 86H3.94634C.488777 86-1.34012 81.9095.965366 79.3328L29 48 .965366 16.6672C-1.34012 14.0905.488777 10 3.94634 10Z" fill="#fff"/>
+			</mask>
+			<g mask="url(#bxtwm1)">
+				<path d="M63 10 29 48-5 10Z" fill="url(#bxtwg1)"/>
+				<g filter="url(#bxtwf1)">
+					<path d="m63 10.4-68 76h68l34-38z" fill="#000" fill-opacity=".24"/>
+				</g>
+				<g filter="url(#bxtwf2)">
+					<path d="M63 12-5 88H63L97 50Z" fill="#000" fill-opacity=".32"/>
+				</g>
+				<path d="M-5 86 63 10 97 48 63 86Z" fill="url(#bxtwg2)"/>
+				<path d="M-5 86 63 10 80 29 29 86Z" fill="url(#bxtwg3)"/>
+			</g>
+		</g>
+	</g>
+</svg>

@@ -9,17 +9,36 @@ enum MxGraphHelper {
     ///   render each diagram before our code renders it again. On that second pass the
     ///   viewer takes the first page's width for a fixed width, and squeezes larger
     ///   pages into it.
-    /// - A defined `DrawioMathJax` stops the viewer from downloading and running MathJax
-    ///   from viewer.diagrams.net for diagrams with formulas.
+    /// - `DRAWIO_BASE_URL` and `DRAW_MATH_URL` make the viewer load the pictures of its shape
+    ///   libraries, and MathJax for formulas, from `assetsURL`. By default they come from
+    ///   diagrams.net, and some files contain the full address of a picture there.
     /// - `window.open` always asks for a new window, so that `LinkPolicy` decides about
     ///   links whose target is `_self` or `_top` too. The viewer opens local files that way.
-    static let viewerSetupScript = """
+    static func viewerSetupScript(assetsURL: URL) -> String {
+        // Percent-encoding leaves no quotes or angle brackets in the URL
+        var assets = assetsURL.absoluteString
+        if assets.hasSuffix("/") { assets.removeLast() }
+        return """
+        <script>
+        window.DRAWIO_BASE_URL = window.DRAW_MATH_URL = "\(assets)";
+        window.onDrawioViewerLoad = function() {};
+        (function() {
+            var open = window.open;
+            window.open = function(url, target, features) { return open.call(window, url, "_blank", features); };
+        })();
+        </script>
+        """
+    }
+
+    /// Script element that has to come after the viewer.
+    static let viewerPatchScript = """
     <script>
-    window.onDrawioViewerLoad = function() {};
-    window.DrawioMathJax = {};
-    (function() {
-        var open = window.open;
-        window.open = function(url, target, features) { return open.call(window, url, "_blank", features); };
+    if (typeof GraphViewer !== "undefined") (function() {
+        var getImageUrl = GraphViewer.prototype.getImageUrl;
+        GraphViewer.prototype.getImageUrl = function(url) {
+            if (url) url = url.replace(/^https?:\\/\\/[a-z]+\\.(diagrams\\.net|draw\\.io)\\/(?=img\\/)/, "");
+            return getImageUrl.call(this, url);
+        };
     })();
     </script>
     """
@@ -65,8 +84,13 @@ enum MxGraphHelper {
     /// (AWS, Cisco, Kubernetes...), which the viewer would otherwise download.
     static let viewerScriptNames = ["viewer-static.min", "stencils.min"]
 
+    /// The folder with the viewer's pictures and MathJax.
+    static func assetsURL(in bundle: Bundle) -> URL? {
+        bundle.url(forResource: "drawio-assets", withExtension: nil)
+    }
+
     /// Builds a complete HTML document for rendering a draw.io diagram.
-    static func buildHTML(xml: String, viewerURLs: [URL]) -> String {
+    static func buildHTML(xml: String, viewerURLs: [URL], assetsURL: URL) -> String {
         let div = drawioDiv(xml: xml)
         let viewerScripts = viewerURLs
             .map { "<script src=\"\($0.absoluteString.htmlEscaped)\"></script>" }
@@ -105,8 +129,9 @@ enum MxGraphHelper {
         <body>
         <div id="drawio-tabs" class="drawio-tabs"></div>
         \(div)
-        \(viewerSetupScript)
+        \(viewerSetupScript(assetsURL: assetsURL))
         \(viewerScripts)
+        \(viewerPatchScript)
         <script>
         (function() {
             var el = document.querySelector(".mxgraph");

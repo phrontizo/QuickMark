@@ -328,7 +328,8 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
 
         let viewerURLs = try Self.viewerURLs(in: bundle)
 
-        let html = MxGraphHelper.buildHTML(xml: Self.multiPageXML, viewerURLs: viewerURLs)
+        let html = try MxGraphHelper.buildHTML(
+            xml: Self.multiPageXML, viewerURLs: viewerURLs, assetsURL: Self.assetsURL(in: bundle))
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-drawio-multipage-\(UUID().uuidString).html")
@@ -377,7 +378,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
 
         let viewerURLs = try Self.viewerURLs(in: bundle)
 
-        let html = MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs)
+        let html = try MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs, assetsURL: Self.assetsURL(in: bundle))
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-drawio-single-\(UUID().uuidString).html")
@@ -414,11 +415,15 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         }
     }
 
+    private static func assetsURL(in bundle: Bundle) throws -> URL {
+        try XCTUnwrap(MxGraphHelper.assetsURL(in: bundle), "drawio-assets not found in test bundle")
+    }
+
     /// Loads the standalone draw.io page and waits for its result.
     private func loadDrawio(_ xml: String) throws {
         let bundle = Bundle(for: type(of: self))
         let viewerURLs = try Self.viewerURLs(in: bundle)
-        let html = MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs)
+        let html = try MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs, assetsURL: Self.assetsURL(in: bundle))
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("test-drawio-\(UUID().uuidString).html")
@@ -531,6 +536,30 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         try loadDrawio(xml)
         XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg path') !== null"),
                       "An unknown shape would be drawn as a plain rectangle")
+    }
+
+    func testPicturesAndFormulasComeFromTheBundle() throws {
+        let picture = "img/lib/azure2/compute/Virtual_Machine.svg"
+        let cells = [picture, "https://app.diagrams.net/" + picture].enumerated().map { index, url in
+            "<mxCell id=\"p\(index)\" style=\"shape=image;image=\(url);\" vertex=\"1\" parent=\"1\">"
+                + "<mxGeometry x=\"\(index * 100)\" width=\"60\" height=\"60\" as=\"geometry\"/></mxCell>"
+        }.joined()
+        let xml = "<mxGraphModel math=\"1\"><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>\(cells)"
+            + "<mxCell id=\"f\" value=\"$$a^2$$\" style=\"html=1;\" vertex=\"1\" parent=\"1\">"
+            + "<mxGeometry y=\"100\" width=\"100\" height=\"60\" as=\"geometry\"/></mxCell></root></mxGraphModel>"
+        for load in [loadDrawio, { try self.loadMarkdown("```drawio\n\($0)\n```") }] {
+            try load(xml)
+            XCTAssertTrue(waitForJS("document.querySelector('.mxgraph mjx-container svg') !== null"),
+                          "MathJax should replace the formula")
+            let urls = evaluateJS("Array.from(document.querySelectorAll('.mxgraph image'))"
+                + ".map(i => i.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || i.getAttribute('href'))")
+                as? [String]
+            XCTAssertEqual(urls?.count, 2)
+            for url in urls ?? [] {
+                let file = try XCTUnwrap(URL(string: url), url)
+                XCTAssertTrue(file.isFileURL && FileManager.default.fileExists(atPath: file.path), url)
+            }
+        }
     }
 
     func testViewerIsOnlyLoadedForDocumentsThatNeedIt() throws {

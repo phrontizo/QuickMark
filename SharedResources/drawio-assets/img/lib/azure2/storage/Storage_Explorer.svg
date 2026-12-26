@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.474" height="18" viewBox="0 0 15.474 18">
+	<defs>
+		<linearGradient id="e532g1" x1="8.023" y1="7.103" x2="7.613" y2="19.415001" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#e6e6e6"/>
+			<stop offset="1" stop-color="#b3b3b3"/>
+		</linearGradient>
+	</defs>
+	<path d="M14.955 6.589H10.03A.259.259 0 0 0 9.771 6.848V9.829A.259.259 0 0 1 9.512 10.088H5.143a.257.257 0 0 0-.257.257v3.043a.26.26 0 0 1-.26.259H.258A.258.258 0 0 0 0 13.904v3.581A.516.516 0 0 0 .515 18h9.816a.233.233 0 0 0 .053-.006h4.571a.518.518 0 0 0 .519-.518V7.107A.518.518 0 0 0 14.955 6.589Z" fill="url(#e532g1)"/>
+	<rect x="10.588" y="14.495" width="4.068" height="2.711" rx=".259" fill="#005ba1"/>
+	<rect x="10.588" y="10.936" width="4.068" height="2.711" rx=".259" fill="#5ea0ef"/>
+	<rect x="10.588" y="7.377" width="4.068" height="2.711" rx=".259" fill="#fff"/>
+	<rect x="5.703" y="14.5" width="4.068" height="2.711" rx=".259" fill="#005ba1"/>
+	<rect x="5.703" y="10.942" width="4.068" height="2.711" rx=".259" fill="#fff"/>
+	<rect x=".818" y="14.5" width="4.068" height="2.711" rx=".259" fill="#005ba1"/>
+	<rect x="4.834" y="3.396" width="4.834" height="3.221" rx=".308" fill="#5ea0ef"/>
+	<rect x="1.1444092e-08" y="6.76" width="4.834" height="3.221" rx=".308" fill="#0078d4"/>
+	<rect x="1.1444092e-08" width="4.834" height="3.221" rx=".308" fill="#83b9f9" y="0"/>
+</svg>

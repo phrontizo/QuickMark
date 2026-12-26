@@ -43,7 +43,9 @@ jobs:
         run: xcodegen generate
 
       - name: Verify library integrity
-        run: shasum -a 256 -c scripts/libs.sha256
+        run: |
+          shasum -a 256 -c scripts/libs.sha256
+          shasum -a 256 -c --quiet scripts/drawio-assets.sha256
 
       - name: Import signing certificate
         env:

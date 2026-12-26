@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="15.385004" viewBox="0 0 16 15.385004">
+	<defs>
+		<linearGradient id="psrug1" x1="8.849" y1="13.6329956" x2="8.849" y2="5.5389956" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".502" stop-color="#4093e6"/>
+			<stop offset=".775" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="psrug2" x1="11.151" y1="17.9999956" x2="11.151" y2="9.9049956" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32bedd"/>
+			<stop offset=".175" stop-color="#32caea"/>
+			<stop offset=".41" stop-color="#32d2f2"/>
+			<stop offset=".775" stop-color="#32d4f5"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-1 -1.3099956)">
+		<path d="m1 4.229h13.7v7.637a.458.458 0 0 1-.458.458H1.458A.458.458 0 0 1 1 11.866Z" fill="url(#psrug1)"/>
+		<path d="m1.46 1.31h12.777a.458.458 0 0 1 .458.458V4.229H1V1.768A.458.458 0 0 1 1.46 1.31Z" fill="#0078d4"/>
+		<path d="M3.3 8.6H17v7.637a.458.458 0 0 1-.458.458H3.76A.458.458 0 0 1 3.302 16.237V8.6Z" fill="url(#psrug2)"/>
+		<path d="M3.763 5.677H16.54A.458.458 0 0 1 17 6.134V8.6H3.3V6.134A.458.458 0 0 1 3.763 5.677Z" fill="#198ab3"/>
+	</g>
+</svg>

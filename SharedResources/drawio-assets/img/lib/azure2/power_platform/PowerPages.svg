@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="95.330734" height="95.418922" viewBox="0 0 95.330734 95.418922" fill="none">
+	<defs>
+		<clipPath id="djdcc1">
+			<rect width="96" height="96" fill="#fff" x="0" y="0"/>
+		</clipPath>
+		<clipPath id="djdcc2">
+			<rect width="96" height="96" fill="#fff" x="0" y="0"/>
+		</clipPath>
+		<linearGradient id="djdcg1" x1="17.3997" y1="2.1008301" x2="43.079899" y2="94.014297" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#A391E8"/>
+			<stop offset="1" stop-color="#685CD0"/>
+		</linearGradient>
+		<linearGradient id="djdcg2" x1="94" y1="86.000504" x2="76.5" y2="35.5006" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#38389F"/>
+			<stop offset="1" stop-color="#4B44C0"/>
+		</linearGradient>
+		<filter id="djdcf1" x="-.010695289" y="-.014530182" width="1.0213906" height="1.0290604">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+			<feGaussianBlur stdDeviation=".4" result="effect1_foregroundBlur"/>
+		</filter>
+		<filter id="djdcf2" x="-.10695288" y="-.14530192" width="1.2139058" height="1.2906038">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+			<feGaussianBlur stdDeviation="4" result="effect1_foregroundBlur"/>
+		</filter>
+		<linearGradient id="djdcg3" x1="35.2102" y1="-12.4822" x2="60.075901" y2="60.295502" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#DBCEF8"/>
+			<stop offset="1" stop-color="#C0AFF1"/>
+		</linearGradient>
+		<linearGradient id="djdcg4" x1="21.9912" y1="-3.25494" x2="48.766" y2="92.369102" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#C0AFF1"/>
+			<stop offset="1" stop-color="#8675DD"/>
+		</linearGradient>
+	</defs>
+	<g clip-path="url(#djdcc1)" transform="translate(-.3352875 -.29095514)">
+		<g clip-path="url(#djdcc2)">
+			<mask id="djdcm1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+				<path d="m51.0015 1.29095c-1.7778-1.3333287-4.2223-1.3333276-6 1e-5L2.33529 33.2906c-2.66667 2-2.66667 6 0 8l21.18551 15.8891-8.9472 6.7105c-2.6667 2-2.6667 6 0 8l30.4263 22.8197c1.7777 1.3333 4.2222 1.3333 6 0L93.666 62.7103c2.6667-2 2.6667-6 0-8L72.4805 38.8211 81.4278 32.1107c2.6666-2 2.6666-6 0-8z" fill="#fff"/>
+			</mask>
+			<g mask="url(#djdcm1)">
+				<path d="M9.24023 67.8902 60.2397 29.6406 98.9994 58.7103 47.9999 96.9599Z" fill="url(#djdcg1)"/>
+				<path d="M23.5195 57.1803 60.2392 29.6406 98.9988 58.7103 65.2792 84c-1.7778 1.3333-4.2223 1.3334-6 0z" fill="url(#djdcg2)"/>
+				<g filter="url(#djdcf1)">
+					<path d="M-2.99805 37.6906 48.0015-.559021 86.7611 28.5107 38.7616 64.5103c-1.7778 1.3334-4.2222 1.3334-6 0z" fill="#000" fill-opacity=".24"/>
+				</g>
+				<g filter="url(#djdcf2)">
+					<path d="M-2.99805 39.2906 48.0015 1.04095 86.7611 30.1107 38.7616 66.1103c-1.7778 1.3333-4.2222 1.3333-6 0z" fill="#000" fill-opacity=".32"/>
+				</g>
+				<path d="M-2.99805 37.2906 48.0015-.959045 86.7611 28.1107 38.7616 64.1103c-1.7778 1.3333-4.2222 1.3333-6 0z" fill="url(#djdcg3)"/>
+				<path d="M-2.99805 37.2897 30.7216 11.9999c1.7778-1.3333 4.2222-1.3333 6 0L72.4812 38.8197 38.7616 64.1094c-1.7778 1.3333-4.2222 1.3333-6 0z" fill="url(#djdcg4)"/>
+			</g>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12.86" height="18" viewBox="0 0 12.86 18">
+	<defs>
+		<linearGradient id="k8e1g1" x1="6.37" y1="18.110001" x2="6.34" y2="13.59" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32bedd"/>
+			<stop offset=".36" stop-color="#34c1e0"/>
+			<stop offset=".63" stop-color="#3ccbe8"/>
+			<stop offset=".88" stop-color="#48dbf6"/>
+			<stop offset="1" stop-color="#50e6ff"/>
+		</linearGradient>
+	</defs>
+	<polygon points="6.43 15 6.43 7.51 12.86 3.76 12.86 11.24" fill="#773adc"/>
+	<polygon points="0 3.76 6.43 0 12.86 3.76 6.43 7.52" fill="#b796f9"/>
+	<polygon points="0 11.24 0 3.76 6.43 7.52 6.43 15" fill="#a67af4"/>
+	<path d="M9.32 9 6.49 6.12a.15.15 0 0 0-.21 0L3.43 9A.14.14 0 0 0 3.54 9.24H5.21A.15.15 0 0 1 5.36 9.39V12A.15.15 0 0 0 5.5 12.15H7.26A.15.15 0 0 0 7.43 12V9.35A.15.15 0 0 1 7.57 9.2H9.24A.14.14 0 0 0 9.32 9Z" fill="#fff"/>
+	<rect x="2.84" y="11.81" width="7.02" height="6.19" rx=".37" fill="url(#k8e1g1)"/>
+	<path d="M5.53 16.3 4.12 14.89 5.5 13.51a.1.1 0 0 0 0-.14L5.28 13.15a.12.12 0 0 0-.14 0l-1.6 1.6a.22.22 0 0 0 0 .22.18.18 0 0 0 0 .07l1.62 1.62a.1.1 0 0 0 .14 0L5.52 16.44A.1.1 0 0 0 5.53 16.3ZM9.43 14.75l-1.59-1.6a.12.12 0 0 0-.14 0l-.22.22a.1.1 0 0 0 0 .14l1.37 1.38-1.42 1.41a.1.1 0 0 0 0 .14l.22.22a.1.1 0 0 0 .14 0L9.43 15a.2.2 0 0 0 0-.25z" fill="#fff"/>
+</svg>

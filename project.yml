@@ -77,6 +77,9 @@ targets:
       - path: SharedResources/stencils.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/drawio-assets
+        buildPhase: resources
+        type: folder
       - path: SharedResources/highlight.min.js
         buildPhase: resources
         type: file
@@ -129,6 +132,9 @@ targets:
       - path: SharedResources/stencils.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/drawio-assets
+        buildPhase: resources
+        type: folder
     info:
       path: DrawIO/Info.plist
       properties:
@@ -228,6 +234,9 @@ targets:
       - path: SharedResources/stencils.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/drawio-assets
+        buildPhase: resources
+        type: folder
       - path: SharedResources/highlight.min.js
         buildPhase: resources
         type: file

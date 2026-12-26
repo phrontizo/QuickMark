@@ -1,0 +1,29 @@
+<?xml version="1.0" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="101.2969" preserveAspectRatio="xMidYMid meet" viewBox="0 0 101.2969 101.29688" height="101.29688" x="0px" y="0px">
+	<defs>
+		<linearGradient id="gaimg1">
+			<stop offset="0" stop-color="#008884"/>
+			<stop offset="1" stop-color="#91d9f6"/>
+		</linearGradient>
+		<linearGradient id="gaimg2">
+			<stop offset="0" stop-color="#008a88"/>
+			<stop offset="1" stop-color="#91d9f6"/>
+		</linearGradient>
+		<linearGradient id="gaimg3">
+			<stop offset="0" stop-color="#038e80"/>
+			<stop offset="1" stop-color="#9ccc50"/>
+		</linearGradient>
+		<linearGradient id="gaimg4">
+			<stop offset="0" stop-color="#008a80"/>
+			<stop offset="1" stop-color="#9ccc50"/>
+		</linearGradient>
+		<linearGradient x1="203.13477" xlink:href="#gaimg1" y1="8.3691406" x2="203.13477" gradientUnits="userSpaceOnUse" y2="109.66602" id="gaimg5"/>
+		<linearGradient x1="203.16788" xlink:href="#gaimg4" y1="97.728539" x2="203.13477" gradientUnits="userSpaceOnUse" y2="20.302734" id="gaimg6"/>
+		<linearGradient x1="203.13477" xlink:href="#gaimg2" y1="31.867188" x2="203.13477" gradientUnits="userSpaceOnUse" y2="86.166016" id="gaimg7"/>
+		<linearGradient x1="196.41211" xlink:href="#gaimg3" y1="59.017578" x2="195.96873" gradientUnits="userSpaceOnUse" y2="43.87558" id="gaimg8"/>
+	</defs>
+	<path fill="url(#gaimg5)" d="M50.6485 0C22.7256 0 0 22.725527 0 50.648437h8.3145c0-23.429172 18.9048-42.3339836 42.334-42.3339836 23.4291 0 42.332 18.9048116 42.332 42.3339836 0 23.429172-18.9029 42.332032-42.332 42.332032v8.316411c27.9229 0 50.6484-22.725532 50.6484-50.648443C101.2969 22.725527 78.5714 0 50.6485 0Z"/>
+	<path fill="url(#gaimg6)" d="m50.6485 11.933593c-21.3326 0-38.7149 17.382235-38.7149 38.714844 0 21.332609 17.3823 38.714844 38.7149 38.714844 21.3326 0 38.7148-17.382235 38.7148-38.714844h-8.3144c0 16.838871-13.5616 30.400391-30.4004 30.400391-16.8389 0-30.4004-13.56152-30.4004-30.400391 0-16.838871 13.5615-30.400391 30.4004-30.40039z"/>
+	<path fill="url(#gaimg7)" d="m50.6485 23.498047v8.316406c10.4511 0 18.8339 8.382852 18.8339 18.833984 0 10.451133-8.3828 18.833985-18.8339 18.833984v8.314454c14.9448 0 27.1484-12.203567 27.1484-27.148438 0-14.944871-12.2036-27.150391-27.1484-27.15039z"/>
+	<path fill="url(#gaimg8)" d="m50.6485 35.611328c-8.2558 0-15.0371 6.781381-15.0371 15.037109h8.3144c0-3.761989 2.9607-6.722656 6.7227-6.722656z"/>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.001556" height="15.14" viewBox="0 0 17.001556 15.14">
+	<defs>
+		<linearGradient id="sin6g1" x1="4589.7202" y1="-5180.02" x2="4589.7202" y2="-5184.21" gradientTransform="matrix(.5 0 0 -.5 -2274.8116 -2587.89)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#c69aeb"/>
+			<stop offset="1" stop-color="#6f4bb2"/>
+		</linearGradient>
+		<linearGradient id="sin6g2" x1="9645.8291" y1="-10884.767" x2="9645.8291" y2="-10893.544" xlink:href="#sin6g1" gradientUnits="userSpaceOnUse" gradientTransform="translate(.49844367 1.43)"/>
+	</defs>
+	<g transform="translate(-.49844367 -1.43)">
+		<path d="M12.7 8.15V7.55H8.18L6.06 9.66H4.5L8.12 6h2.47V5.43H7.87L3.65 9.66h-.6v.6H4.86L7 12.37h5.1v-.6H7.22L5.71 10.26H9.38V9.66H6.92l1.5-1.51z" fill="#32bedd"/>
+		<g fill="#fff">
+			<circle cx="9.98" cy="9.96" r=".87"/>
+			<circle cx="10.89" cy="5.74" r=".87"/>
+			<circle cx="13" cy="7.85" r=".87"/>
+			<circle cx="12.1" cy="12.07" r=".87"/>
+		</g>
+		<circle cx="10.86" cy="5.74" r="1.05" fill="#50e6ff"/>
+		<circle cx="12.97" cy="7.85" r="1.05" fill="url(#sin6g1)"/>
+		<circle cx="12.1" cy="12.07" r="1.05" fill="url(#sin6g2)"/>
+		<circle cx="9.98" cy="9.96" r="1.05" fill="#50e6ff"/>
+		<g fill="#999">
+			<path d="M1.07 1.43H2.36V5A.29.29 0 0 1 2.07 5.29H.79A.29.29 0 0 1 .5 5V2A.57.57 0 0 1 1.07 1.43Z"/>
+			<path d="M1.07 1.43H2.36V5A.29.29 0 0 1 2.07 5.29H.79A.29.29 0 0 1 .5 5V2A.57.57 0 0 1 1.07 1.43Z" opacity=".5"/>
+			<path d="m15.64 1.43h1.29A.57.57 0 0 1 17.5 2V5A.29.29 0 0 1 17.21 5.29H15.92A.29.29 0 0 1 15.64 5Z"/>
+			<path d="m15.64 1.43h1.29A.57.57 0 0 1 17.5 2V5A.29.29 0 0 1 17.21 5.29H15.92A.29.29 0 0 1 15.64 5Z" opacity=".5"/>
+		</g>
+		<path d="m8.66-6.16h1.25v17H8.66A.57.57 0 0 1 8.09 10.27V-5.6a.57.57 0 0 1 .57-.56z" transform="rotate(90 9 2.34)" fill="#949494"/>
+		<g fill="#999">
+			<path d="m.79 12.68h1.29a.29.29 0 0 1 .29.29v3.6H1.07A.57.57 0 0 1 .5 16v-3a.29.29 0 0 1 .29-.32z"/>
+			<path d="m.79 12.68h1.29a.29.29 0 0 1 .29.29v3.6H1.07A.57.57 0 0 1 .5 16v-3a.29.29 0 0 1 .29-.32z" opacity=".5"/>
+			<path d="m15.92 12.68h1.29a.29.29 0 0 1 .29.29v3a.57.57 0 0 1-.57.57H15.64V13a.29.29 0 0 1 .28-.32z"/>
+			<path d="m15.92 12.68h1.29a.29.29 0 0 1 .29.29v3a.57.57 0 0 1-.57.57H15.64V13a.29.29 0 0 1 .28-.32z" opacity=".5"/>
+		</g>
+		<path d="m8.66 7.16h1.25v17H8.66A.57.57 0 0 1 8.09 23.59V7.73A.57.57 0 0 1 8.66 7.16Z" transform="rotate(-90 9 15.66)" fill="#949494"/>
+	</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.788687" height="17.802" viewBox="0 0 17.788687 17.802">
+	<defs>
+		<linearGradient id="cbvdg1">
+			<stop offset="0" stop-color="#5e9624"/>
+			<stop offset="1" stop-color="#b4ec36"/>
+		</linearGradient>
+		<linearGradient id="cbvdg2" x1="7.76068" y1="18.273" x2="7.76068" y2="5.361" gradientUnits="userSpaceOnUse" xlink:href="#cbvdg1"/>
+		<linearGradient id="cbvdg3" x1="7.79767" y1="9.121" x2="7.79767" y2="-2.639" gradientUnits="userSpaceOnUse" xlink:href="#cbvdg1"/>
+	</defs>
+	<path d="m14.133687 17.122a1.363 1.363 0 0 0 1.383-1.341V15.75a.943.943 0 0 0 0-.168c-.545-4.346-3.016-7.881-7.75-7.881-4.734 0-7.246 3-7.76 7.9A1.4 1.4 0 0 0 1.2536866 17.13Z" fill="url(#cbvdg2)"/>
+	<path d="m7.8506866 8.723a4.364 4.364 0 0 1-2.367-.691l2.283 6.105 2.328-6.063A4.4 4.4 0 0 1 7.8506866 8.723Z" fill="#fff" opacity=".8"/>
+	<circle cx="7.7986865" cy="4.367" r="4.367" fill="url(#cbvdg3)"/>
+	<polygon points="13.97668659 17.802 13.97668659 13.362 17.78868659 11.132 17.78868659 15.572" fill="#ef7100"/>
+	<polygon points="10.16468659 11.132 13.97668659 8.901 17.78868659 11.132 13.97668659 13.362" fill="#f78d1e"/>
+	<polygon points="10.16468659 15.572 10.16468659 11.132 13.97668659 13.362 13.97668659 17.802" fill="#faa21d"/>
+	<polygon points="10.16468659 15.572 13.97668659 13.362 13.97668659 17.802" fill="#ffb34d"/>
+	<polygon points="17.78868659 15.572 13.97668659 13.362 13.97668659 17.802" fill="#f78d1e"/>
+</svg>

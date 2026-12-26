@@ -2,11 +2,12 @@
 set -euo pipefail
 
 # ─── Pinned versions ───────────────────────────────────────────────────
-# scripts/libs.sha256 holds the expected SHA-256 of every bundled file; CI checks
-# the committed files against it too. To upgrade a library, bump its version here,
+# scripts/libs.sha256 holds the expected SHA-256 of every bundled file, except for
+# the draw.io pictures, which are in scripts/drawio-assets.sha256. CI checks the
+# committed files against both. To upgrade a library, bump its version here,
 # then run:
 #   ./scripts/download-libs.sh --rehash
-# This downloads everything and rewrites libs.sha256. Check its diff: only the
+# This downloads everything and rewrites both lists. Check their diff: only the
 # files of the library you bumped should change.
 # ───────────────────────────────────────────────────────────────────────
 
@@ -25,15 +26,17 @@ DRAWIO_VER="32.8.8"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 CHECKSUMS="$PWD/scripts/libs.sha256"
+ASSET_CHECKSUMS="$PWD/scripts/drawio-assets.sha256"
 MARKDOWN_DIR="Markdown/Resources"
 SHARED_DIR="SharedResources"
+ASSETS_DIR="$SHARED_DIR/drawio-assets"
 
 # Everything is downloaded to a staging directory with the same layout as the
 # repository, and only copied over once all the checksums match.
 TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
 STAGE="$TEMP_DIR/stage"
-mkdir -p "$STAGE/$MARKDOWN_DIR" "$STAGE/$SHARED_DIR"
+mkdir -p "$STAGE/$MARKDOWN_DIR" "$STAGE/$ASSETS_DIR"
 
 REHASH=false
 if [[ "${1:-}" == "--rehash" ]]; then
@@ -101,16 +104,24 @@ DRAWIO_BASE="https://raw.githubusercontent.com/jgraph/drawio/v$DRAWIO_VER/src/ma
 download "$DRAWIO_BASE/viewer-static.min.js" "$STAGE/$SHARED_DIR/viewer-static.min.js"
 download "$DRAWIO_BASE/stencils.min.js" "$STAGE/$SHARED_DIR/stencils.min.js"
 
+# The pictures of the shape libraries (Azure, SAP...) and MathJax for formulas
+download "https://github.com/jgraph/drawio/releases/download/v$DRAWIO_VER/draw.war" "$TEMP_DIR/draw.war"
+unzip -q "$TEMP_DIR/draw.war" "img/*" "math4/es5/drawio-mathjax.min.js" -d "$TEMP_DIR/drawio"
+mv "$TEMP_DIR/drawio/img" "$TEMP_DIR/drawio/math4/es5/drawio-mathjax.min.js" "$STAGE/$ASSETS_DIR/"
+
 echo ""
 if $REHASH; then
-  (cd "$STAGE" && shasum -a 256 "$MARKDOWN_DIR"/* "$SHARED_DIR"/*) > "$CHECKSUMS"
-  echo "Updated scripts/libs.sha256"
-elif ! (cd "$STAGE" && shasum -a 256 -c "$CHECKSUMS"); then
+  (cd "$STAGE" && shasum -a 256 "$MARKDOWN_DIR"/* "$SHARED_DIR"/*.*) > "$CHECKSUMS"
+  (cd "$STAGE" && find "$ASSETS_DIR" -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$ASSET_CHECKSUMS"
+  echo "Updated scripts/libs.sha256 and scripts/drawio-assets.sha256"
+elif ! (cd "$STAGE" && shasum -a 256 -c "$CHECKSUMS" && shasum -a 256 -c --quiet "$ASSET_CHECKSUMS"); then
   echo "ERROR: checksum mismatch; no files were changed." >&2
   echo "If you changed a version, run './scripts/download-libs.sh --rehash'." >&2
   exit 1
 fi
 
 cp "$STAGE/$MARKDOWN_DIR"/* "$MARKDOWN_DIR/"
-cp "$STAGE/$SHARED_DIR"/* "$SHARED_DIR/"
+cp "$STAGE/$SHARED_DIR"/*.* "$SHARED_DIR/"
+rm -rf "$ASSETS_DIR"
+mv "$STAGE/$ASSETS_DIR" "$ASSETS_DIR"
 echo "Libraries installed in $MARKDOWN_DIR/ and $SHARED_DIR/"

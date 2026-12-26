@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17">
+	<defs>
+		<linearGradient id="ataxg1" x1="9.5" y1="18" x2="9.5" y2="1" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#198ab3"/>
+			<stop offset=".442" stop-color="#28b7db"/>
+			<stop offset=".775" stop-color="#32d4f5"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.5 -.5)">
+		<circle cx="9" cy="9" r="8.5" fill="url(#ataxg1)"/>
+		<path d="M10.282 2.757 3.941 12.82 11.88 9.742Z" fill="#9cebff"/>
+		<path d="M9 4.79 12.934 14.33 10.282 2.757Z" opacity=".7" fill="#fff"/>
+		<path d="m8.772 10.947 2.386-.925 1.776 4.308z" fill="#32bedd"/>
+	</g>
+</svg>

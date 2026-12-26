@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17">
+	<defs>
+		<radialGradient id="dm3ug1" cx="9.5" cy="9.5" r="8.5" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#198ab3"/>
+			<stop offset=".382" stop-color="#1a8cb5"/>
+			<stop offset=".576" stop-color="#1c94bc"/>
+			<stop offset=".727" stop-color="#21a1c8"/>
+			<stop offset=".856" stop-color="#27b4d8"/>
+			<stop offset=".97" stop-color="#2fccee"/>
+			<stop offset="1" stop-color="#32d4f5"/>
+		</radialGradient>
+	</defs>
+	<g transform="translate(-.5 -.5)">
+		<circle cx="9" cy="9" r="8.5" fill="url(#dm3ug1)"/>
+		<circle cx="9" cy="9" r="7.321" fill="#005ba1"/>
+		<path d="M9.1 9.937 6.266 7.125a.507.507 0 0 0-.709 0L5.2 7.48A.469.469 0 0 0 5.057 7.817.476.476 0 0 0 5.198 8.156l2.132 2.122-2.178 2.163a.473.473 0 0 0 0 .676l.361.355a.507.507 0 0 0 .709 0L9.1 10.612A.475.475 0 0 0 9.241 10.274.468.468 0 0 0 9.1 9.937ZM8.755 7.678a.475.475 0 0 0 .141.338l2.88 2.859a.507.507 0 0 0 .709 0l.361-.356A.469.469 0 0 0 12.989 10.182.475.475 0 0 0 12.848 9.844L10.674 7.682 12.806 5.559A.475.475 0 0 0 12.947 5.221.469.469 0 0 0 12.804 4.884L12.443 4.528a.507.507 0 0 0-.709 0L8.9 7.34A.472.472 0 0 0 8.755 7.678Z" fill="#f2f2f2"/>
+	</g>
+</svg>

@@ -4,10 +4,6 @@ import WebKit
 /// back to whoever wrote it.
 enum RemoteContentBlocker {
 
-    /// The one exception is pictures from draw.io's own servers. Some of its shape
-    /// libraries (Azure, SAP...) consist of thousands of them, too many to bundle.
-    ///
-    /// WebKit's filters don't support alternatives such as `(app|viewer)`.
     /// "popup" and "document" are left out on purpose: links open through those, and
     /// the navigation delegates already decide about them.
     static let rules = """
@@ -25,14 +21,6 @@ enum RemoteContentBlocker {
                 "resource-type": ["image", "style-sheet", "script", "font", "raw", "svg-document", "media", "ping"]
             },
             "action": { "type": "block" }
-        },
-        {
-            "trigger": { "url-filter": "^https://app[.]diagrams[.]net/img/", "resource-type": ["image"] },
-            "action": { "type": "ignore-previous-rules" }
-        },
-        {
-            "trigger": { "url-filter": "^https://viewer[.]diagrams[.]net/img/", "resource-type": ["image"] },
-            "action": { "type": "ignore-previous-rules" }
         }
     ]
     """

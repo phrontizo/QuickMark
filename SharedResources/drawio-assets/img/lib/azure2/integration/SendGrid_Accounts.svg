@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16.66" height="17" viewBox="0 0 16.66 17">
+	<defs>
+		<linearGradient id="hrbpg1" x1="11.11" y1="0" x2="11.11" y2="11.33" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32d4f5"/>
+			<stop offset=".23" stop-color="#31d0f1"/>
+			<stop offset=".46" stop-color="#2cc3e6"/>
+			<stop offset=".7" stop-color="#25afd4"/>
+			<stop offset=".94" stop-color="#1c92ba"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+	</defs>
+	<path d="M5.55 11.33H0V6.23A.57.57 0 0 1 .57 5.67h5zm5.56 0H5.55V17h5a.57.57 0 0 0 .57-.57z" fill="#005ba1"/>
+	<g fill="#0078d4">
+		<path d="M11.11 11.33H5.55V5.67h5.56zm-5.56 0H0v5.1A.57.57 0 0 0 .57 17h5z"/>
+		<path d="M11.11 5.67H5.55V.57A.57.57 0 0 1 6.12 1.2845083e-8h5zm5.55 0h-5.55v5.66h5.09a.46.46 0 0 0 .46-.45z"/>
+	</g>
+	<path d="M16.66 5.67H11.11V1.2845083e-8H16.2A.46.46 0 0 1 16.66.45Zm-5.55 0H5.55v5.1a.57.57 0 0 0 .57.56h5z" fill="url(#hrbpg1)"/>
+</svg>

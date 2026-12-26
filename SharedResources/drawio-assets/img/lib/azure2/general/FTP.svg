@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="12.867015" viewBox="0 0 16 12.867015">
+	<defs>
+		<linearGradient id="bypcg1" x1="10" y1="17.999985" x2="10" y2="8.544985" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32bedd"/>
+			<stop offset=".175" stop-color="#32caea"/>
+			<stop offset=".41" stop-color="#32d2f2"/>
+			<stop offset=".775" stop-color="#32d4f5"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-1 -2.567985)">
+		<path d="M1 5.977H17V14.9a.535.535 0 0 1-.535.535H1.535A.535.535 0 0 1 1 14.9Z" fill="url(#bypcg1)"/>
+		<path d="M1.539 2.568H16.463A.535.535 0 0 1 17 3.1V5.977H1V3.1A.535.535 0 0 1 1.539 2.568Z" fill="#0078d4"/>
+		<g fill="#f2f2f2">
+			<rect x="3.252" y="3.58" width="11.499" height="1.35" rx=".263"/>
+			<path d="M6.611 13.469L8.666 7.923A.27.27 0 0 0 8.413 7.56H7.136A.269.269 0 0 0 6.884 7.736l-2.055 5.546a.269.269 0 0 0 .252.362h1.277a.27.27 0 0 0 .253-.175zM11.116 13.469L13.171 7.923A.269.269 0 0 0 12.919 7.56h-1.277a.269.269 0 0 0-.253.176l-2.055 5.546a.269.269 0 0 0 .253.362h1.277a.269.269 0 0 0 .252-.175z"/>
+		</g>
+	</g>
+</svg>

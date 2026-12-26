@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17.99" height="13.730667" viewBox="0 0 17.99 13.730667">
+	<defs>
+		<linearGradient id="mw4tg1" x1="4.984" y1="16.6003732" x2="8.956" y2="2.6333722" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#258277"/>
+			<stop offset=".2" stop-color="#27887d"/>
+			<stop offset=".5" stop-color="#2c9a8d"/>
+			<stop offset="1" stop-color="#37c2b1"/>
+		</linearGradient>
+		<linearGradient id="mw4tg2" x1="6.489" y1="17.0673722" x2="9.98" y2="2.8713722" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#258277"/>
+			<stop offset=".3" stop-color="#2ea193"/>
+			<stop offset=".7" stop-color="#34b9a9"/>
+			<stop offset="1" stop-color="#37c2b1"/>
+		</linearGradient>
+		<linearGradient id="mw4tg3" x1="10.741" y1="10.2923722" x2="10.741" y2="-.2406278" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#37c2b1"/>
+			<stop offset="1" stop-color="#3cd4c2"/>
+		</linearGradient>
+	</defs>
+	<path d="M14.087 3.4563722H.442a.427.427 0 0 0-.442.41v9.464a.428.428 0 0 0 .443.4h13.644a.42.42 0 0 0 .435-.4V3.8513722a.419.419 0 0 0-.435-.395z" fill="url(#mw4tg1)"/>
+	<path d="M15.826 1.7173722H2.182a.428.428 0 0 0-.443.411v9.463a.426.426 0 0 0 .443.394h13.644a.418.418 0 0 0 .435-.394V2.1113722a.418.418 0 0 0-.435-.394z" fill="url(#mw4tg2)"/>
+	<path d="M17.556 3.7218826e-4H3.933A.426.426 0 0 0 3.492.41137219V9.8593722A.426.426 0 0 0 3.934 10.253372H17.556A.418.418 0 0 0 17.99 9.8593722V.39437219A.417.417 0 0 0 17.556 3.7218826e-4Z" fill="url(#mw4tg3)"/>
+	<g fill="#fff">
+		<rect x="13.527" y="1.2653723" width="1.234" height="7.53" rx=".119" opacity=".9"/>
+		<rect x="4.803" y="7.2433724" width="6.904" height="1.56" rx=".128" opacity=".6"/>
+		<rect x="15.419" y="4.3453722" width="1.234" height="4.45" rx=".091" opacity=".9"/>
+		<polygon points="7.305 2.9243722 5.434 5.3493722 5.873 5.6933722 7.356 3.7803722 9.24 5.7023722 11.321 2.0003722 10.835 1.7203722 9.119 4.7733722"/>
+		<ellipse cx="7.326" cy="3.3503723" rx=".705" ry=".709"/>
+		<ellipse cx="9.24" cy="5.1093721" rx=".705" ry=".709"/>
+		<ellipse cx="11.016" cy="1.9483724" rx=".705" ry=".709"/>
+		<ellipse cx="5.727" cy="5.4183722" rx=".705" ry=".709"/>
+	</g>
+</svg>

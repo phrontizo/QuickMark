@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17">
+	<defs>
+		<radialGradient id="ye18g1" cx="8.923" cy="9.0048" r="8.46" gradientUnits="userSpaceOnUse">
+			<stop offset=".18" stop-color="#5ea0ef"/>
+			<stop offset=".56" stop-color="#5c9fee"/>
+			<stop offset=".69" stop-color="#559ced"/>
+			<stop offset=".78" stop-color="#4a97e9"/>
+			<stop offset=".86" stop-color="#3990e4"/>
+			<stop offset=".93" stop-color="#2387de"/>
+			<stop offset=".99" stop-color="#087bd6"/>
+			<stop offset="1" stop-color="#0078d4"/>
+		</radialGradient>
+		<radialGradient id="ye18g2" cx="8.9402" cy="9.05" r="1.1844" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#7f7f7f"/>
+			<stop offset="1" stop-color="#5e5e5e"/>
+		</radialGradient>
+	</defs>
+	<circle cx="8.5" cy="8.5" r="8.5" fill="url(#ye18g1)"/>
+	<circle cx="8.54" cy="8.5" r="7.4" fill="#fff"/>
+	<g fill="#7a7a7a">
+		<rect x="13.55" y="8.29" width="1.27" height=".41"/>
+		<rect x="8.33" y="13.49" width=".41" height="1.27"/>
+		<path d="M5.0975113 11.826215h1.27v.41h-1.27zM-.18227208 17.023266h.41v1.27h-.41zM-.16832624 5.6427917h.41v1.27h-.41zM-6.2729621 11.836411h1.27v.41h-1.27z" transform="rotate(-45)"/>
+		<rect x="2.17" y="8.29" width="1.27" height=".41"/>
+		<rect x="8.02" y="2.24" width="1.14" height="6.52" rx=".52"/>
+		<rect x="-.58760715" y="-16.325012" width="1.14" height="4.08" rx=".52" transform="rotate(135)"/>
+	</g>
+	<circle cx="8.54" cy="8.49" r="1.2" fill="url(#ye18g2)"/>
+</svg>

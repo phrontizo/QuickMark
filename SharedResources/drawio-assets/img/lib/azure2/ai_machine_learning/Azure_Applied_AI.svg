@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.997229" height="13.989372" viewBox="0 0 17.997229 13.989372">
+	<defs>
+		<radialGradient id="n0dlg1" cx="1.882" cy="4.104" r="18.407" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#e7f9ff"/>
+			<stop offset=".277" stop-color="#c3f1ff"/>
+			<stop offset=".408" stop-color="#c1f1ff"/>
+			<stop offset="1" stop-color="#9cebff"/>
+		</radialGradient>
+		<radialGradient id="n0dlg2" cx="3.123" cy="4.657" r="9.718" gradientTransform="matrix(.503 .865 -1.218 .708 7.2212055 -3.345)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#9cebff"/>
+			<stop offset=".667" stop-color="#50e6ff"/>
+			<stop offset="1" stop-color="#32bedd"/>
+		</radialGradient>
+		<radialGradient xlink:href="#n0dlg1" id="n0dlg3" gradientUnits="userSpaceOnUse" cx="1.882" cy="4.104" r="18.407" gradientTransform="translate(-.00279454 -2.005)"/>
+		<linearGradient id="n0dlg4" x1="15.14720546" y1="2.597" x2="3.76720546" y2="15.356" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".712" stop-color="#005ba1"/>
+			<stop offset="1" stop-color="#003067"/>
+		</linearGradient>
+	</defs>
+	<path d="m5.7822055 11.074c0 0-1.66-.57.253-2.059A12.017 12.017 0 0 1 11.824205 7.021l1.765-3.454A17.1 17.1 0 0 0 5.9822055 4.213c-3.894 1.355-7.785 5.6-5.085 7.81A4.391 4.391 0 0 0 5.7822055 11.074Z" fill="url(#n0dlg2)"/>
+	<g fill="url(#n0dlg3)">
+		<path d="M8.3972055 7.785V5.379a.475.475 0 0 1 .475-.475h.316a.862.862 0 1 0 0-.372h-.321a.848.848 0 0 0-.847.847v1.509h-.6a.862.862 0 1 0 0 .372h.6v.661c.122-.047.246-.092.377-.136zM10.029205 4.227A.491.491 0 1 1 9.5392055 4.718.491.491 0 0 1 10.024205 4.227ZM6.5792055 7.564a.491.491 0 1 1 .491-.49.491.491 0 0 1-.491.49z"/>
+		<path d="M3.3212055 8.195H.69120546c-.08.124-.152.248-.219.372H3.3212055a.848.848 0 0 0 .847-.847V7.513a.863.863 0 1 0-.372 0v.206a.475.475 0 0 1-.475.476zm.17-1.522a.491.491 0 1 1 .491.491.492.492 0 0 1-.491-.492z"/>
+		<path d="m5.1162055 10.256h-.812a.863.863 0 1 0 0 .372h.9a.642.642 0 0 1-.088-.372zm-1.654.677a.491.491 0 1 1 .491-.491.491.491 0 0 1-.491.491z"/>
+	</g>
+	<path d="M.89720546 12.023C7.1642055 15.833 13.244205 14.587 17.888205 4.007a1.315 1.315 0 0 0 .109-.532V.331A.331.331 0 0 0 17.667205 0h-3.013a.708.708 0 0 0-.621.435c-3.13 8.843-10.648 12.687-13.136 11.588z" fill="url(#n0dlg4)"/>
+</svg>

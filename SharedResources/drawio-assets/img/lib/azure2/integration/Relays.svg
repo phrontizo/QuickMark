@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.011557" height="15.15" viewBox="0 0 17.011557 15.15">
+	<defs>
+		<linearGradient id="bslgg1">
+			<stop offset="0" stop-color="#6f4bb2"/>
+			<stop offset="1" stop-color="#c69aeb"/>
+		</linearGradient>
+		<linearGradient id="bslgg2" x1="6.68844367" y1="13.77" x2="6.68844367" y2="10.69" gradientUnits="userSpaceOnUse" xlink:href="#bslgg1"/>
+		<linearGradient id="bslgg3" x1="12.63844367" y1="13.77" x2="12.63844367" y2="10.69" gradientUnits="userSpaceOnUse" xlink:href="#bslgg1"/>
+	</defs>
+	<g transform="translate(-.57844367 -1.2699995)">
+		<polygon points="9.13 6.18 8.87 6.01 5.88 10.79 6.49 11.16 9.13 6.93 11.78 11.17 12.38 10.79 9.4 6.01" fill="#949494"/>
+		<circle cx="9.08" cy="6.21" r="1.54" fill="#86d633"/>
+		<circle cx="6.11" cy="10.96" r="1.54" fill="url(#bslgg2)"/>
+		<circle cx="12.06" cy="10.96" r="1.54" fill="url(#bslgg3)"/>
+		<g fill="#999">
+			<path d="m1.15 1.27h1.29v3.6A.29.29 0 0 1 2.15 5.16H.87A.29.29 0 0 1 .58 4.87v-3a.57.57 0 0 1 .57-.6z"/>
+			<path d="m1.15 1.27h1.29v3.6A.29.29 0 0 1 2.15 5.16H.87A.29.29 0 0 1 .58 4.87v-3a.57.57 0 0 1 .57-.6z" opacity=".5"/>
+			<path d="M15.72 1.27H17a.57.57 0 0 1 .57.57v3A.29.29 0 0 1 17.28 5.13H16A.29.29 0 0 1 15.71 4.84V1.27Z"/>
+			<path d="M15.72 1.27H17a.57.57 0 0 1 .57.57v3A.29.29 0 0 1 17.28 5.13H16A.29.29 0 0 1 15.71 4.84V1.27Z" opacity=".5"/>
+		</g>
+		<path d="M8.74-6.32H10v17H8.74A.57.57 0 0 1 8.17 10.11V-5.75a.57.57 0 0 1 .57-.57z" transform="rotate(90 9.08 2.18)" fill="#949494"/>
+		<g fill="#999">
+			<path d="m.87 12.52h1.29a.29.29 0 0 1 .29.29v3.6H1.15A.57.57 0 0 1 .58 15.84v-3a.29.29 0 0 1 .29-.32z"/>
+			<path d="m.87 12.52h1.29a.29.29 0 0 1 .29.29v3.6H1.15A.57.57 0 0 1 .58 15.84v-3a.29.29 0 0 1 .29-.32z" opacity=".5"/>
+			<path d="m16 12.52h1.3a.29.29 0 0 1 .29.29v3a.57.57 0 0 1-.57.57h-1.3v-3.6A.29.29 0 0 1 16 12.52Z"/>
+			<path d="m16 12.52h1.3a.29.29 0 0 1 .29.29v3a.57.57 0 0 1-.57.57h-1.3v-3.6A.29.29 0 0 1 16 12.52Z" opacity=".5"/>
+		</g>
+		<path d="M8.74 7H10V24H8.74A.57.57 0 0 1 8.17 23.43V7.57A.57.57 0 0 1 8.74 7Z" transform="rotate(-90 9.085 15.505)" fill="#949494"/>
+	</g>
+</svg>

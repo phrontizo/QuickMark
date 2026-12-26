@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17.0005" preserveAspectRatio="xMidYMid meet" viewBox="0 0 17.0005 13.88" height="13.88">
+	<defs>
+		<linearGradient x1="9" y1="15.92" x2="9" gradientUnits="userSpaceOnUse" y2="3.58" id="z11jg1">
+			<stop offset="0" stop-color="#e27908"/>
+			<stop offset=".3" stop-color="#e57e0a"/>
+			<stop offset=".64" stop-color="#ed8b11"/>
+			<stop offset="1" stop-color="#faa21d"/>
+			<stop offset="1" stop-color="#faa21d"/>
+		</linearGradient>
+	</defs>
+	<path d="M16.6 1.54H9.19a.34.34 0 0 1-.22-.07L6.85.06A.43.43 0 0 0 6.63 9.6153962e-7H.4A.4.4 0 0 0 0 .39V13.49a.4.4 0 0 0 .4.39h16.2a.4.4 0 0 0 .4-.39v-11.55a.4.4 0 0 0-.4-.4z" fill="#ef7100"/>
+	<rect rx=".16" x="1.55" width="3.86" height=".77" y=".76" fill="#fff"/>
+	<rect rx=".11" x="1.55" width=".77" height=".77" y=".76" fill="#d15900"/>
+	<path d="M16.6 1.52H8.5a.36.36 0 0 0-.28.12l-1.35 1.3a.43.43 0 0 1-.28.11H.4a.4.4 0 0 0-.4.4v10a.4.4 0 0 0 .4.39h16.2a.4.4 0 0 0 .4-.39v-11.51a.4.4 0 0 0-.4-.42z" fill="url(#z11jg1)"/>
+	<polygon points="8.75 12.250001 8.75 8.060001 12.34 5.970001 12.34 10.150001" fill="#ffca00"/>
+	<polygon points="5.15 5.970001 8.75 3.860001 12.34 5.970001 8.75 8.070001" fill="#ffe452"/>
+	<polygon points="5.15 10.150001 5.15 5.970001 8.75 8.070001 8.75 12.250001" fill="#ffd400"/>
+</svg>

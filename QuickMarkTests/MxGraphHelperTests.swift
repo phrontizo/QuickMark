@@ -2,6 +2,14 @@ import XCTest
 
 class MxGraphHelperTests: XCTestCase {
 
+    private static let assetsURL = URL(fileURLWithPath: "/path/to/drawio-assets", isDirectory: true)
+
+    func testViewerLoadsItsFilesFromTheBundle() {
+        let folder = URL(fileURLWithPath: "/a \"b\"</script>/c", isDirectory: true)
+        let script = MxGraphHelper.viewerSetupScript(assetsURL: folder)
+        XCTAssertTrue(script.contains("DRAW_MATH_URL = \"file:///a%20%22b%22%3C/script%3E/c\";"), script)
+    }
+
     func testDrawioDivProducesMxgraphDiv() {
         let xml = "<mxfile><diagram>content</diagram></mxfile>"
         let result = MxGraphHelper.drawioDiv(xml: xml)
@@ -65,7 +73,7 @@ class MxGraphHelperTests: XCTestCase {
 
     func testBuildHTMLProducesCompleteDocument() {
         let viewerURL = URL(fileURLWithPath: "/path/to/viewer-static.min.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURLs: [viewerURL])
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
 
         XCTAssertTrue(html.contains("<!DOCTYPE html>"), "Should start with DOCTYPE")
         XCTAssertTrue(html.contains("</html>"), "Should close HTML tag")
@@ -75,14 +83,14 @@ class MxGraphHelperTests: XCTestCase {
 
     func testBuildHTMLContainsTabBarDiv() {
         let viewerURL = URL(fileURLWithPath: "/path/to/viewer.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURLs: [viewerURL])
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
 
         XCTAssertTrue(html.contains("id=\"drawio-tabs\""), "Should contain tab bar div")
     }
 
     func testBuildHTMLEscapesViewerURL() {
         let viewerURL = URL(string: "file:///path/with%22quotes&amps")!
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURLs: [viewerURL])
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
 
         XCTAssertTrue(html.contains("&amp;amps"), "Ampersands in viewer URL should be escaped")
     }

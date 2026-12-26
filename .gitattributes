@@ -1,0 +1,3 @@
+# About 2,100 generated files: keep them out of diffs
+SharedResources/drawio-assets/** linguist-generated -diff
+scripts/drawio-assets.sha256 linguist-generated

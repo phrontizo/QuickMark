@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.262314" height="17.859879" viewBox="0 0 17.262314 17.859879">
+	<defs>
+		<linearGradient id="x1hxg1">
+			<stop offset=".225" stop-color="#32d4f5"/>
+			<stop offset=".473" stop-color="#31d1f3"/>
+			<stop offset=".633" stop-color="#2ec9eb"/>
+			<stop offset=".999" stop-color="#198ab3"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="x1hxg2" x1="7.64231328" y1="6.428" x2="7.64231328" y2="19.12" gradientUnits="userSpaceOnUse" xlink:href="#x1hxg1"/>
+		<linearGradient id="x1hxg3" x1="7.28031328" y1="-.375" x2="8.20631328" y2="11.148" gradientUnits="userSpaceOnUse" xlink:href="#x1hxg1"/>
+		<linearGradient id="x1hxg4" x1="13.98031328" y1="17.858001" x2="13.98031328" y2="12.992" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#a67af4"/>
+			<stop offset=".999" stop-color="#773adc"/>
+		</linearGradient>
+	</defs>
+	<path d="m13.921313 16.829a1.358 1.358 0 0 0 1.364-1.354 1.488 1.488 0 0 0-.009-.164c-.534-4.272-2.972-7.751-7.622-7.751-4.731 0-7.172 2.946-7.647 7.762a1.366 1.366 0 0 0 1.219 1.5c.045 0 .091.007.137.007z" fill="url(#x1hxg2)"/>
+	<path d="m7.6543133 8.573a4.262 4.262 0 0 1-2.323-.683l2.3 6 2.281-5.961a4.256 4.256 0 0 1-2.258.644z" fill="#fff" opacity=".8"/>
+	<circle cx="7.6543131" cy="4.287" r="4.287" fill="url(#x1hxg3)"/>
+	<path d="m15.809313 12.992a2.7 2.7 0 0 1-3.609 0l-.224 4.48a.356.356 0 0 0 .609.268l1.4-.887 1.389.9a.356.356 0 0 0 .61-.264z" fill="url(#x1hxg4)"/>
+	<ellipse cx="14.041313" cy="10.696001" rx="3.221" ry="3.232" fill="#a67af4"/>
+	<ellipse cx="14.041313" cy="10.696001" rx="2.444" ry="2.452" fill="#ffe452"/>
+</svg>

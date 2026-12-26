@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18.08" height="15.9" viewBox="0 0 18.08 15.9">
+	<defs>
+		<linearGradient id="uu46g1">
+			<stop offset="0" stop-color="#b77af4"/>
+			<stop offset="1" stop-color="#773adc"/>
+		</linearGradient>
+		<linearGradient id="uu46g2" x1="2.94" y1="3.74" x2="8.67" y2="3.74" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+		<linearGradient id="uu46g3" x1="9.13" y1="3.79" x2="14.85" y2="3.79" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+		<linearGradient id="uu46g4" x1=".01" y1="9.12" x2="5.73" y2="9.12" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+		<linearGradient id="uu46g5" x1="6.18" y1="9.08" x2="11.9" y2="9.08" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+		<linearGradient id="uu46g6" x1="12.35" y1="9.13" x2="18.08" y2="9.13" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+		<linearGradient id="uu46g7" x1="2.87" y1="14.56" x2="8.6" y2="14.56" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+		<linearGradient id="uu46g8" x1="9.05" y1="14.6" x2="14.78" y2="14.6" gradientUnits="userSpaceOnUse" xlink:href="#uu46g1"/>
+	</defs>
+	<polygon points="2.94 4.43 5.8 5.04 8.67 3.89 8.67 .98 5.8 0 2.94 .53" fill="url(#uu46g2)"/>
+	<path d="m2.94.53v3.9l2.89.61v-5zM4.16 4.13 3.35 3.97v-3L4.16.84ZM5.42 4.36 4.49 4.21V.78L5.42.62Z" fill="#341a6e"/>
+	<polygon points="9.13 4.48 11.99 5.09 14.85 3.93 14.85 1.03 11.99 .05 9.13 .58" fill="url(#uu46g3)"/>
+	<path d="m9.13.58v3.9L12 5.09v-5zm1.21 3.6-.81-.16v-3L10.34.89ZM11.6 4.41 10.67 4.26V.83L11.6.66Z" fill="#341a6e"/>
+	<polygon points=".01 9.81 2.87 10.42 5.74 9.27 5.74 6.36 2.87 5.38 .01 5.91" fill="url(#uu46g4)"/>
+	<path d="m0 5.91v3.87l2.89.61v-5zM1.21 9.52.4 9.35v-3L1.21 6.21ZM2.48 9.78 1.55 9.63V6.16L2.48 6Z" fill="#341a6e"/>
+	<polygon points="6.18 9.77 9.04 10.39 11.9 9.23 11.9 6.32 9.04 5.34 6.18 5.87" fill="url(#uu46g5)"/>
+	<path d="m6.18 5.87v3.91l2.88.61v-5zM7.39 9.48 6.58 9.31v-3L7.39 6.17ZM8.65 9.7 7.72 9.55V6.12L8.65 5.96Z" fill="#341a6e"/>
+	<polygon points="12.35 9.82 15.21 10.43 18.08 9.28 18.08 6.37 15.21 5.39 12.35 5.92" fill="url(#uu46g6)"/>
+	<path d="m12.35 5.92v3.86l2.89.61v-5zm1.22 3.61-.81-.17v-3L13.57 6.22ZM14.83 9.75 13.9 9.6V6.17l.93-.16z" fill="#341a6e"/>
+	<polygon points="2.87 15.24 5.73 15.86 8.6 14.7 8.6 11.8 5.73 10.82 2.87 11.34" fill="url(#uu46g7)"/>
+	<path d="m2.87 11.34v3.9l2.89.62v-5.08zm1.22 3.61-.81-.17v-3l.81-.14zm1.26.23-.93-.15v-3.44l.93-.16z" fill="#341a6e"/>
+	<polygon points="9.05 15.29 11.91 15.9 14.78 14.75 14.78 11.84 11.91 10.86 9.05 11.39" fill="url(#uu46g8)"/>
+	<path d="m9.05 11.39v3.9l2.89.61v-5zM10.27 15 9.46 14.83v-3l.81-.14zm1.26.22-.93-.15v-3.43l.93-.16z" fill="#341a6e"/>
+</svg>

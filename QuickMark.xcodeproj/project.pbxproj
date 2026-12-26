@@ -13,6 +13,7 @@
 		0896D2E744D504BDACD29CB9 /* viewer-static.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 67F47867CF9E28B6C4C527A9 /* viewer-static.min.js */; };
 		0FCB85F17AF7ABDBAE3AB443 /* markdown-it.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 733EBB2778133BA55F3D6977 /* markdown-it.min.js */; };
 		0FEF39FD19D4279D1091ACE5 /* QuickMarkPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 37DA3BBC24FD11A22175E2F1 /* QuickMarkPreview.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		119B2C5FB72C9C2BFA441C47 /* drawio-assets in Resources */ = {isa = PBXBuildFile; fileRef = 58EE048F886DB59389F99CB4 /* drawio-assets */; };
 		12058D46FB6E68742B3F3117 /* MxGraphHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6417AEAB51F11D1D0B25CB /* MxGraphHelperTests.swift */; };
 		1680DC704AEFB3DEB9526989 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C92239FE1AFE0A52DE5E0FF6 /* ContentView.swift */; };
 		1B2CFB60433E6D08902E063C /* katex-inlined.min.css in Resources */ = {isa = PBXBuildFile; fileRef = E2C988C4882CF2552CA9FCAF /* katex-inlined.min.css */; };
@@ -25,6 +26,7 @@
 		297B075EF7C553C49C61487B /* MxGraphHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 496D8582B19D7F290F24E99B /* MxGraphHelper.swift */; };
 		2A6558555C6D03435C1D3815 /* structured-style.css in Resources */ = {isa = PBXBuildFile; fileRef = D98CDC0F9E62A0556C589143 /* structured-style.css */; };
 		35B7E144263FE75AE3993F98 /* texmath.min.css in Resources */ = {isa = PBXBuildFile; fileRef = AE674047DB03868496337751 /* texmath.min.css */; };
+		385A8CCE436D77D0493931B8 /* drawio-assets in Resources */ = {isa = PBXBuildFile; fileRef = 58EE048F886DB59389F99CB4 /* drawio-assets */; };
 		3BBEBD3D34105E55E8A8E66E /* HTMLBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FDD838D2D05CF73EC9616B /* HTMLBuilder.swift */; };
 		3C8928AC267C84DEB6F54B92 /* viewer-static.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 67F47867CF9E28B6C4C527A9 /* viewer-static.min.js */; };
 		3D1B288FF000AAEF90FABB2A /* AppearancePreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 992648D1F73305BF7775701D /* AppearancePreference.swift */; };
@@ -95,6 +97,7 @@
 		F2136CBA07E95DCEC7155603 /* HTMLEscaping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69040C1FDE048E88654786E9 /* HTMLEscaping.swift */; };
 		F7DECCC77364E7A900B13C37 /* markdownItAnchor.umd.js in Resources */ = {isa = PBXBuildFile; fileRef = 250F918B88FEDB64EAF579A7 /* markdownItAnchor.umd.js */; };
 		F8714E5BC87036F00CCBCF0D /* FileUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7F57AF393FFDB7299F728A /* FileUtilities.swift */; };
+		F8D0BBCDACEB1874B8974175 /* drawio-assets in Resources */ = {isa = PBXBuildFile; fileRef = 58EE048F886DB59389F99CB4 /* drawio-assets */; };
 		F9764956B3BB16055609F58C /* MxGraphHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 496D8582B19D7F290F24E99B /* MxGraphHelper.swift */; };
 		FE862145F68EE7761CAD9ED9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 43BCB4594E25E7A451777FE2 /* Assets.xcassets */; };
 		FFBEF628372545749B97AFE2 /* markdown-it-footnote.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 384575201CF5C2420B1766CE /* markdown-it-footnote.min.js */; };
@@ -155,6 +158,7 @@
 		51F5745A82A663F3A08DA665 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		523E7AAA8ABF3D839401ECD9 /* style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = style.css; sourceTree = "<group>"; };
 		52DA12520FCA33919A26628C /* texmath.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = texmath.min.js; sourceTree = "<group>"; };
+		58EE048F886DB59389F99CB4 /* drawio-assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "drawio-assets"; path = "SharedResources/drawio-assets"; sourceTree = SOURCE_ROOT; };
 		5EF4ECA315CA9E1E2326A3C3 /* Structured.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Structured.entitlements; sourceTree = "<group>"; };
 		653CE4750AE1FBB9B41ED4EC /* QuickMarkApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickMarkApp.swift; sourceTree = "<group>"; };
 		67F47867CF9E28B6C4C527A9 /* viewer-static.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "viewer-static.min.js"; sourceTree = "<group>"; };
@@ -303,6 +307,7 @@
 		E099588C0CEF4D93F648EFEA = {
 			isa = PBXGroup;
 			children = (
+				58EE048F886DB59389F99CB4 /* drawio-assets */,
 				F2E50F4A068212B6333A0414 /* DrawIO */,
 				EB297E0AE8AD2E289F96A485 /* Markdown */,
 				A52F448894DB876C0AF957AB /* QuickMark */,
@@ -494,6 +499,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				119B2C5FB72C9C2BFA441C47 /* drawio-assets in Resources */,
 				270ED3CC5ED4F3F46C149AA6 /* highlight.min.js in Resources */,
 				74839570D010007FC5047C32 /* hljs-themes.css in Resources */,
 				1B2CFB60433E6D08902E063C /* katex-inlined.min.css in Resources */,
@@ -516,6 +522,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F8D0BBCDACEB1874B8974175 /* drawio-assets in Resources */,
 				79245865980B94290EB18C94 /* stencils.min.js in Resources */,
 				CBCE6793B70FDAD5D597942F /* viewer-static.min.js in Resources */,
 			);
@@ -525,6 +532,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				385A8CCE436D77D0493931B8 /* drawio-assets in Resources */,
 				BB9135799D1C4F1631C52873 /* highlight.min.js in Resources */,
 				685502555AF21617E3173EE4 /* hljs-themes.css in Resources */,
 				5DBE460F9F40DDDCE4CFDF4F /* katex-inlined.min.css in Resources */,

@@ -15,19 +15,6 @@ final class RemoteContentBlockerTests: XCTestCase, WKNavigationDelegate {
         XCTAssertFalse(try serverIsContacted(blocking: true))
     }
 
-    func testDrawioServersAreOnlyAllowedForPictures() throws {
-        let rules = try XCTUnwrap(
-            JSONSerialization.jsonObject(with: Data(RemoteContentBlocker.rules.utf8)) as? [[String: [String: Any]]])
-        let allowed = rules.filter { $0["action"]?["type"] as? String == "ignore-previous-rules" }
-        XCTAssertEqual(allowed.count, 2)
-        for rule in allowed {
-            let filter = try XCTUnwrap(rule["trigger"]?["url-filter"] as? String)
-            XCTAssertNotNil(filter.range(of: #"^\^https://(app|viewer)\[\.\]diagrams\[\.\]net/img/$"#,
-                                         options: .regularExpression), filter)
-            XCTAssertEqual(rule["trigger"]?["resource-type"] as? [String], ["image"], "Scripts must stay blocked")
-        }
-    }
-
     /// Loads a page with an image from a server on this Mac, and returns whether the
     /// server was contacted. The TLS handshake fails, but it needs a connection first.
     private func serverIsContacted(blocking: Bool) throws -> Bool {

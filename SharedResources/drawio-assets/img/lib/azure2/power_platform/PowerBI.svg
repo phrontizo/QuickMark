@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="96" viewBox="0 0 72 96" fill="none">
+	<defs>
+		<clipPath id="of8bc1">
+			<rect width="96" height="96" fill="#fff" x="0" y="0"/>
+		</clipPath>
+		<linearGradient id="of8bg1" x1="46.666698" y1="-8.9779502e-07" x2="88.865303" y2="89.446602" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#E6AD10"/>
+			<stop offset="1" stop-color="#C87E0E"/>
+		</linearGradient>
+		<filter id="of8bf1" x="-.03" y="-.013333334" width="1.06" height="1.0266667">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+			<feGaussianBlur stdDeviation=".4" result="effect1_foregroundBlur"/>
+		</filter>
+		<filter id="of8bf2" x="-.3" y="-.13333333" width="1.6" height="1.2666667">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+			<feGaussianBlur stdDeviation="4" result="effect1_foregroundBlur"/>
+		</filter>
+		<linearGradient id="of8bg2" x1="31.9974" y1="24" x2="67.4859" y2="92.826202" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#F6D751"/>
+			<stop offset="1" stop-color="#E6AD10"/>
+		</linearGradient>
+		<linearGradient id="of8bg3" x1="11.9974" y1="48" x2="31.608299" y2="94.4775" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#F9E589"/>
+			<stop offset="1" stop-color="#F6D751"/>
+		</linearGradient>
+	</defs>
+	<g clip-path="url(#of8bc1)" transform="translate(-12)">
+		<mask id="of8bm1" mask-type="alpha" maskUnits="userSpaceOnUse" x="12" y="0" width="72" height="96">
+			<path d="m52 4c0-2.20914 1.7909-4 4-4h24c2.2091 0 4 1.79086 4 4v88c0 2.2091-1.7909 4-4 4H16c-2.2091 0-4-1.7909-4-4V52c0-2.2091 1.7909-4 4-4H32.0001V28c0-2.2091 1.7909-4 4-4H52Z" fill="#fff"/>
+		</mask>
+		<g mask="url(#of8bm1)">
+			<path d="M84 0V96H52V0Z" fill="url(#of8bg1)"/>
+			<g filter="url(#of8bf1)">
+				<path d="m64 28.4v68H32v-72h28c2.2091 0 4 1.7909 4 4z" fill="#000" fill-opacity=".2"/>
+			</g>
+			<g filter="url(#of8bf2)">
+				<path d="M64 30V98H32V26h28c2.2091 0 4 1.7909 4 4z" fill="#000" fill-opacity=".18"/>
+			</g>
+			<path d="M64 28V96H32V24h28c2.2091 0 4 1.7909 4 4z" fill="url(#of8bg2)"/>
+			<path d="M12 48V96H44V52c0-2.2091-1.7909-4-4-4z" fill="url(#of8bg3)"/>
+		</g>
+	</g>
+</svg>

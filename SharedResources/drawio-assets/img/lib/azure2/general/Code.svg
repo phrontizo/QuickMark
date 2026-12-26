@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="13.668008" viewBox="0 0 17 13.668008">
+	<defs>
+		<linearGradient id="g8ifg1" x1="9.5" y1="17.9999921" x2="9.5" y2="7.9539921" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".502" stop-color="#4093e6"/>
+			<stop offset=".775" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="g8ifg2" x1="3.754" y1="11.614" x2="6.975" y2="11.614" gradientTransform="rotate(44.919 2.4616564 11.168413)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#5ea0ef"/>
+			<stop offset=".372" stop-color="#9fc6f5"/>
+			<stop offset=".8" stop-color="#e4effc"/>
+			<stop offset="1" stop-color="#fff"/>
+		</linearGradient>
+		<linearGradient id="g8ifg3" x1="10.83" y1="11.614" x2="14.05" y2="11.614" gradientTransform="rotate(135.081 11.774908 10.666576)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#fff"/>
+			<stop offset=".2" stop-color="#e4effc"/>
+			<stop offset=".628" stop-color="#9fc6f5"/>
+			<stop offset="1" stop-color="#5ea0ef"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.5 -2.1659921)">
+		<path d="m.5 5.788h17v9.478a.568.568 0 0 1-.568.568H1.068A.568.568 0 0 1 .5 15.266Z" fill="url(#g8ifg1)"/>
+		<path d="m1.071 2.166h15.858a.568.568 0 0 1 .568.568V5.788H.5V2.734A.568.568 0 0 1 1.071 2.166Z" fill="#0078d4"/>
+		<path d="m5.244 9.632h.49V13.5A.157.157 0 0 1 5.577 13.657H5.087A.157.157 0 0 1 4.93 13.5V9.945A.314.314 0 0 1 5.244 9.631Z" transform="rotate(-44.919 5.3327414 11.646398)" fill="url(#g8ifg2)"/>
+		<path d="m4.951 7.3h.49a.314.314 0 0 1 .314.314v3.617A.157.157 0 0 1 5.598 11.388H5.108A.157.157 0 0 1 4.951 11.231Z" transform="rotate(-134.919 5.3532188 9.3448772)" fill="#f2f2f2"/>
+		<path d="m12.228 9.632h.49a.157.157 0 0 1 .157.157v3.873h-.49a.314.314 0 0 1-.314-.314v-3.56a.157.157 0 0 1 .157-.157z" transform="rotate(-135.081 12.472791 11.646751)" fill="url(#g8ifg3)"/>
+		<path d="m12.2 7.3h.49a.157.157 0 0 1 .157.157v3.617a.314.314 0 0 1-.314.314h-.49V7.46A.157.157 0 0 1 12.2 7.3Z" transform="rotate(-45.081 12.448713 9.3469047)" fill="#f2f2f2"/>
+		<rect x="8.547" y="6.598" width=".806" height="7.634" rx=".112" transform="rotate(17.752 8.9504116 10.416048)" fill="#f2f2f2"/>
+	</g>
+</svg>

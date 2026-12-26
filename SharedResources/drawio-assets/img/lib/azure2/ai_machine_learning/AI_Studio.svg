@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16.712149" height="18" viewBox="0 0 16.712149 18">
+	<defs>
+		<linearGradient id="h88mg1" x1="12.91916" y1="12.62001" x2="9.88217" y2=".462" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#712575"/>
+			<stop offset=".09" stop-color="#9a2884"/>
+			<stop offset=".18" stop-color="#bf2c92"/>
+			<stop offset=".27" stop-color="#da2e9c"/>
+			<stop offset=".34" stop-color="#eb30a2"/>
+			<stop offset=".4" stop-color="#f131a5"/>
+			<stop offset=".5" stop-color="#ec30a3"/>
+			<stop offset=".61" stop-color="#df2f9e"/>
+			<stop offset=".72" stop-color="#c92d96"/>
+			<stop offset=".83" stop-color="#aa2a8a"/>
+			<stop offset=".95" stop-color="#83267c"/>
+			<stop offset="1" stop-color="#712575"/>
+		</linearGradient>
+		<linearGradient id="h88mg2" x1="14.07016" y1=".26699" x2="14.07016" y2="17.417" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#da7ed0"/>
+			<stop offset=".08" stop-color="#b17bd5"/>
+			<stop offset=".19" stop-color="#8778db"/>
+			<stop offset=".3" stop-color="#6276e1"/>
+			<stop offset=".41" stop-color="#4574e5"/>
+			<stop offset=".54" stop-color="#2e72e8"/>
+			<stop offset=".67" stop-color="#1d71eb"/>
+			<stop offset=".81" stop-color="#1471ec"/>
+			<stop offset="1" stop-color="#1171ed"/>
+		</linearGradient>
+		<linearGradient id="h88mg3" x1="13.04416" y1=".656" x2="1.67514" y2="18.886" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#da7ed0"/>
+			<stop offset=".05" stop-color="#b77bd4"/>
+			<stop offset=".11" stop-color="#9079da"/>
+			<stop offset=".18" stop-color="#6e77df"/>
+			<stop offset=".25" stop-color="#5175e3"/>
+			<stop offset=".33" stop-color="#3973e7"/>
+			<stop offset=".42" stop-color="#2772e9"/>
+			<stop offset=".54" stop-color="#1a71eb"/>
+			<stop offset=".68" stop-color="#1371ec"/>
+			<stop offset="1" stop-color="#1171ed"/>
+		</linearGradient>
+	</defs>
+	<path d="m11.417149.012c.534 0 1.008.401 1.178.984.17.583 1.166 4.19 1.166 4.19v7.166h-3.607L10.227149 0h1.19z" fill="url(#h88mg1)" fill-rule="evenodd"/>
+	<path d="m16.712149 5.611c0-.255-.206-.449-.449-.449h-2.126c-1.494 0-2.709 1.215-2.709 2.709v4.494h2.575c1.494 0 2.709-1.215 2.709-2.709z" fill="url(#h88mg2)"/>
+	<path d="m11.417149.012c-.413 0-.741.328-.741.741l-.073 13.64c0 1.992-1.615 3.607-3.607 3.607H.44914865c-.316 0-.522-.304-.425-.595L5.2711487 2.429c.51-1.445 1.87-2.417 3.401-2.417h2.757z" fill="url(#h88mg3)" fill-rule="evenodd"/>
+</svg>

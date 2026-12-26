@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.48" height="14.2026" viewBox="0 0 17.48 14.2026">
+	<defs>
+		<linearGradient id="l2edg1">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".156" stop-color="#1380da"/>
+			<stop offset=".528" stop-color="#3c91e5"/>
+			<stop offset=".822" stop-color="#559cec"/>
+			<stop offset="1" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="l2edg2" x1="6.176" y1="8.8776" x2="6.176" y2="-.0034" gradientUnits="userSpaceOnUse" xlink:href="#l2edg1"/>
+		<linearGradient id="l2edg3" x1="10.15" y1="8.8646" x2="10.15" y2="5.5776" gradientUnits="userSpaceOnUse" xlink:href="#l2edg1"/>
+		<linearGradient id="l2edg4" x1="4.163" y1="7.27961" x2="10.78" y2="10.35559" gradientUnits="userSpaceOnUse">
+			<stop offset=".174" stop-color="#e6e6e6"/>
+			<stop offset=".583" stop-color="#f6f6f6"/>
+			<stop offset=".957" stop-color="#fff"/>
+		</linearGradient>
+	</defs>
+	<ellipse cx="12.601" cy="10.745601" rx="4.879" ry="1.148" fill="#32bedd"/>
+	<path d="m17.48 13.001601v-2.26 0c0 .634-2.184 1.148-4.879 1.148-2.695 0-4.878-.514-4.878-1.148v2.313c0 .634 2.184 1.148 4.878 1.148 2.638 0 4.786-.493 4.875-1.109v0-.014a.213.213 0 0 0 0-.025v-.021-.032z" fill="#0078d4"/>
+	<path d="m7.349 6.5476c0-.985 2.91-1.363 5-1.389a2.915 2.915 0 0 0-2.264-1.769A3.549 3.549 0 0 0 6.433.0016 3.641 3.641 0 0 0 2.954 2.3686 3.361 3.361 0 0 0 0 5.6016a3.41 3.41 0 0 0 3.529 3.276c.1 0 .208 0 .31-.013h3.51z" fill="url(#l2edg2)"/>
+	<path d="m7.768 6.5476v2.317h1.785a.536.536 0 0 0 .151-.023 2.848 2.848 0 0 0 2.827-2.74 2.539 2.539 0 0 0-.055-.519c-3.088.009-4.708.63-4.708.965z" fill="url(#l2edg3)"/>
+	<path d="m12.587 7.8076c-2.665 0-4.827-.5-4.874-1.127v0 2.292c0 .634 2.184 1.148 4.879 1.148 2.638 0 4.785-.493 4.874-1.109v0-.01c0-.008 0-.017 0-.025v-.022-.031 0-2.264c-.001.634-2.185 1.148-4.879 1.148z" fill="#5ea0ef"/>
+	<ellipse cx="12.587" cy="6.6856003" rx="4.8790002" ry="1.148" fill="#9cebff"/>
+	<path d="m12.594 10.6796-1.931 1.88c-.2.2-.381.129-.381-.2v-.833a.24.24 0 0 0-.245-.241c-1.245.028-4.7-.322-4.819-5.046a.242.242 0 0 1 .241-.249h1.222a.24.24 0 0 1 .24.263 2.9 2.9 0 0 0 3.118 3.5.242.242 0 0 0 .243-.241v-.772c0-.393.118-.458.381-.2l1.931 1.741a.24.24 0 0 1 0 .398z" fill="url(#l2edg4)"/>
+</svg>

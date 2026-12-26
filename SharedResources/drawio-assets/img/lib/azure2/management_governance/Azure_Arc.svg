@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18" height="13.479" viewBox="0 0 18 13.479">
+	<defs>
+		<linearGradient id="b7iog1" x1="-1194.321" y1="9.128" x2="-1190.755" y2="9.128" gradientTransform="matrix(-1 0 0 1 -1179.887 0)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32bedd"/>
+			<stop offset=".998" stop-color="#9cebff" stop-opacity=".5"/>
+		</linearGradient>
+		<linearGradient xlink:href="#b7iog1" id="b7iog2" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-1 0 0 1 -1179.887 2.395)" x1="-1194.321" y1="9.128" x2="-1190.755" y2="9.128"/>
+		<linearGradient id="b7iog3" x1="3.567" y1="11.53" x2="7.133" y2="11.53" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#005ba1"/>
+			<stop offset=".998" stop-color="#005ba1" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="b7iog4" x1="3.555" y1="11.721" x2="14.434" y2="11.721" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#005ba1"/>
+			<stop offset=".974" stop-color="#32bedd"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(0 -2.395)">
+		<polygon points="0 4.468 3.567 2.395 7.132 4.469 3.567 6.542" fill="#5ea0ef"/>
+		<polygon points="3.566 15.867 7.132 13.794 3.566 11.735" fill="#005ba1"/>
+		<polygon points="3.566 6.542 0 4.468 0 13.801 3.566 15.874 7.132 13.801 7.132 13.794 3.566 15.867 3.566 11.735 7.132 13.794 7.132 4.469 3.567 6.542 3.566 6.541" fill="#0078d4"/>
+		<polygon points="18 4.468 14.433 2.395 10.868 4.469 14.433 6.542" fill="#9cebff" id="b7ior1"/>
+		<polygon points="14.434 15.867 10.868 13.794 14.434 11.735" fill="#32bedd" id="b7ior2"/>
+		<polygon points="14.434 6.535 14.434 11.728 10.868 13.794 10.868 4.462 14.433 6.535 14.434 6.535" fill="url(#b7iog2)" id="b7ior3"/>
+		<use xlink:href="#b7ior1"/>
+		<polygon points="10.868 13.794 14.434 11.735 14.434 15.867 10.868 13.794 10.868 13.801 14.434 15.874 18 13.801 18 4.468 18 4.468 14.433 6.542 10.868 4.469" fill="#50e6ff"/>
+		<use xlink:href="#b7ior2"/>
+		<use xlink:href="#b7ior3"/>
+		<polygon points="3.566 6.541 3.566 11.734 7.132 13.801 7.132 4.469 3.567 6.541 3.566 6.541" fill="url(#b7iog3)"/>
+		<path d="M14.423 10.126C13.799 11.682 11.357 12.71 9.075 12.71H8.994 8.914c-2.282 0-4.724-1.028-5.348-2.584 0 0-.025-1.561 0-1.713.454 1.737 2.834 3.022 5.293 3.022H8.994 9.13c2.455 0 4.839-1.285 5.293-3.022.025.152 0 1.713 0 1.713zM13.4 5.942A6.653 6.653 0 0 1 9.13 7.416H8.994 8.859A6.656 6.656 0 0 1 4.592 5.946l-.856.5C4.553 7.809 6.8 8.69 8.914 8.69h.161c2.115 0 4.366-.883 5.181-2.251z" fill="url(#b7iog4)"/>
+	</g>
+</svg>

@@ -26,7 +26,7 @@ Merge and push the final tag after that. Tags are releases, so only push one whe
 Security relies on:
 1. `html: false` in markdown-it — prevents `<script>`, `<img onerror>`, etc. in crafted .md files
 2. `LinkPolicy` — a clicked http/https link opens in the browser, a local `.md`/`.markdown` link renders inline, in-page links scroll, and everything else is blocked. Navigation without a click is only allowed to the generated page
-3. `RemoteContentBlocker` — a content rule list that blocks every remote request except images from draw.io's servers. This does what CSP can't do here
+3. `RemoteContentBlocker` — a content rule list that blocks every remote request. This does what CSP can't do here
 4. Pinned library versions with SHA-256 verification — supply chain protection
 5. Fenced code blocks for draw.io embedding — avoids raw HTML injection
 
@@ -56,7 +56,9 @@ The standalone page renders a diagram unscaled, stores the size it needs in `win
 
 ## SharedResources
 
-`SharedResources/` contains resources used by multiple extension targets (`viewer-static.min.js` and `stencils.min.js` for Markdown and DrawIO; `highlight.min.js` and `hljs-themes.css` for Markdown and Structured). Each target references the single copy in `project.yml` — Xcode bundles it into each extension at build time. Do NOT duplicate shared resources into individual extension `Resources/` directories.
+`SharedResources/` contains resources used by multiple extension targets (`viewer-static.min.js`, `stencils.min.js` and `drawio-assets/` for Markdown and DrawIO; `highlight.min.js` and `hljs-themes.css` for Markdown and Structured). Each target references the single copy in `project.yml` — Xcode bundles it into each extension at build time. Do NOT duplicate shared resources into individual extension `Resources/` directories.
+
+`drawio-assets/` holds the pictures of draw.io's shape libraries and MathJax, which the viewer would otherwise load from diagrams.net. It is a folder reference, so it keeps its structure inside the bundle. `MxGraphHelper.viewerSetupScript` points the viewer at it.
 
 ## Versioning & Releases
 
@@ -68,5 +70,5 @@ Releases are tag-driven (`v1.2.0-rc.1` publishes a pre-release, see above): push
 
 - Tests don't run in the App Sandbox: Xcode loads the test bundle into its own unsandboxed `xctest` process, whatever entitlements the bundle has. `scripts/check-entitlements.sh` checks the entitlements of the built extensions instead, in CI and in the release workflow. Problems that only appear in the sandbox have to be found with an installed build
 - `RenderingTests` load HTML in a real WKWebView and verify content renders — catches CSP and script-loading regressions
-- After bumping a library version in `scripts/download-libs.sh`, run it with `--rehash`. It replaces the bundled files and updates `scripts/libs.sha256`, which CI checks the committed files against. Check for security advisories when choosing a version
+- After bumping a library version in `scripts/download-libs.sh`, run it with `--rehash`. It replaces the bundled files and updates `scripts/libs.sha256` and `scripts/drawio-assets.sha256`, which CI checks the committed files against. Check for security advisories when choosing a version
 - When adding a new third-party dependency, add its licence to `THIRD-PARTY-NOTICES` following the existing format

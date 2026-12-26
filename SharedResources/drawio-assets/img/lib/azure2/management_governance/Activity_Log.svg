@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14.180355" height="17.033997" viewBox="0 0 14.180355 17.033997">
+	<defs>
+		<linearGradient id="sfhzg1" x1="8.15" y1="17.5" x2="8.15" y2="2.09" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#1988d9"/>
+			<stop offset=".9" stop-color="#54aef0"/>
+		</linearGradient>
+	</defs>
+	<path d="M.02 1.6139957 1.23.20399566a.59.59 0 0 1 .45-.2h11.61a.81.81 0 0 1 .89.83V15.333996a.57.57 0 0 1-.2.43l-1.3 1.19H.81l-.81-.33z" fill="#005ba1"/>
+	<path d="M1 1.6039957 1.74.76399566a.5.5 0 0 1 .35-.18H12.98A.52.52 0 0 1 13.5 1.1039957V14.883996a.52.52 0 0 1-.17.39l-1.16 1.05z" fill="#fff"/>
+	<path d="m12.09 1.5939957h-12a.06.06 0 0 0-.06.06V16.653996a.39.39 0 0 0 .39.38h11.67a.38.38 0 0 0 .38-.38V1.9839957a.39.39 0 0 0-.38-.39z" fill="url(#sfhzg1)"/>
+	<rect x="2.81" y="5.7039957" width="6.58" height="2.38" rx=".28" fill="#fff"/>
+</svg>

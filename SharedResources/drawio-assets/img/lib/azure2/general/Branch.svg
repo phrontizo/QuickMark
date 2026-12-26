@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18.000536" height="18.000536" viewBox="0 0 18.000536 18.000536">
+	<defs>
+		<linearGradient id="jswmg1" x1="9" y1="19.848" x2="9" y2="-1.014" gradientTransform="rotate(45 9.0009432 8.9988246)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".502" stop-color="#4093e6"/>
+			<stop offset=".775" stop-color="#5ea0ef"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(.00105222 2.675676e-4)">
+		<rect x="2.46" y="2.46" width="13.079" height="13.079" rx=".6" transform="rotate(-45 8.999961 9.0000941)" fill="url(#jswmg1)"/>
+		<path d="M14.728 8.735 13.036 7.209C12.806 6.98 12.702 7.037 12.702 7.381V8.057A.213.213 0 0 1 12.489 8.269 2.41 2.41 0 0 1 9.94 6.779V3.62A.291.291 0 0 0 9.649 3.329H8.191A.291.291 0 0 0 7.9 3.62V11.6A.143.143 0 0 1 7.757 11.743H6.1A.144.144 0 0 0 6 11.988l2.695 2.7a.32.32 0 0 0 .454 0l2.7-2.695a.144.144 0 0 0-.1-.245H10.083A.143.143 0 0 1 9.94 11.6V8.917a4.437 4.437 0 0 0 2.548.7.209.209 0 0 1 .214.211v.73c0 .286.155.351.334.172l1.692-1.646a.211.211 0 0 0 0-.349z" fill="#c3f1ff"/>
+	</g>
+</svg>

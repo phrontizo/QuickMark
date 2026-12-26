@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="16.63" viewBox="0 0 18 16.63">
+	<defs>
+		<linearGradient id="h5org1" x1="9" y1="12" x2="9" y2="0" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".82" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="h5org2" x1="9" y1="16.64" x2="9" y2="12" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#1490df"/>
+			<stop offset=".98" stop-color="#1f56a3"/>
+		</linearGradient>
+	</defs>
+	<rect y="0" width="18" height="12" rx=".6" fill="url(#h5org1)" x="0"/>
+	<rect x="1" y="1" width="16" height="10" rx=".33" fill="#fff"/>
+	<path d="M12.61 15.63C10.83 15.35 10.76 14.07 10.77 12H7.23c0 2.07-.06 3.35-1.84 3.63a1.05 1.05 0 0 0-.89 1h9a1.05 1.05 0 0 0-.89-1z" fill="url(#h5org2)"/>
+	<path d="M8.583211 8.3884924 7.9114596 9.0602438a.29.29 0 0 1-.410122 0L4.8426161 6.4015223a.29.29 0 0 1 0-.4101219L5.3093066 5.5247099a.29.29 0 0 1 .4101219 0L8.5478557 8.353137Z" fill="#86d633"/>
+	<path d="M7.5105104 9.0517893 6.8387589 8.3800379 12.94109 2.2777064a.29.29 0 0 1 .410122 0l.45962.4596194a.29.29 0 0 1 0 .4101219L7.9135612 9.0447183a.29.29 0 0 1-.4101219 0z" fill="#5e9624"/>
+</svg>

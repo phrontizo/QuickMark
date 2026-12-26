@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48.099091" height="44.623989" viewBox="0 0 48.099091 44.623989">
+	<defs>
+		<linearGradient id="r84ug1" x1="22.47345651" y1="27.1" x2="22.47345651" y2="39.1" gradientUnits="userSpaceOnUse">
+			<stop offset=".23" stop-color="#5ea0ef"/>
+			<stop offset=".32" stop-color="#5b9fee"/>
+			<stop offset=".48" stop-color="#509aeb"/>
+			<stop offset=".57" stop-color="#3f92e6"/>
+			<stop offset=".75" stop-color="#2688df"/>
+			<stop offset=".93" stop-color="#127fd9"/>
+		</linearGradient>
+		<linearGradient id="r84ug2" x1="28.42745451" y1="32.1" x2="28.42745451" y2="44.1" gradientUnits="userSpaceOnUse">
+			<stop offset=".02" stop-color="#5ea0ef"/>
+			<stop offset=".14" stop-color="#5b9fee"/>
+			<stop offset=".23" stop-color="#5b9fee"/>
+			<stop offset=".34" stop-color="#509aeb"/>
+			<stop offset=".44" stop-color="#3f92e6"/>
+			<stop offset=".63" stop-color="#2688df"/>
+			<stop offset=".93" stop-color="#127fd9"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.95045551 -2.1)">
+		<path d="m23 7.1h3V26h-3z" fill="#7a7a7a"/>
+		<path d="M28.9 6.5A4.4 4.4 0 1 1 24.5 2.1 4.4 4.4 0 0 1 28.9 6.5Z" fill="#1490df"/>
+		<path d="m23.9 25h-4.8a6 6 0 0 0-.93 11.92 6.427 6.427 0 0 1 .06-2.23 3.79 3.79 0 0 1 .87-7.49h4.8a3.8 3.8 0 1 1 0 7.6h-1.32a2.865 2.865 0 0 0-.28 1.2 2.783 2.783 0 0 0 .19 1h1.41a6 6 0 0 0 0-12z" fill="url(#r84ug1)"/>
+		<path d="M30.83 30.08A6.91 6.91 0 0 1 30.9 31 6.266 6.266 0 0 1 30.77 32.31 3.79 3.79 0 0 1 29.9 39.8h-4.8a3.8 3.8 0 0 1 0-7.6h1.32A2.816 2.816 0 0 0 26.7 31 2.783 2.783 0 0 0 26.51 30H25.1a6 6 0 0 0 0 12h4.8a6 6 0 0 0 .93-11.92z" fill="url(#r84ug2)"/>
+		<path d="m15.86 44.52-1.1 1.11a.751.751 0 0 1-1.06 0L1.39 33.35a1.51 1.51 0 0 1 0-2.13l1.11-1.1 13.36 13.34a.739.739 0 0 1 .014 1.046z" fill="#50e6ff"/>
+		<path d="m14.53 19.12 1.23 1.23a.751.751 0 0 1 0 1.06L2.62 34.59 1.39 33.37a1.51 1.51 0 0 1 0-2.13L13.47 19.12a.751.751 0 0 1 1.06 0z" fill="#1490df"/>
+		<path d="M34.13 45.39A.739.739 0 0 1 34.116 44.344L34.13 44.33 47.5 31l1.11 1.11a1.51 1.51 0 0 1 0 2.13L36.29 46.5a.739.739 0 0 1-1.046.014L35.23 46.5Z" fill="#50e6ff"/>
+		<path d="m36.52 20 12.09 12.12a1.5 1.5 0 0 1 0 2.12L47.38 35.47 34.23 22.29a.771.771 0 0 1 0-1.07L35.46 20a.751.751 0 0 1 1.06 0z" fill="#1490df"/>
+	</g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="15.39" height="16.910074" viewBox="0 0 15.39 16.910074">
+	<defs>
+		<linearGradient id="qjreg1" x1="10.03" y1="6.02" x2="10.03" y2="1.92" gradientUnits="userSpaceOnUse" gradientTransform="translate(-1.31 -.54992647)">
+			<stop offset="0" stop-color="#198ab3"/>
+			<stop offset=".1" stop-color="#1c93bb"/>
+			<stop offset=".7" stop-color="#2cc2e5"/>
+			<stop offset="1" stop-color="#32d4f5"/>
+		</linearGradient>
+		<linearGradient id="qjreg2" x1="76.431686" y1="105.05941" x2="76.431686" y2="74.57872" xlink:href="#qjreg1" gradientTransform="matrix(1.7957276 0 0 .55687733 -1.31 -.54992647)" gradientUnits="userSpaceOnUse"/>
+		<linearGradient id="qjreg3" x1="37.3232" y1="67.139" x2="37.3232" y2="58.048798" xlink:href="#qjreg1" gradientUnits="userSpaceOnUse" gradientTransform="translate(-1.31 -.54992647)"/>
+	</defs>
+	<path d="m12.69 7.3533446e-5h-12A.68.68 0 0 0 0 .68007353V3.7600735a.69.69 0 0 0 .69.69h12a.69.69 0 0 0 .69-.69V.68007353A.69.69 0 0 0 12.69 7.3533446e-5ZM12.69 6.1600735h-12a.68.68 0 0 0-.69.68v3.08a.69.69 0 0 0 .69.69h12a.69.69 0 0 0 .69-.69v-3.08a.68.68 0 0 0-.69-.68z" fill="#198ab3"/>
+	<path d="m7.84 4.4500735h1V14.710074h-1z" fill="#32bedd"/>
+	<path d="M14.82 1.3700735H2.61a.57.57 0 0 0-.57.57v3a.57.57 0 0 0 .57.51h12.21a.57.57 0 0 0 .57-.57v-3a.57.57 0 0 0-.57-.51z" fill="url(#qjreg1)"/>
+	<g fill="#b4ec36">
+		<rect x="13.2" y="1.9400735" width="1.05" height="1.05" rx=".15"/>
+		<rect x="13.2" y="3.7500737" width="1.05" height="1.05" rx=".15"/>
+	</g>
+	<path d="M14.82 7.5300735H2.61a.57.57 0 0 0-.57.57v3a.57.57 0 0 0 .57.57h12.21a.57.57 0 0 0 .57-.57V8.1000735a.57.57 0 0 0-.57-.57z" fill="url(#qjreg2)"/>
+	<circle cx="8.35" cy="15.400073" r="1.51" fill="url(#qjreg3)"/>
+	<g fill="#b4ec36">
+		<rect x="13.2" y="8.1500731" width="1.05" height="1.05" rx=".15"/>
+		<rect x="13.2" y="9.9600735" width="1.05" height="1.05" rx=".15"/>
+	</g>
+</svg>

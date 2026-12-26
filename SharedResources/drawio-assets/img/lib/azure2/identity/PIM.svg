@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="15.899549" height="18.001202" viewBox="0 0 15.899549 18.001202">
+	<defs>
+		<linearGradient id="hkcpg1" x1="6.809" y1="16.003" x2="6.809" y2=".414" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#773adc"/>
+			<stop offset=".4" stop-color="#8d58e7"/>
+			<stop offset="1" stop-color="#a67af4"/>
+		</linearGradient>
+		<linearGradient id="hkcpg2" x1="11.106" y1="18" x2="11.106" y2="12.199" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#fea11b"/>
+			<stop offset=".7" stop-color="#ffd70f"/>
+		</linearGradient>
+		<linearGradient xlink:href="#hkcpg1" id="hkcpg3" gradientUnits="userSpaceOnUse" x1="6.809" y1="16.003" x2="6.809" y2=".414" gradientTransform="translate(-1.051)"/>
+		<linearGradient xlink:href="#hkcpg2" id="hkcpg4" gradientUnits="userSpaceOnUse" x1="11.106" y1="18" x2="11.106" y2="12.199" gradientTransform="translate(-1.051)"/>
+	</defs>
+	<path d="M11.049 1.676H6.932V3.081A.663.663 0 0 1 6.269 3.744h-1A.663.663 0 0 1 4.606 3.081v-1.4H.47A.47.47 0 0 0 0 2.151v13.086a.47.47 0 0 0 .47.47h3.386c0-.01 0-.017 0-.027v-1.162a.478.478 0 0 1 .477-.477h.638v-.917a.479.479 0 0 1 .478-.478h1.157a.478.478 0 0 1 .477.478v.917h2.832a3.252 3.252 0 0 1 1.6-1.848V2.146a.47.47 0 0 0-.466-.47z" fill="url(#hkcpg3)" id="hkcpr1"/>
+	<g fill="#fff">
+		<path d="M8.407 10.505A2.842 2.842 0 0 0 6.556 7.94 1.468 1.468 0 0 1 4.963 7.922a2.625 2.625 0 0 0-1.856 2.587.475.475 0 0 0 .424.52.359.359 0 0 0 .047 0H7.937A.472.472 0 0 0 8.41 10.559.544.544 0 0 0 8.407 10.505Z" opacity=".8" id="hkcpr2"/>
+		<path d="m5.787 8.166a1.477 1.477 0 0 1-.8-.237l.8 2.083.792-2.069A1.485 1.485 0 0 1 5.787 8.166Z" opacity=".9" id="hkcpr3"/>
+		<circle cx="5.776" cy="6.679" r="1.488" opacity=".8" id="hkcpr4"/>
+	</g>
+	<rect x="4.982" width="1.571" height="3.364" rx=".283" fill="#773adc" y="0" id="hkcpr5"/>
+	<path d="m10.185 15.8a2.9 2.9 0 1 0 3.013-3.592c-.068 0-.134-.006-.2-.006a2.9 2.9 0 0 0-2.813 2.2H6.838A.116.116 0 0 1 6.722 14.286V13.124A.116.116 0 0 0 6.606 13.007H5.449a.116.116 0 0 0-.116.117v1.162A.116.116 0 0 1 5.216 14.402H4.328a.116.116 0 0 0-.116.116v1.162a.116.116 0 0 0 .116.117zm2.813-2.217a1.669 1.669 0 0 1 .2.012 1.52 1.52 0 0 1-.2 3.027 1.485 1.485 0 0 1-.2-.013 1.519 1.519 0 0 1 .2-3.026z" fill="url(#hkcpg4)" id="hkcpr6"/>
+	<use xlink:href="#hkcpr1"/>
+	<use xlink:href="#hkcpr5"/>
+	<use xlink:href="#hkcpr6"/>
+	<use xlink:href="#hkcpr1"/>
+	<use xlink:href="#hkcpr5"/>
+	<use xlink:href="#hkcpr6"/>
+	<use xlink:href="#hkcpr1"/>
+	<use xlink:href="#hkcpr5"/>
+	<use xlink:href="#hkcpr6"/>
+	<use xlink:href="#hkcpr1"/>
+	<g fill="#fff">
+		<use xlink:href="#hkcpr2"/>
+		<use xlink:href="#hkcpr3"/>
+		<use xlink:href="#hkcpr4"/>
+	</g>
+	<use xlink:href="#hkcpr5"/>
+	<use xlink:href="#hkcpr6"/>
+</svg>
