@@ -101,6 +101,15 @@ class StructuredTests: PageTestCase {
         XCTAssertEqual(counts as? String, "6,0,3", "Each line should be a direct child, with the comment span reopened per line")
     }
 
+    /// The renderer repeats open highlight spans on every line, so nesting multiplies them.
+    func testUnclosedTagsDoNotMultiply() throws {
+        let content = String(repeating: "<style>", count: 300) + String(repeating: "\n", count: 5_000) + "end"
+        load(PreviewViewController.buildHTML(content: content, language: "xml"))
+
+        let spans = evaluateJS("document.querySelectorAll('span').length") as? Int
+        XCTAssertLessThan(spans ?? .max, 100_000)
+    }
+
     // MARK: - XML Rendering
 
     func testXmlHighlightingProducesOutput() throws {

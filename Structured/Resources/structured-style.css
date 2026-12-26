@@ -35,6 +35,14 @@ code {
     line-height: 1.5;
 }
 
+/* Blocks of lines in a long file. WebKit skips the ones off screen from Safari 18 on. */
+.lines {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    content-visibility: auto;
+}
+
 .line {
     display: block;
     padding: 0;

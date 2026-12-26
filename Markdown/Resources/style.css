@@ -71,7 +71,9 @@ body.has-toc article {
     overflow-y: auto;
 }
 
+/* Not list-item: WebKit takes quadratic time to number those, even without a marker */
 #toc li {
+    display: block;
     margin: 0;
 }
 
@@ -305,6 +307,16 @@ tr:nth-child(even):where(:not(.mxgraph *, .geDiagramContainer *)) { background: 
 
 :is(ul, ol):where(:not(.mxgraph *, .geDiagramContainer *)) { padding-inline-start: 2em; margin-bottom: 16px; }
 li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
+
+/* See MAX_LIST_ITEMS in render.js */
+.long-list > li { display: block; position: relative; }
+.long-list > li:not(.task-list-item)::before {
+    content: attr(data-marker);
+    position: absolute;
+    inset-inline-end: 100%;
+    margin-inline-end: 0.45em;
+    white-space: nowrap;
+}
 
 /* --- Task lists --- */
 

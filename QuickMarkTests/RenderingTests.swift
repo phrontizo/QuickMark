@@ -244,6 +244,14 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(tabsVisible, false, "Tab bar should be hidden for single-page diagrams")
     }
 
+    func testDiagramThatUnpacksToHugeSizeShowsError() throws {
+        let packed = try (Data(count: 51_000_000) as NSData).compressed(using: .zlib)
+        try loadDrawio("<mxfile><diagram>\(packed.base64EncodedString())</diagram></mxfile>")
+
+        let message = evaluateJS("document.body.innerText") as? String
+        XCTAssertEqual(message?.contains("The diagram is too large"), true)
+    }
+
     /// Loads the standalone draw.io page and waits for its result.
     private func loadDrawio(_ xml: String) throws {
         load(MxGraphHelper.buildHTML(xml: xml))
@@ -479,6 +487,55 @@ class RenderingTests: PageTestCase {
         XCTAssertNotNil(id1)
         XCTAssertNotNil(id2)
         XCTAssertNotEqual(id1, id2, "Duplicate headings should get disambiguated anchor IDs")
+    }
+
+    func testHeadingAnchorsAvoidTakenSlugs() throws {
+        try loadMarkdown("# a\n\n# a-1\n\n# a\n\n# `b` **c**")
+
+        let ids = evaluateJS("Array.from(document.querySelectorAll('#content h1'), h => h.id).join()") as? String
+        XCTAssertEqual(ids, "heading-a,heading-a-1,heading-a-2,heading-b-c")
+    }
+
+    // MARK: - Input that used to take minutes
+
+    func testManyEqualHeadingsRender() throws {
+        try loadMarkdown(String(repeating: "# a\n", count: 12_500))
+
+        let id = evaluateJS("Array.from(document.querySelectorAll('#content h1')).pop().id") as? String
+        XCTAssertEqual(id, "heading-a-12499")
+    }
+
+    func testLongLineOfLinkPrefixesRenders() throws {
+        try loadMarkdown(String(repeating: "www.", count: 6_000) + "\n\nSee www.example.com/a.")
+
+        let link = evaluateJS("document.querySelector('#content a')?.href") as? String
+        XCTAssertEqual(link, "http://www.example.com/a", "Later links should still work")
+    }
+
+    func testLongListKeepsItsMarkers() throws {
+        try loadMarkdown("3. item\n" + String(repeating: "1. item\n", count: 6_000))
+
+        let marker = evaluateJS(
+            "getComputedStyle(document.querySelectorAll('#content li')[1], '::before').content") as? String
+        XCTAssertEqual(marker, "\"4.\"")
+    }
+
+    func testHugeMacrosShowAnError() throws {
+        let macros = "\\def\\a{" + String(repeating: "x", count: 1_000) + "}" + String(repeating: "\\a", count: 900)
+        try loadMarkdown("$$\(macros)$$\n\n$$\\def\\b#1{#1^2}\\b{y}$$")
+
+        let counts = evaluateJS(
+            "['.katex-error', '.katex'].map(s => document.querySelectorAll(s).length).join()") as? String
+        XCTAssertEqual(counts, "1,1", "Only the huge formula should fail")
+    }
+
+    func testBlockDiagramWithHugeGapStaysText() throws {
+        try loadMarkdown("```mermaid\nblock-beta\nspace:100000000\na\n```\n\n```mermaid\ngraph TD\nA-->B\n```")
+
+        XCTAssertTrue(waitForJS("document.querySelectorAll('.mermaid')[1].querySelector('svg') !== null"),
+                      "The other diagram should be drawn")
+        let text = evaluateJS("document.querySelector('.mermaid').textContent") as? String
+        XCTAssertEqual(text?.contains("space:100000000"), true)
     }
 
     // MARK: - RTL with Test File
