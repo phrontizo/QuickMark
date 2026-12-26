@@ -3,76 +3,12 @@ import WebKit
 
 /// Integration tests that load HTML in a real WKWebView to verify
 /// markdown actually renders (catches CSP issues, broken scripts, etc.)
-class RenderingTests: XCTestCase, WKNavigationDelegate {
-
-    private var webView: WKWebView!
-    private var window: NSWindow!
-    private var navigationExpectation: XCTestExpectation?
-
-    override func setUp() {
-        super.setUp()
-        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
-        webView.navigationDelegate = self
-        // WebKit suspends animations, including smooth scrolling, in a view that isn't on screen
-        window = NSWindow(contentRect: webView.frame, styleMask: [.titled], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.contentView = webView
-        window.orderFrontRegardless()
-    }
-
-    override func tearDown() {
-        window.close()
-        window = nil
-        webView.navigationDelegate = nil
-        webView = nil
-        super.tearDown()
-    }
-
-    // MARK: - WKNavigationDelegate
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        navigationExpectation?.fulfill()
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        XCTFail("Navigation failed: \(error.localizedDescription)")
-        navigationExpectation?.fulfill()
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        XCTFail("Provisional navigation failed: \(error.localizedDescription)")
-        navigationExpectation?.fulfill()
-    }
+class RenderingTests: PageTestCase {
 
     // MARK: - Helpers
 
-    /// Builds HTML, loads it in WKWebView, waits for navigation to finish.
-    private func loadMarkdown(_ markdown: String, baseHref: String? = nil, initialAnchor: String? = nil) throws {
-        let bundle = Bundle(for: type(of: self))
-        let html = HTMLBuilder.build(
-            markdown: markdown, bundle: bundle, baseHref: baseHref, initialAnchor: initialAnchor)
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-render-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "Page loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
-    }
-
-    /// Evaluates JS and returns the result synchronously via an expectation.
-    private func evaluateJS(_ script: String) -> Any? {
-        var jsResult: Any?
-        let exp = expectation(description: "JS evaluation")
-        webView.evaluateJavaScript(script) { result, error in
-            if let error = error { XCTFail("JS error: \(error.localizedDescription)") }
-            jsResult = result
-            exp.fulfill()
-        }
-        wait(for: [exp], timeout: 5)
-        return jsResult
+    private func loadMarkdown(_ markdown: String, directory: URL = testFiles, initialAnchor: String? = nil) throws {
+        load(HTMLBuilder.build(markdown: markdown, directory: directory, initialAnchor: initialAnchor))
     }
 
     /// What decides whether WebKit scrolls smoothly, for failure messages.
@@ -169,64 +105,13 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     // MARK: - Draw.io Tests
 
     func testDrawioSampleRenders() throws {
-        let sampleURL = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // QuickMarkTests/
-            .deletingLastPathComponent()  // project root
-            .appendingPathComponent("TestFiles/sample.drawio")
-
-        let xml = try String(contentsOf: sampleURL, encoding: .utf8)
-        let bundle = Bundle(for: type(of: self))
-
-        guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
-            XCTFail("viewer-static.min.js not found in test bundle")
-            return
-        }
-
-        let div = MxGraphHelper.drawioDiv(xml: xml)
-        let html = """
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <meta charset="utf-8">
-        </head>
-        <body>
-        \(div)
-        <script src="\(viewerURL.absoluteString)"></script>
-        <script>
-        if (typeof GraphViewer !== "undefined") { GraphViewer.processElements(); }
-        </script>
-        </body>
-        </html>
-        """
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "DrawIO page loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
-
-        // The viewer replaces the .mxgraph div contents — poll briefly for rendering
-        var rendered = false
-        for _ in 0..<20 {
-            let hasSVG = evaluateJS(
-                "document.querySelector('.mxgraph svg') !== null || document.querySelector('svg') !== null"
-            ) as? Bool
-            if hasSVG == true { rendered = true; break }
-            let waitExp = expectation(description: "poll wait")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { waitExp.fulfill() }
-            wait(for: [waitExp], timeout: 1)
-        }
-        XCTAssertTrue(rendered, "Draw.io viewer should render an SVG from sample.drawio")
+        try loadDrawio(String(contentsOf: Self.testFiles.appendingPathComponent("sample.drawio"), encoding: .utf8))
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"),
+                      "Draw.io viewer should render an SVG from sample.drawio")
     }
 
     func testDrawioEmbeddedInMarkdownRenders() throws {
-        let testFilesDir = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("TestFiles")
+        let testFilesDir = Self.testFiles
 
         let markdown = try String(contentsOf: testFilesDir.appendingPathComponent("drawio-test.md"), encoding: .utf8)
         let processed = MarkdownProcessor.process(markdown, baseURL: testFilesDir)
@@ -234,17 +119,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         // Verify the preprocessor produced a drawio fenced block
         XCTAssertTrue(processed.contains("```drawio\n"), "Preprocessor should create drawio fence block")
 
-        let bundle = Bundle(for: type(of: self))
-        let html = HTMLBuilder.build(markdown: processed, bundle: bundle)
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-md-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "Drawio-in-markdown page loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
+        load(HTMLBuilder.build(markdown: processed, directory: Self.testFiles))
 
         // The drawio fence rule should produce a .mxgraph div, then GraphViewer renders it
         var rendered = false
@@ -262,17 +137,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
 
     func testMultiPageDrawioTabsInMarkdown() throws {
         let markdown = "# Test\n\n```drawio\n\(Self.multiPageXML)\n```"
-        let bundle = Bundle(for: type(of: self))
-        let html = HTMLBuilder.build(markdown: markdown, bundle: bundle)
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-md-tabs-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "Multi-page drawio in markdown loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
+        load(HTMLBuilder.build(markdown: markdown, directory: Self.testFiles))
 
         var hasTabs = false
         for _ in 0..<40 {
@@ -324,21 +189,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         """
 
     func testMultiPageDrawioShowsNamedTabs() throws {
-        let bundle = Bundle(for: type(of: self))
-
-        let viewerURLs = try Self.viewerURLs(in: bundle)
-
-        let html = try MxGraphHelper.buildHTML(
-            xml: Self.multiPageXML, viewerURLs: viewerURLs, assetsURL: Self.assetsURL(in: bundle))
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-multipage-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "Multi-page DrawIO loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
+        load(MxGraphHelper.buildHTML(xml: Self.multiPageXML))
 
         // Poll for the SVG to render and named tab buttons to appear
         var hasTabs = false
@@ -368,26 +219,10 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     }
 
     func testSinglePageDrawioHasNoTabs() throws {
-        let sampleURL = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("TestFiles/sample.drawio")
+        let sampleURL = Self.testFiles.appendingPathComponent("sample.drawio")
 
         let xml = try String(contentsOf: sampleURL, encoding: .utf8)
-        let bundle = Bundle(for: type(of: self))
-
-        let viewerURLs = try Self.viewerURLs(in: bundle)
-
-        let html = try MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs, assetsURL: Self.assetsURL(in: bundle))
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-single-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "Single-page DrawIO loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
+        load(MxGraphHelper.buildHTML(xml: xml))
 
         // Wait for render
         var rendered = false
@@ -409,30 +244,9 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(tabsVisible, false, "Tab bar should be hidden for single-page diagrams")
     }
 
-    private static func viewerURLs(in bundle: Bundle) throws -> [URL] {
-        try MxGraphHelper.viewerScriptNames.map {
-            try XCTUnwrap(bundle.url(forResource: $0, withExtension: "js"), "\($0).js not found in test bundle")
-        }
-    }
-
-    private static func assetsURL(in bundle: Bundle) throws -> URL {
-        try XCTUnwrap(MxGraphHelper.assetsURL(in: bundle), "drawio-assets not found in test bundle")
-    }
-
     /// Loads the standalone draw.io page and waits for its result.
     private func loadDrawio(_ xml: String) throws {
-        let bundle = Bundle(for: type(of: self))
-        let viewerURLs = try Self.viewerURLs(in: bundle)
-        let html = try MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs, assetsURL: Self.assetsURL(in: bundle))
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "DrawIO page loaded")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
+        load(MxGraphHelper.buildHTML(xml: xml))
         XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg, .drawio-error') !== null"),
                       "The diagram or an error message should appear")
     }
@@ -556,8 +370,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
                 as? [String]
             XCTAssertEqual(urls?.count, 2)
             for url in urls ?? [] {
-                let file = try XCTUnwrap(URL(string: url), url)
-                XCTAssertTrue(file.isFileURL && FileManager.default.fileExists(atPath: file.path), url)
+                XCTAssertEqual(url, PreviewURL.app("drawio-assets/" + picture).absoluteString)
             }
         }
     }
@@ -705,10 +518,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     // MARK: - Test File Rendering
 
     func testMultipleTestFilesRender() throws {
-        let testFilesDir = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()  // QuickMarkTests/
-            .deletingLastPathComponent()  // project root
-            .appendingPathComponent("TestFiles")
+        let testFilesDir = Self.testFiles
 
         let mdFiles = try FileManager.default.contentsOfDirectory(at: testFilesDir, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "md" }
@@ -717,17 +527,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
 
         for file in mdFiles {
             let markdown = try String(contentsOf: file, encoding: .utf8)
-            let bundle = Bundle(for: type(of: self))
-            let html = HTMLBuilder.build(markdown: markdown, bundle: bundle)
-
-            let tempFile = FileManager.default.temporaryDirectory
-                .appendingPathComponent("test-\(UUID().uuidString).html")
-            try html.write(to: tempFile, atomically: true, encoding: .utf8)
-            addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-            navigationExpectation = expectation(description: "Page loaded: \(file.lastPathComponent)")
-            webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-            wait(for: [navigationExpectation!], timeout: 15)
+            load(HTMLBuilder.build(markdown: markdown, directory: Self.testFiles))
 
             let length = evaluateJS("document.getElementById('content').innerHTML.length") as? Int
             XCTAssertGreaterThan(length ?? 0, 0, "\(file.lastPathComponent) should render non-empty content")
@@ -738,25 +538,14 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
 
     private static let filler = String(repeating: "\n\npara", count: 100) + "\n\n"
 
-    /// Polls until the JS expression is true, for up to 5 seconds.
-    private func waitForJS(_ expression: String) -> Bool {
-        for _ in 0..<50 {
-            if evaluateJS(expression) as? Bool == true { return true }
-            let exp = expectation(description: "poll wait")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { exp.fulfill() }
-            wait(for: [exp], timeout: 1)
-        }
-        return false
-    }
-
     func testInPageLinkScrollsDespiteBaseTag() throws {
-        try loadMarkdown("[go](#my-section)" + Self.filler + "# My Section" + Self.filler, baseHref: "file:///tmp/")
+        try loadMarkdown("[go](#my-section)" + Self.filler + "# My Section" + Self.filler)
         _ = evaluateJS("document.querySelector('#content a').click(); true")
         XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading (\(pageState()))")
     }
 
     func testFootnoteLinkScrollsDespiteBaseTag() throws {
-        try loadMarkdown("Text[^1]" + Self.filler + "[^1]: Note", baseHref: "file:///tmp/")
+        try loadMarkdown("Text[^1]" + Self.filler + "[^1]: Note")
         _ = evaluateJS("document.querySelector('.footnote-ref a').click(); true")
         XCTAssertTrue(waitForJS("window.scrollY > 200"), "Footnote reference should scroll to the footnote (\(pageState()))")
     }
@@ -814,6 +603,26 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
             "Array.from(document.querySelectorAll('#content a')).map(a => a.textContent).join(' ')"
         ) as? String
         XCTAssertEqual(links, "www.example.com https://example.org")
+    }
+
+    func testPageGetsImagesButNoOtherFiles() throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("test \(UUID().uuidString) #1", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='20'></svg>"
+        try svg.write(to: folder.appendingPathComponent("a b.svg"), atomically: true, encoding: .utf8)
+        try svg.write(to: folder.appendingPathComponent("note.txt"), atomically: true, encoding: .utf8)
+
+        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg)", directory: folder)
+        XCTAssertEqual(
+            evaluateJS("Array.from(document.querySelectorAll('#content img')).map(i => i.naturalWidth).join()") as? String,
+            "30,0,0")
+
+        for url in [PreviewURL.document(in: folder).absoluteString + "a%20b.svg", "file:///etc/hosts"] {
+            _ = evaluateJS("window.answer = null; fetch('\(url)').then(r => r.text()).then(t => { answer = t; }, () => { answer = 'refused'; }); 0")
+            XCTAssertTrue(waitForJS("answer === 'refused'"), "A script should not be able to read \(url)")
+        }
     }
 
     func testRemoteImageBecomesLink() throws {

@@ -36,7 +36,7 @@ final class PreviewViewTests: XCTestCase {
         let view = makeView(responseTimeout: 3)
         try await loadAndWaitForFallback(view, page: Self.hangingPage, plainText: "Text")
 
-        view.load(page: try write("<p>Another file</p>"), plainText: "")
+        view.load(html: "<p>Another file</p>", plainText: "")
         _ = try await waitForText("Another file", in: view)
     }
 
@@ -50,33 +50,39 @@ final class PreviewViewTests: XCTestCase {
     func testRespondingPageIsKept() async throws {
         let view = makeView(responseTimeout: 5)
         view.onFallback = { XCTFail("The page responds") }
-        view.load(page: try write("<p>Page</p>"), plainText: "Text")
+        view.load(html: "<p>Page</p>", plainText: "Text")
         try await Task.sleep(for: .seconds(7))
         _ = try await waitForText("Page", in: view)
+    }
+
+    func testOnlyTheCurrentPageIsRecognized() async throws {
+        let view = makeView(responseTimeout: 5)
+        XCTAssertFalse(view.isPage(nil))
+        view.load(html: "<p>First</p>", plainText: "")
+        _ = try await waitForText("First", in: view)
+        let first = try XCTUnwrap(view.webView.url)
+        XCTAssertTrue(view.isPage(first))
+        XCTAssertTrue(view.isPage(URL(string: first.absoluteString + "#top")))
+
+        view.load(html: "<p>Second</p>", plainText: "")
+        for other in [first.absoluteString, "file:///etc/passwd", "https://example.com/", "about:blank"] {
+            XCTAssertFalse(view.isPage(URL(string: other)), other)
+        }
     }
 
     // MARK: - Helpers
 
     private func makeView(responseTimeout: TimeInterval) -> PreviewView {
-        let view = PreviewView(responseTimeout: responseTimeout) {
-            WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: WKWebViewConfiguration())
-        }
+        let bundle = Bundle(for: PreviewViewTests.self)
+        let view = PreviewView(resources: bundle.resourceURL ?? bundle.bundleURL, responseTimeout: responseTimeout) { _ in }
         window.contentView = view
         return view
-    }
-
-    private func write(_ html: String) throws -> URL {
-        let file = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-preview-\(UUID().uuidString).html")
-        try html.write(to: file, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
-        return file
     }
 
     private func loadAndWaitForFallback(_ view: PreviewView, page: String, plainText: String) async throws {
         let replaced = expectation(description: "Page replaced")
         view.onFallback = { replaced.fulfill() }
-        view.load(page: try write(page), plainText: plainText)
+        view.load(html: page, plainText: plainText)
         await fulfillment(of: [replaced], timeout: 20)
     }
 

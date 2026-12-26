@@ -6,43 +6,22 @@ import WebKit
 class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController, WKNavigationDelegate {
 
     private var previewView: PreviewView!
-    nonisolated(unsafe) private var tempFileURL: URL?
-    private static let tempFilePrefix = "quickstructured-"
-
-    deinit {
-        if let temp = tempFileURL { try? FileManager.default.removeItem(at: temp) }
-    }
 
     override func loadView() {
-        FileUtilities.cleanupStaleTempFiles(prefix: Self.tempFilePrefix)
-        previewView = PreviewView { [weak self] in
-            let config = WKWebViewConfiguration()
-            config.preferences.javaScriptCanOpenWindowsAutomatically = false
-            #if DEBUG
-            config.preferences.setValue(true, forKey: "developerExtrasEnabled")
-            #endif
-            let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+        let bundle = Bundle(for: type(of: self))
+        previewView = PreviewView(resources: bundle.resourceURL ?? bundle.bundleURL) { [weak self] webView in
             webView.navigationDelegate = self
-            return webView
         }
-        self.view = previewView
+        view = previewView
     }
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
+        loadViewIfNeeded()
         previewView.appearance = AppearancePreference.structured.nsAppearance
         do {
             let content = try FileUtilities.readFile(at: url)
-
-            let lang = Self.language(for: url.pathExtension)
-            let bundle = Bundle(for: type(of: self))
-            let html = Self.buildHTML(content: content, language: lang, bundle: bundle)
-
-            if let old = tempFileURL { try? FileManager.default.removeItem(at: old) }
-            let tempFile = FileManager.default.temporaryDirectory
-                .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).html")
-            try html.write(to: tempFile, atomically: true, encoding: .utf8)
-            tempFileURL = tempFile
-            previewView.load(page: tempFile, plainText: content)
+            let html = Self.buildHTML(content: content, language: Self.language(for: url.pathExtension))
+            previewView.load(html: html, plainText: content)
             handler(nil)
         } catch {
             handler(error)
@@ -63,36 +42,22 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     // MARK: - HTML Builder
 
-    nonisolated static func buildHTML(content: String, language: String, bundle: Bundle) -> String {
-        let escaped = content.htmlEscaped
-
-        let hljsURL = bundle.url(forResource: "highlight.min", withExtension: "js")
-        let themeURL = bundle.url(forResource: "hljs-themes", withExtension: "css")
-        let styleURL = bundle.url(forResource: "structured-style", withExtension: "css")
-
-        var html = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n"
-
-        if let url = themeURL {
-            html += "<link rel=\"stylesheet\" href=\"\(url.absoluteString.htmlEscaped)\">\n"
-        }
-        if let url = styleURL {
-            html += "<link rel=\"stylesheet\" href=\"\(url.absoluteString.htmlEscaped)\">\n"
-        }
-
-        html += "</head>\n<body>\n"
-        html += "<pre><code class=\"language-\(language.htmlEscaped)\">\(escaped)</code></pre>\n"
-
-        if let url = hljsURL {
-            html += "<script src=\"\(url.absoluteString.htmlEscaped)\"></script>\n"
-        }
-
-        let renderURL = bundle.url(forResource: "structured-render", withExtension: "js")
-        if let url = renderURL {
-            html += "<script src=\"\(url.absoluteString.htmlEscaped)\"></script>\n"
-        }
-
-        html += "</body>\n</html>"
-        return html
+    nonisolated static func buildHTML(content: String, language: String) -> String {
+        """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" href="\(PreviewURL.app("hljs-themes.css"))">
+        <link rel="stylesheet" href="\(PreviewURL.app("structured-style.css"))">
+        </head>
+        <body>
+        <pre><code class="language-\(language.htmlEscaped)">\(content.htmlEscaped)</code></pre>
+        <script src="\(PreviewURL.app("highlight.min.js"))"></script>
+        <script src="\(PreviewURL.app("structured-render.js"))"></script>
+        </body>
+        </html>
+        """
     }
 
     // MARK: - WKNavigationDelegate
@@ -104,7 +69,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     ) {
         // The page has no links, so nothing but the page itself should load
         let isAllowed = navigationAction.navigationType != .linkActivated
-            && LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+            && previewView.isPage(navigationAction.request.url)
         decisionHandler(isAllowed ? .allow : .cancel)
     }
 

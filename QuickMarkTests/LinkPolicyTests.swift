@@ -24,26 +24,35 @@ class LinkPolicyTests: XCTestCase {
 
     // MARK: - Local Markdown → renderMarkdown
 
-    func testLocalMdFileRendersInline() {
-        let url = URL(fileURLWithPath: "/tmp/readme.md")
+    func testLocalMdFileRendersInline() throws {
+        let url = try documentURL("readme.md")
         guard case .renderMarkdown(let result) = LinkPolicy.action(for: url) else {
             XCTFail("Local .md file should return .renderMarkdown")
             return
         }
-        XCTAssertEqual(result, url)
+        XCTAssertEqual(result, URL(fileURLWithPath: "/tmp/readme.md"))
     }
 
-    func testLocalMarkdownExtensionRendersInline() {
-        let url = URL(fileURLWithPath: "/tmp/notes.markdown")
+    func testLocalMarkdownExtensionRendersInline() throws {
+        let url = try documentURL("notes.markdown")
         guard case .renderMarkdown(let result) = LinkPolicy.action(for: url) else {
             XCTFail("Local .markdown file should return .renderMarkdown")
             return
         }
-        XCTAssertEqual(result, url)
+        XCTAssertEqual(result, URL(fileURLWithPath: "/tmp/notes.markdown"))
     }
 
-    func testLocalMdCaseInsensitive() {
-        let url = URL(fileURLWithPath: "/tmp/README.MD")
+    func testFragmentIsKept() throws {
+        guard case .renderMarkdown(let result) = LinkPolicy.action(for: try documentURL("a%20b.md#part-2")) else {
+            XCTFail("Link with a fragment should return .renderMarkdown")
+            return
+        }
+        XCTAssertEqual(result.path, "/tmp/a b.md")
+        XCTAssertEqual(result.fragment, "part-2")
+    }
+
+    func testLocalMdCaseInsensitive() throws {
+        let url = try documentURL("README.MD")
         guard case .renderMarkdown = LinkPolicy.action(for: url) else {
             XCTFail("Local .MD file (uppercase) should return .renderMarkdown")
             return
@@ -78,24 +87,24 @@ class LinkPolicyTests: XCTestCase {
 
     // MARK: - Non-Markdown Local Files → block
 
-    func testLocalNonMdFileIsBlocked() {
-        let url = URL(fileURLWithPath: "/tmp/image.png")
+    func testLocalNonMdFileIsBlocked() throws {
+        let url = try documentURL("image.png")
         guard case .block = LinkPolicy.action(for: url) else {
             XCTFail("Local non-md file should return .block")
             return
         }
     }
 
-    func testLocalSwiftFileIsBlocked() {
-        let url = URL(fileURLWithPath: "/tmp/main.swift")
+    func testLocalSwiftFileIsBlocked() throws {
+        let url = try documentURL("main.swift")
         guard case .block = LinkPolicy.action(for: url) else {
             XCTFail("Local .swift file should return .block")
             return
         }
     }
 
-    func testLocalDrawioFileIsBlocked() {
-        let url = URL(fileURLWithPath: "/tmp/diagram.drawio")
+    func testLocalDrawioFileIsBlocked() throws {
+        let url = try documentURL("diagram.drawio")
         guard case .block = LinkPolicy.action(for: url) else {
             XCTFail("Local .drawio file should return .block")
             return
@@ -112,17 +121,20 @@ class LinkPolicyTests: XCTestCase {
         }
     }
 
-    // MARK: - Navigation Without a Click
+    // MARK: - File URLs → block
 
-    func testOnlyThePreviewPageLoadsWithoutAClick() {
-        let page = URL(fileURLWithPath: "/var/tmp/quickmark-1234.html")
-        XCTAssertTrue(LinkPolicy.isPreviewPage(page, tempFile: page))
-        XCTAssertTrue(LinkPolicy.isPreviewPage(
-            URL(string: "file:///private/var/tmp/quickmark-1234.html#top"), tempFile: page))
-        for other in ["file:///etc/passwd", "https://example.com/quickmark-1234.html", "about:blank"] {
-            XCTAssertFalse(LinkPolicy.isPreviewPage(URL(string: other), tempFile: page), other)
+    func testFileURLIsBlocked() {
+        // Documents reach other files through document addresses only
+        let url = URL(fileURLWithPath: "/tmp/readme.md")
+        guard case .block = LinkPolicy.action(for: url) else {
+            XCTFail("file: URL should return .block")
+            return
         }
-        XCTAssertFalse(LinkPolicy.isPreviewPage(page, tempFile: nil))
-        XCTAssertFalse(LinkPolicy.isPreviewPage(nil, tempFile: page))
+    }
+
+    /// The address that a relative link in a document leads to.
+    private func documentURL(_ link: String) throws -> URL {
+        let base = PreviewURL.document(in: URL(fileURLWithPath: "/tmp", isDirectory: true))
+        return try XCTUnwrap(URL(string: link, relativeTo: base)).absoluteURL
     }
 }
