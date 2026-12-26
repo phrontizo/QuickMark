@@ -16,7 +16,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 - **Mermaid diagrams** — flowcharts, sequence diagrams, etc.
 - **Task lists & footnotes** — via markdown-it plugins
 - **Embedded draw.io diagrams** — `![diagram](file.drawio)` references rendered inline, with optional fragment to select a page by name (`![](file.drawio#Key Derivation)`) or 0-based index (`![](file.drawio#2)`)
-- **Local images** — SVG, PNG, JPEG, GIF, WebP resolved from relative paths
+- **Local images** — SVG, PNG, JPEG, GIF, WebP resolved from relative paths (remote images appear as links)
 - **Linked Markdown files** — clicking a `.md` link renders the target inline
 - **Dark mode** — adapts to system appearance
 
@@ -41,7 +41,7 @@ Download the latest DMG from [Releases](https://github.com/phrontizo/QuickMark/r
 ## Requirements
 
 - macOS 14.0+
-- Xcode 15.3+ (to build)
+- Xcode 16.4+ (to build)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (to generate the Xcode project)
 
 ## Building
@@ -50,12 +50,11 @@ Download the latest DMG from [Releases](https://github.com/phrontizo/QuickMark/r
 # Generate the Xcode project
 xcodegen generate
 
-# Download JS/CSS dependencies (run once)
-./scripts/download-libs.sh
-
 # Open in Xcode and build
 open QuickMark.xcodeproj
 ```
+
+The JS/CSS libraries are in the repository. To upgrade one, change its version in `scripts/download-libs.sh`, then run `./scripts/download-libs.sh --rehash`.
 
 Build and run the **QuickMark** scheme. The host app shows the status of all three extensions and links to System Settings if any need enabling.
 
@@ -83,7 +82,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 2. Line numbers are added for easy reference
 3. The result is rendered in a WKWebView with light/dark theme support
 
-All rendering happens locally with no network requests.
+All rendering happens locally. Previews make no network requests, with one exception: draw.io diagrams that use shape libraries such as AWS, Azure or Cisco load those icons from draw.io's servers (`app.diagrams.net` and `viewer.diagrams.net`). Without a connection the diagram still appears, but those icons are missing.
 
 ## Project structure
 

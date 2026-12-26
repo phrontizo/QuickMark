@@ -4,6 +4,15 @@
 
 Commit automatically after every fix. Pushing and releasing are separate steps — only do them when explicitly instructed.
 
+## Before Merging to main
+
+The app only runs on macOS, and it is developed partly on machines without Xcode, so changes are tested on a Mac in two steps before they are merged:
+
+1. Open a **draft pull request** into `main`. `ci.yml` builds the app and runs the whole test suite on a Mac for every push to it. Fix every failure there first.
+2. Once CI is green, push a **release candidate tag** (`v1.2.0-rc.1`) on the branch. The release workflow signs and notarises it like any release, and publishes the DMG as a GitHub pre-release. Install it and go through [docs/testing-on-a-mac.md](docs/testing-on-a-mac.md).
+
+Merge and push the final tag after that. Tags are releases, so only push one when explicitly instructed. Add a check to the list in that document when a change affects something the test suite can't see.
+
 ## WKWebView in Sandboxed Extensions
 
 - **`ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES` is required** for WKWebView to function in a sandboxed QuickLook extension. The WebContent process uses IPC that the sandbox classifies as network activity. Removing this entitlement causes blank/white previews.
@@ -16,15 +25,16 @@ Commit automatically after every fix. Pushing and releasing are separate steps �
 
 Security relies on:
 1. `html: false` in markdown-it — prevents `<script>`, `<img onerror>`, etc. in crafted .md files
-2. URL scheme allowlist (http/https only) — prevents custom scheme abuse via links
-3. Pinned library versions with SHA-256 verification — supply chain protection
-4. Fenced code blocks for draw.io embedding — avoids raw HTML injection
+2. `LinkPolicy` — a clicked http/https link opens in the browser, a local `.md`/`.markdown` link renders inline, in-page links scroll, and everything else is blocked. Navigation without a click is only allowed to the generated page
+3. `RemoteContentBlocker` — a content rule list that blocks every remote request except images and stencils from draw.io's servers. This does what CSP can't do here
+4. Pinned library versions with SHA-256 verification — supply chain protection
+5. Fenced code blocks for draw.io embedding — avoids raw HTML injection
 
 Do NOT re-add CSP or remove the network entitlement — both break WKWebView rendering.
 
 ## Table of Contents Sidebar
 
-`render.js` generates a sticky ToC sidebar from h1–h6 headings (requires markdown-it-anchor for `id` attributes). The sidebar uses `body.has-toc` flex layout, IntersectionObserver scroll tracking, and a draggable resize handle with localStorage persistence (best-effort in sandbox). Auto-hidden when fewer than 2 headings or viewport < 500px. The ToC CSS uses `align-self: flex-start` to make `position: sticky` work inside the flex parent.
+`render.js` generates a sticky ToC sidebar from h1–h6 headings (requires markdown-it-anchor for `id` attributes). The sidebar uses `body.has-toc` flex layout, scroll tracking, and a draggable resize handle with localStorage persistence (best-effort in sandbox). Auto-hidden when fewer than 2 headings or viewport < 500px. The ToC CSS uses `align-self: flex-start` to make `position: sticky` work inside the flex parent.
 
 ## GitHub Alerts
 
@@ -46,11 +56,11 @@ Draw.io diagrams referenced as `![alt](file.drawio)` are converted to `` ```draw
 
 Version is managed via `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` build settings in `project.yml`. Info.plist files reference `$(MARKETING_VERSION)` and `$(CURRENT_PROJECT_VERSION)` — do NOT hardcode version strings there. XcodeGen regenerates plists from `project.yml`, so version properties must be set in the `info.properties` section of each target.
 
-Releases are tag-driven: push a `v*` tag (e.g., `git tag v1.1.0 && git push origin v1.1.0`) and the release workflow builds, tests, creates a DMG, and publishes a GitHub release. CI injects the version from the tag at build time — no files are modified during the release.
+Releases are tag-driven (`v1.2.0-rc.1` publishes a pre-release, see above): push a `v*` tag (e.g., `git tag v1.1.0 && git push origin v1.1.0`) and the release workflow builds, tests, creates a DMG, and publishes a GitHub release. CI injects the version from the tag at build time — no files are modified during the release.
 
 ## Testing
 
-- Tests run under App Sandbox with the same entitlements as the extensions (`ENABLE_APP_SANDBOX`, `ENABLE_HARDENED_RUNTIME`, `ENABLE_OUTGOING_NETWORK_CONNECTIONS`, read-only `/`)
-- `RenderingTests` load HTML in a real WKWebView and verify content renders — catches CSP, sandbox, and script-loading regressions
-- Run `./scripts/download-libs.sh --rehash` after bumping library versions to update SHA-256 hashes
+- Tests don't run in the App Sandbox: Xcode loads the test bundle into its own unsandboxed `xctest` process, whatever entitlements the bundle has. `scripts/check-entitlements.sh` checks the entitlements of the built extensions instead, in CI and in the release workflow. Problems that only appear in the sandbox have to be found with an installed build
+- `RenderingTests` load HTML in a real WKWebView and verify content renders — catches CSP and script-loading regressions
+- After bumping a library version in `scripts/download-libs.sh`, run it with `--rehash`. It replaces the bundled files and updates `scripts/libs.sha256`, which CI checks the committed files against. Check for security advisories when choosing a version
 - When adding a new third-party dependency, add its licence to `THIRD-PARTY-NOTICES` following the existing format
