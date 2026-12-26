@@ -10,7 +10,7 @@ class PageTestCase: XCTestCase, WKNavigationDelegate {
     private var window: NSWindow!
     private var pageLoaded: XCTestExpectation?
 
-    static let testFiles = URL(fileURLWithPath: #filePath)
+    nonisolated static let testFiles = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()  // QuickMarkTests/
         .deletingLastPathComponent()  // project root
         .appendingPathComponent("TestFiles", isDirectory: true)
