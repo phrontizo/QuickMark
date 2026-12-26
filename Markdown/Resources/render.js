@@ -168,6 +168,68 @@
     };
     md.renderer.rules.table_close = function() { return "</table></div>\n"; };
 
+    // --- YAML front matter ---
+
+    // Splits the metadata block at the start of a document into [key, value] pairs.
+    // Returns null unless the document starts with one: "---" can also be a rule.
+    function splitFrontMatter(source) {
+        var lines = source.split("\n");
+        if (!/^---[ \t]*$/.test(lines[0]) || !lines[1] || !lines[1].trim()) return null;
+        var end = 1;
+        while (end < lines.length && !/^(---|\.\.\.)[ \t]*$/.test(lines[end])) end++;
+        if (end === lines.length) return null;
+
+        var entries = [];
+        for (var i = 1; i < end; i++) {
+            var line = lines[i];
+            var key = line.match(/^("[^"]*"|'[^']*'|[^\s"'#:[\]{}-][^:]*):(?:[ \t]+(.*)|$)/);
+            if (key) entries.push([unquote(key[1].trim()), [key[2] || ""]]);
+            else if (entries.length && /^([ \t]|-([ \t]|$)|[\]}])/.test(line)) entries[entries.length - 1][1].push(line);
+            else if (line.trim() && line.charAt(0) !== "#") return null;
+        }
+        if (!entries.length) return null;
+        entries.forEach(function(entry) { entry[1] = frontMatterValue(entry[1]); });
+        return { entries: entries, body: lines.slice(end + 1).join("\n") };
+    }
+
+    function unquote(text) {
+        if (/^'.*'$/.test(text)) return text.slice(1, -1).replace(/''/g, "'");
+        if (/^".*"$/.test(text)) { try { return JSON.parse(text); } catch (e) { return text.slice(1, -1); } }
+        return text;
+    }
+
+    // Readable text for the common kinds of value. Anything else is shown as written.
+    function frontMatterValue(lines) {
+        var quoted = lines[0].match(/^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')[ \t]*(?:#.*)?$/);
+        var first = quoted ? quoted[1] : lines[0].replace(/(^|[ \t])#.*/, "").trim();
+        var rest = lines.slice(1).filter(function(line) { return line.trim(); });
+        if (!rest.length) {
+            var list = first.match(/^\[([^[\]{}]*)\]$/);
+            if (!list) return unquote(first);
+            return (list[1].match(/"[^"]*"|'[^']*'|[^,"']+/g) || [])
+                .map(function(item) { return unquote(item.trim()); }).filter(Boolean).join(", ");
+        }
+        // A list of plain values
+        if (!first && rest.every(function(line) { return /^[ \t]*- +[^\s[{&*!|>]/.test(line) && !/:(\s|$)/.test(line); })) {
+            return rest.map(function(line) { return unquote(line.replace(/^[ \t]*- +/, "").trim()); }).join(", ");
+        }
+        // The marker of a block of text says nothing to a reader
+        if (/^[|>][-+0-9]*$/.test(first)) first = "";
+        var indent = rest.reduce(function(least, line) { return Math.min(least, line.search(/[^ \t]/)); }, Infinity);
+        rest = rest.map(function(line) { return line.slice(indent); });
+        return (first ? [first] : []).concat(rest).join("\n");
+    }
+
+    function frontMatterTable(entries) {
+        var row = function(tag, column) {
+            return "<tr>" + entries.map(function(entry) {
+                return "<" + tag + ">" + md.utils.escapeHtml(entry[column]) + "</" + tag + ">";
+            }).join("") + "</tr>";
+        };
+        return '<div class="table-wrap front-matter"><table><thead>' + row("th", 0)
+            + "</thead><tbody>" + row("td", 1) + "</tbody></table></div>\n";
+    }
+
     // Decode base64 markdown source (UTF-8 aware) and render
     var sourceEl = document.getElementById("markdown-source");
     var contentEl = document.getElementById("content");
@@ -175,7 +237,11 @@
     try {
         var bytes = Uint8Array.from(atob(sourceEl.textContent.trim()), function(c) { return c.charCodeAt(0); });
         var source = new TextDecoder().decode(bytes);
-        contentEl.innerHTML = md.render(source);
+        source = source.replace(/\r\n?/g, "\n");
+        var frontMatter = splitFrontMatter(source);
+        contentEl.innerHTML = frontMatter
+            ? frontMatterTable(frontMatter.entries) + md.render(frontMatter.body)
+            : md.render(source);
     } catch (e) {
         contentEl.textContent = "Failed to render markdown: " + e.message;
         return;
@@ -373,9 +439,9 @@
         while (sampled < 200) {
             var node = walker.nextNode();
             if (!node) break;
-            // Code, formulas and alert titles are Latin text in any language
+            // Code, formulas, alert titles and metadata are Latin text in any language
             if (node.parentElement.closest(
-                "pre, code, .katex, .mermaid, .mxgraph, .drawio-tabs, .markdown-alert-title")) continue;
+                "pre, code, .katex, .mermaid, .mxgraph, .drawio-tabs, .markdown-alert-title, .front-matter")) continue;
             var text = node.textContent.trim();
             if (!text) continue;
             for (var ci = 0; ci < text.length && sampled < 200; ci++) {

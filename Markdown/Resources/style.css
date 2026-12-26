@@ -287,6 +287,12 @@ table:where(:not(.mxgraph *, .geDiagramContainer *)) {
     margin-bottom: 0;
 }
 
+/* Values can have several lines */
+.front-matter td {
+    white-space: pre-wrap;
+    vertical-align: top;
+}
+
 :is(th, td):where(:not(.mxgraph *, .geDiagramContainer *)) {
     padding: 6px 13px;
     border: 1px solid var(--table-border);

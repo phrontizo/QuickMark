@@ -790,6 +790,24 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
                        "static")
     }
 
+    func testFrontMatterBecomesTable() throws {
+        try loadMarkdown("---\r\ntitle: \"A: b\"\r\ntags: [x, y]\r\naliases:\r\n  - One\r\n  - Two\r\n---\r\n# Heading\r\n")
+        XCTAssertEqual(
+            evaluateJS("Array.from(document.querySelectorAll('.front-matter :is(th, td)')).map(c => c.textContent).join('|')")
+                as? String,
+            "title|tags|aliases|A: b|x, y|One, Two")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content :is(h1, h2, hr)').length") as? Int, 1,
+                       "Only the document's own heading should be left")
+    }
+
+    func testRuleAtStartIsNotFrontMatter() throws {
+        for markdown in ["---\n\nNote: text\n\n---\n", "---\nJust words\n---\n", "---\ntitle: x\n\nNo end"] {
+            try loadMarkdown(markdown)
+            XCTAssertEqual(evaluateJS("document.querySelectorAll('.front-matter').length") as? Int, 0, markdown)
+            XCTAssertNotEqual(evaluateJS("document.querySelectorAll('#content hr').length") as? Int, 0, markdown)
+        }
+    }
+
     func testFileNamesAreNotAutolinked() throws {
         try loadMarkdown("README.md and main.rs, but www.example.com and https://example.org")
         let links = evaluateJS(

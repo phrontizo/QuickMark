@@ -16,6 +16,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 - **Mermaid diagrams** — flowcharts, sequence diagrams, etc.
 - **Task lists & footnotes** — via markdown-it plugins
 - **Embedded draw.io diagrams** — `![diagram](file.drawio)` references rendered inline, with optional fragment to select a page by name (`![](file.drawio#Key Derivation)`) or 0-based index (`![](file.drawio#2)`)
+- **YAML front matter** — shown as a table above the document
 - **Local images** — SVG, PNG, JPEG, GIF, WebP resolved from relative paths (remote images appear as links)
 - **Linked Markdown files** — clicking a `.md` link renders the target inline
 - **Dark mode** — adapts to system appearance

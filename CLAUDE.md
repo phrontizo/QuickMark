@@ -40,6 +40,10 @@ Do NOT re-add CSP or remove the network entitlement — both break WKWebView ren
 
 `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blockquote syntax is handled by a custom markdown-it core ruler plugin in `render.js` (not an external library — the npm package is ESM-only). The plugin adds classes to the `<blockquote>` element and replaces the `[!TYPE]` marker with a title such as "Note".
 
+## YAML Front Matter
+
+`splitFrontMatter` in `render.js` recognises a `---` block of `key: value` lines at the start of a document and shows it as a table, as GitHub does. It is not a full YAML parser: scalars, lists of plain values and text blocks are formatted, anything else is shown as written.
+
 ## RTL Support
 
 `render.js` auto-detects RTL content by sampling the first 200 characters (counting RTL and Latin letters separately) and sets `dir="rtl"` on `<html>` when RTL characters outnumber LTR. All layout CSS uses logical properties (`padding-inline-start`, `border-inline-start`, `margin-inline-start`, etc.) so the layout flips automatically. Code blocks force `direction: ltr` regardless of document direction. When adding new CSS, always use logical properties instead of physical ones (`left`/`right`).
