@@ -30,6 +30,7 @@ enum HTMLBuilder {
         html += "<article id=\"content\"\(anchorAttribute)></article>\n"
         html += "<script id=\"markdown-source\" type=\"text/plain\">\(markdownBase64)</script>\n"
 
+        html += MxGraphHelper.viewerSetupScript + "\n"
         for url in scriptURLs {
             html += "<script src=\"\(url.absoluteString.htmlEscaped)\"></script>\n"
         }

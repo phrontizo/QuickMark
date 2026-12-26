@@ -400,128 +400,65 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(tabsVisible, false, "Tab bar should be hidden for single-page diagrams")
     }
 
-    func testDrawioPollForDiagramIncludesTabBarHeight() throws {
+    /// Loads the standalone draw.io page and waits for the diagram.
+    private func loadDrawio(_ xml: String) throws {
         let bundle = Bundle(for: type(of: self))
-
-        guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
-            XCTFail("viewer-static.min.js not found in test bundle")
-            return
-        }
-
-        let html = MxGraphHelper.buildHTML(xml: Self.multiPageXML, viewerURL: viewerURL)
-
-        let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-drawio-sizing-\(UUID().uuidString).html")
-        try html.write(to: tempFile, atomically: true, encoding: .utf8)
-        addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
-
-        navigationExpectation = expectation(description: "DrawIO loaded for sizing test")
-        webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 10)
-
-        // Wait for SVG to render
-        var rendered = false
-        for _ in 0..<40 {
-            let hasSVG = evaluateJS("document.querySelector('svg') !== null") as? Bool
-            if hasSVG == true { rendered = true; break }
-            let waitExp = expectation(description: "poll wait")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { waitExp.fulfill() }
-            wait(for: [waitExp], timeout: 1)
-        }
-        XCTAssertTrue(rendered, "Diagram should render")
-
-        // Verify the tab bar offsets the SVG downward and scrollHeight captures both
-        let sizeCheck = evaluateJS(
-            "(function() {" +
-            "  var svg = document.querySelector('svg');" +
-            "  var tabs = document.querySelector('.drawio-tabs');" +
-            "  if (!svg || !tabs) return null;" +
-            "  var tabsH = tabs.getBoundingClientRect().height;" +
-            "  var svgTop = svg.getBoundingClientRect().top;" +
-            "  var scrollH = document.documentElement.scrollHeight;" +
-            "  return JSON.stringify({tabsH: tabsH, svgTop: svgTop, scrollH: scrollH});" +
-            "})()"
-        ) as? String
-
-        XCTAssertNotNil(sizeCheck, "Should measure dimensions")
-        if let data = sizeCheck?.data(using: .utf8),
-           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let tabsH = obj["tabsH"] as? Double,
-           let svgTop = obj["svgTop"] as? Double,
-           let scrollH = obj["scrollH"] as? Double {
-            XCTAssertGreaterThan(tabsH, 0, "Tab bar should have non-zero height")
-            XCTAssertGreaterThanOrEqual(svgTop, tabsH, "SVG top should be at or below the tab bar")
-            XCTAssertGreaterThan(scrollH, tabsH, "Scroll height should include both tabs and diagram")
-        }
-    }
-
-    // MARK: - Multi-Page Tab Switching
-
-    func testBpmn2ExamplePageSwitch() throws {
-        let fileURL = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("TestFiles/drawio-samples/bpmn-2-example.drawio")
-
-        guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            throw XCTSkip("bpmn-2-example.drawio not available (gitignored fixture)")
-        }
-
-        let xml = try String(contentsOf: fileURL, encoding: .utf8)
-        let bundle = Bundle(for: type(of: self))
-
-        guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
-            XCTFail("viewer-static.min.js not found in test bundle")
-            return
-        }
-
+        let viewerURL = try XCTUnwrap(bundle.url(forResource: "viewer-static.min", withExtension: "js"))
         let html = MxGraphHelper.buildHTML(xml: xml, viewerURL: viewerURL)
 
         let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-bpmn2-\(UUID().uuidString).html")
+            .appendingPathComponent("test-drawio-\(UUID().uuidString).html")
         try html.write(to: tempFile, atomically: true, encoding: .utf8)
         addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
 
-        navigationExpectation = expectation(description: "BPMN-2 page loaded")
+        navigationExpectation = expectation(description: "DrawIO page loaded")
         webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navigationExpectation!], timeout: 15)
+        wait(for: [navigationExpectation!], timeout: 10)
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"), "Diagram should render")
+    }
 
-        // Wait for initial render (page 1)
-        var rendered = false
-        for _ in 0..<60 {
-            let hasSVG = evaluateJS("document.querySelector('svg') !== null") as? Bool
-            if hasSVG == true { rendered = true; break }
-            let waitExp = expectation(description: "poll wait")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { waitExp.fulfill() }
-            wait(for: [waitExp], timeout: 1)
-        }
-        XCTAssertTrue(rendered, "BPMN-2 page 1 should render an SVG")
+    private static func diagramXML(pages: [(name: String, width: Int, height: Int)]) -> String {
+        "<mxfile>" + pages.map { page in
+            "<diagram name=\"\(page.name)\"><mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+                + "<mxCell id=\"2\" value=\"\(page.name)\" vertex=\"1\" parent=\"1\">"
+                + "<mxGeometry width=\"\(page.width)\" height=\"\(page.height)\" as=\"geometry\"/></mxCell>"
+                + "</root></mxGraphModel></diagram>"
+        }.joined() + "</mxfile>"
+    }
 
-        // Verify 2 tabs are shown
-        let tabCount = evaluateJS("document.querySelectorAll('.drawio-tab').length") as? Int
-        XCTAssertEqual(tabCount, 2, "Should have 2 tab buttons")
+    func testDrawioMeasurementFitsDiagramRatherThanViewport() throws {
+        try loadDrawio(Self.diagramXML(pages: [("Small", 80, 40), ("Other", 80, 40)]))
 
-        // Click tab 2 (simulate selectPage)
-        let switchResult = evaluateJS(
-            "(function() {" +
-            "  var tabs = document.querySelectorAll('.drawio-tab');" +
-            "  if (tabs.length < 2) return 'no tabs';" +
-            "  tabs[1].click();" +
-            "  return 'clicked';" +
-            "})()"
-        ) as? String
-        XCTAssertEqual(switchResult, "clicked", "Tab click should execute")
+        let size = try XCTUnwrap(evaluateJS(MxGraphHelper.measureScript) as? [Double])
+        XCTAssertEqual(size.count, 2)
+        XCTAssertLessThan(size[0], 400, "Width should be the diagram's, not the 800 pt viewport's")
+        XCTAssertLessThan(size[1], 300, "Height should be the diagram's, not the 600 pt viewport's")
 
-        // Wait for page 2 to render
-        var page2Rendered = false
-        for _ in 0..<60 {
-            let hasSVG = evaluateJS("document.querySelector('svg') !== null") as? Bool
-            if hasSVG == true { page2Rendered = true; break }
-            let waitExp = expectation(description: "page2 poll wait")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { waitExp.fulfill() }
-            wait(for: [waitExp], timeout: 1)
-        }
-        XCTAssertTrue(page2Rendered, "BPMN-2 page 2 should render after tab switch")
+        let svgBottom = evaluateJS("document.querySelector('.mxgraph svg').getBoundingClientRect().bottom") as? Double
+        let tabsHeight = evaluateJS("document.getElementById('drawio-tabs').offsetHeight") as? Double
+        XCTAssertGreaterThan(tabsHeight ?? 0, 0, "Tab bar should be visible")
+        XCTAssertGreaterThan(size[1], 40 + (tabsHeight ?? 0), "Height should include the tab bar")
+        XCTAssertEqual(size[1], svgBottom ?? 0, accuracy: 2)
+    }
+
+    func testDrawioTabSwitchShowsPageAtItsOwnSize() throws {
+        try loadDrawio(Self.diagramXML(pages: [("Small", 80, 40), ("Large", 600, 300)]))
+
+        _ = evaluateJS("document.querySelectorAll('.drawio-tab')[1].click(); true")
+        XCTAssertTrue(waitForJS("/Large/.test(document.querySelector('.mxgraph').textContent)"),
+                      "Page 2 should be shown after clicking its tab")
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg').getBoundingClientRect().width > 500"),
+                      "Page 2 should not be squeezed to the width of page 1")
+        XCTAssertEqual(evaluateJS("document.querySelector('.drawio-tab.active').textContent") as? String, "Large")
+    }
+
+    func testViewerMakesNoRemoteRequests() throws {
+        try loadDrawio(Self.diagramXML(pages: [("Page", 80, 40)]))
+        let remoteScripts = "document.querySelectorAll('script[src^=\"http\"]').length"
+        XCTAssertEqual(evaluateJS(remoteScripts) as? Int, 0, "The viewer should not load MathJax from its server")
+
+        try loadMarkdown("# Hello")
+        XCTAssertEqual(evaluateJS(remoteScripts) as? Int, 0, "Markdown previews load the viewer too")
     }
 
     // MARK: - RTL Detection Tests

@@ -3,6 +3,37 @@ import Foundation
 /// Shared utilities for draw.io diagram embedding.
 enum MxGraphHelper {
 
+    /// Script element that has to come before viewer-static.min.js.
+    ///
+    /// - `onDrawioViewerLoad` replaces the viewer's own pass over the page, which would
+    ///   render each diagram before our code renders it again. On that second pass the
+    ///   viewer takes the first page's width for a fixed width, and squeezes larger
+    ///   pages into it.
+    /// - A defined `MathJax` stops the viewer from downloading and running MathJax from
+    ///   viewer.diagrams.net on every load.
+    static let viewerSetupScript = """
+    <script>
+    window.onDrawioViewerLoad = function() {};
+    window.MathJax = {};
+    </script>
+    """
+
+    /// Evaluates to the `[width, height]` of the rendered diagram and its tab bar in
+    /// points, or null if it isn't there yet. Measures the elements because the
+    /// document is never smaller than the viewport.
+    static let measureScript = """
+    (function() {
+        var diagram = document.querySelector(".mxgraph");
+        if (!diagram || !diagram.querySelector("svg")) return null;
+        var box = diagram.getBoundingClientRect();
+        var tab = document.querySelector(".drawio-tab:last-child");
+        var tabsRight = tab ? Math.min(tab.getBoundingClientRect().right, window.innerWidth) : 0;
+        var width = Math.ceil(Math.max(box.right, tabsRight));
+        var height = Math.ceil(box.bottom);
+        return width > 0 && height > 0 ? [width, height] : null;
+    })()
+    """
+
     /// Creates an HTML div that the draw.io viewer will render.
     ///
     /// Escaping strategy:
@@ -63,6 +94,7 @@ enum MxGraphHelper {
         <body>
         <div id="drawio-tabs" class="drawio-tabs"></div>
         \(div)
+        \(viewerSetupScript)
         <script src="\(escapedURL)"></script>
         <script>
         (function() {
