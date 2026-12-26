@@ -406,4 +406,51 @@ class MarkdownProcessorTests: XCTestCase {
         let url = URL(fileURLWithPath: "/tmp/nonexistent-\(UUID().uuidString).md")
         XCTAssertEqual(MarkdownProcessor.documentURL(for: url), url)
     }
+
+    // MARK: - Crafted documents
+
+    private func makeTempDir() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("test-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        return folder
+    }
+
+    /// These took minutes or longer before each part of the search was made linear.
+    func testCraftedLinesAreProcessedQuickly() throws {
+        let tempDir = try makeTempDir()
+        let spaces = String(repeating: " ", count: 20_000)
+        let runs = (3..<600).map { String(repeating: "`", count: $0) + "a" }.joined()
+        let start = Date()
+        for line in ["![](\(spaces)a.drawio#\(spaces)", "![](\(spaces)x.drawio", "![](a.drawio#\(spaces)",
+                     runs + String(repeating: "`a", count: 100_000) + ".drawio"] {
+            XCTAssertEqual(MarkdownProcessor.process(line, baseURL: tempDir), line)
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
+    func testEmbeddedDiagramsHaveATotalLimit() throws {
+        let tempDir = try makeTempDir()
+        let xml = "<mxfile>" + String(repeating: "x", count: 4_000_000) + "</mxfile>"
+        try xml.write(to: tempDir.appendingPathComponent("big.drawio"), atomically: true, encoding: .utf8)
+        let result = MarkdownProcessor.process(String(repeating: "![](big.drawio)\n", count: 100), baseURL: tempDir)
+        XCTAssertEqual(result.components(separatedBy: "```drawio").count - 1, 4)
+        XCTAssertEqual(result.components(separatedBy: "![](big.drawio)").count - 1, 96)
+    }
+
+    func testRepeatedQuotePrefixCountsTowardsTheLimit() throws {
+        let tempDir = try makeTempDir()
+        try String(repeating: "\n", count: 1000).write(
+            to: tempDir.appendingPathComponent("lines.drawio"), atomically: true, encoding: .utf8)
+        let markdown = String(repeating: "> ", count: 50_000) + "![](lines.drawio)"
+        XCTAssertEqual(MarkdownProcessor.process(markdown, baseURL: tempDir), markdown)
+    }
+
+    func testFragmentWithSpacesBeforeTitle() throws {
+        let tempDir = try makeTempDir()
+        try "<mxfile/>".write(to: tempDir.appendingPathComponent("s.drawio"), atomically: true, encoding: .utf8)
+        XCTAssertEqual(
+            MarkdownProcessor.process("![](  s.drawio#Key  Page  \"title\" )", baseURL: tempDir),
+            "```drawio page=Key  Page\n<mxfile/>\n```")
+    }
 }

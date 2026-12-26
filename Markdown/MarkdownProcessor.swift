@@ -7,14 +7,15 @@ enum MarkdownProcessor {
     /// Matches `![alt](path.drawio)`, with an optional `#fragment`, an optional
     /// "title", and optional `<…>` around the destination. A bare path or fragment may
     /// contain one level of balanced parentheses, as in `diagram (1).drawio`. Every
-    /// class excludes its opening delimiter, so a failed match stops early.
+    /// class excludes its opening delimiter, and a run of spaces is only matched as a
+    /// whole, so a failed match stops early.
     private static let drawioPattern = #/
         !\[ [^\[\]\n]* \]
-        \( [\ \t]*
+        \( [\ \t]*+
         (?:
             < (?<anglePath> [^<>\#\n]+ \.(?i:drawio) ) (?: \# (?<angleFragment> [^<>\n]* ) )? >
           |
-            (?<barePath> (?: [^()\#\n] | \( [^()\n]* \) )+? \.(?i:drawio) ) (?: \# (?<bareFragment> (?: [^()\n] | \( [^()\n]* \) )*? ) )?
+            (?<barePath> (?: [^()\#\n] | \( [^()\n]* \) )+? \.(?i:drawio) ) (?: \# (?<bareFragment> (?: [^()\ \t\n] | [\ \t]++ | \( [^()\n]* \) )*? ) )?
         )
         (?: [\ \t]+ (?: "[^"\n]*" | '[^'\n]*' ) )?
         [\ \t]* \)
@@ -22,6 +23,10 @@ enum MarkdownProcessor {
 
     /// Blockquote markers, list markers and indentation at the start of a line.
     private static let containerPattern = #/(?:[ \t]*(?:>|[-*+](?=[ \t])|[0-9]{1,9}[.)](?=[ \t])))*[ \t]*/#
+
+    /// The most text that the diagrams may add to a document, because a short document
+    /// can refer to the same large file many times. Later references stay as they are.
+    private static let maximumEmbeddedSize = 20_000_000
 
     /// Replaces `![alt](path.drawio)` references with ```` ```drawio ```` fenced
     /// blocks holding the diagram's XML, read from disk.
@@ -35,6 +40,7 @@ enum MarkdownProcessor {
 
         var output: [String] = []
         var didReplace = false
+        var remainingSize = maximumEmbeddedSize
         var openFence: CodeFence?
         var inList = false
         var previousWasBlank = true
@@ -81,7 +87,9 @@ enum MarkdownProcessor {
             } else if let fence = CodeFence(opening: content, indent: indentWidth(of: container), quoteDepth: quoteDepth) {
                 openFence = fence
                 output.append(String(line))
-            } else if let expanded = expandReferences(in: content, container: container, baseURL: baseURL) {
+            } else if let expanded = expandReferences(
+                in: content, container: container, baseURL: baseURL, remainingSize: &remainingSize
+            ) {
                 didReplace = true
                 output.append(contentsOf: expanded)
             } else {
@@ -95,7 +103,9 @@ enum MarkdownProcessor {
     /// Expands the draw.io references in one line. A fenced block has to start on its
     /// own line, so any text around the reference moves to separate lines that stay in
     /// the same blockquote or list item. Returns nil if there is nothing to expand.
-    private static func expandReferences(in content: Substring, container: Substring, baseURL: URL) -> [String]? {
+    private static func expandReferences(
+        in content: Substring, container: Substring, baseURL: URL, remainingSize: inout Int
+    ) -> [String]? {
         guard content.range(of: ".drawio", options: .caseInsensitive) != nil else { return nil }
         var codeSpans = codeSpanRanges(in: content)[...]
         // List markers must not repeat, or each line would start a new item.
@@ -113,9 +123,16 @@ enum MarkdownProcessor {
                   codeSpans.first?.overlaps(match.range) != true,
                   !isEscaped(match.range.lowerBound, in: content),
                   let path = match.output.anglePath ?? match.output.barePath,
-                  let xml = readDiagram(path: String(path), baseURL: baseURL) else {
+                  let xml = readDiagram(path: String(path), baseURL: baseURL, maximumSize: remainingSize) else {
                 continue // Leave the reference as-is
             }
+
+            // The container is repeated on each line of the diagram, on those of the
+            // fence, and on that of the text before it
+            let lineCount = xml.utf8.count { $0 == UInt8(ascii: "\n") } + 4
+            let size = xml.utf8.count + lineCount * container.utf8.count
+            guard size <= remainingSize else { continue }
+            remainingSize -= size
 
             let range = includingEnclosingLink(match.range, in: content)
             let before = content[cursor..<range.lowerBound].trimmingCharacters(in: .whitespaces)
@@ -142,12 +159,12 @@ enum MarkdownProcessor {
         return output
     }
 
-    private static func readDiagram(path: String, baseURL: URL) -> String? {
+    private static func readDiagram(path: String, baseURL: URL, maximumSize: Int) -> String? {
         let decoded = path.removingPercentEncoding ?? path
         let fileURL = decoded.hasPrefix("/")
             ? URL(fileURLWithPath: decoded)
             : baseURL.appendingPathComponent(decoded)
-        return try? FileUtilities.readFile(at: fileURL)
+        return try? FileUtilities.readFile(at: fileURL, maximumSize: maximumSize)
             .replacingOccurrences(of: "\r\n", with: "\n")
     }
 
@@ -203,11 +220,15 @@ enum MarkdownProcessor {
     private static func codeSpanRanges(in line: Substring) -> [Range<Substring.Index>] {
         var ranges: [Range<Substring.Index>] = []
         let runs = line.matches(of: #/`+/#).map(\.range)
+        // For each run, the index of the next one of the same length
+        var next = [Int?](repeating: nil, count: runs.count)
+        var latest: [Int: Int] = [:]
+        for index in runs.indices.reversed() {
+            next[index] = latest.updateValue(index, forKey: line[runs[index]].count)
+        }
         var i = 0
         while i < runs.count {
-            let length = line[runs[i]].count
-            if !isEscaped(runs[i].lowerBound, in: line),
-               let close = runs[(i + 1)...].firstIndex(where: { line[$0].count == length }) {
+            if !isEscaped(runs[i].lowerBound, in: line), let close = next[i] {
                 ranges.append(runs[i].lowerBound..<runs[close].upperBound)
                 i = close
             }
@@ -267,7 +288,8 @@ enum MarkdownProcessor {
     }
 
     /// Reads a markdown file; see `FileUtilities.readFile` for how the encoding is chosen.
+    /// The limit is lower than for other files because looking for diagrams takes a while.
     static func readFile(at url: URL) throws -> String {
-        try FileUtilities.readFile(at: url)
+        try FileUtilities.readFile(at: url, maximumSize: 10_000_000)
     }
 }

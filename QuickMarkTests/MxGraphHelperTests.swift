@@ -86,6 +86,12 @@ class MxGraphHelperTests: XCTestCase {
 
     // MARK: - HTML Escaping
 
+    func testEscapingALargeFileIsQuick() {
+        let start = Date()
+        XCTAssertEqual(String(repeating: "\"key\": 1,\n", count: 200_000).htmlEscaped.utf8.count, 4_000_000)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
     func testHTMLEscapingIgnoresCombiningCharacters() {
         // A combining mark joins the preceding character into one Swift Character,
         // but an HTML parser still sees the bare quote or bracket.
