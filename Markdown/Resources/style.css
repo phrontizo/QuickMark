@@ -117,6 +117,9 @@ body.has-toc article {
         display: block;
         padding: 32px;
     }
+    body.has-toc article {
+        padding: 0;
+    }
     body.has-toc #toc {
         display: none !important;
     }
@@ -201,14 +204,23 @@ pre {
 
 pre code {
     padding: 0;
+    font-size: 100%;
     background: transparent;
     border-radius: 0;
 }
 
-/* Code is always LTR regardless of document direction */
+/* Code is always LTR regardless of document direction. Inline elements ignore
+   direction unless they are isolated. */
 pre, code {
     direction: ltr;
+    unicode-bidi: isolate;
     text-align: start;
+}
+
+/* So are formulas and diagrams. eq and eqn are the elements texmath wraps around
+   KaTeX's output. */
+eq, eqn, .mermaid, .mxgraph {
+    direction: ltr;
 }
 
 /* --- Blockquotes --- */
@@ -255,6 +267,15 @@ table {
     border-collapse: collapse;
     width: 100%;
     margin-bottom: 16px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+.table-wrap table {
+    margin-bottom: 0;
 }
 
 th, td {
@@ -305,6 +326,9 @@ li + li { margin-top: 0.25em; }
     border-top: 1px solid var(--border);
     padding-top: 1em;
 }
+
+/* .footnotes has its own border */
+.footnotes-sep { display: none; }
 
 .footnotes ol { padding-inline-start: 1.5em; }
 

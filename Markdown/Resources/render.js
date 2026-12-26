@@ -132,7 +132,7 @@
                 selectedPage = initialPage;
             } else if (diagrams.length > 1) {
                 // No page selected — show tab bar for all pages
-                tabsHtml = '<div class="drawio-tabs" data-initial-page="0">';
+                tabsHtml = '<div class="drawio-tabs">';
                 for (var k = 0; k < diagrams.length; k++) {
                     var name = diagrams[k].getAttribute("name") || "Page " + (k + 1);
                     tabsHtml += '<button class="drawio-tab' + (k === 0 ? ' active' : '') + '" data-page="' + k + '">'
@@ -140,7 +140,7 @@
                 }
                 tabsHtml += '</div>';
             }
-            var config = {highlight: "#0000ff", nav: true, resize: true, xml: xml};
+            var config = {highlight: "#0000ff", nav: true, resize: true, "dark-mode": "auto", xml: xml};
             if (selectedPage !== null) config.page = selectedPage;
             var data = JSON.stringify(config);
             var escaped = data.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
@@ -149,6 +149,12 @@
 
         return defaultFence(tokens, idx, options, env, self);
     };
+
+    // Wide tables scroll on their own instead of widening the page
+    md.renderer.rules.table_open = function(tokens, idx, options, env, self) {
+        return '<div class="table-wrap">' + self.renderToken(tokens, idx, options);
+    };
+    md.renderer.rules.table_close = function() { return "</table></div>\n"; };
 
     // Decode base64 markdown source (UTF-8 aware) and render
     var sourceEl = document.getElementById("markdown-source");
@@ -218,17 +224,26 @@
         var headings = contentEl.querySelectorAll("h1, h2, h3, h4, h5, h6");
         if (headings.length < 2) return;
 
+        // The heading's visible text: KaTeX also emits its formula as MathML and TeX
+        function headingLabel(heading) {
+            var clone = heading.cloneNode(true);
+            clone.querySelectorAll(".katex-mathml, .footnote-ref").forEach(function(el) { el.remove(); });
+            clone.querySelectorAll("img").forEach(function(img) { img.replaceWith(img.alt); });
+            return clone.textContent.trim();
+        }
+
         // Build ToC list
         var ul = document.createElement("ul");
         for (var i = 0; i < headings.length; i++) {
             var h = headings[i];
-            if (!h.id) continue;
+            var label = headingLabel(h);
+            if (!h.id || !label) continue;
             var level = parseInt(h.tagName.charAt(1), 10);
             var li = document.createElement("li");
             li.setAttribute("data-level", level);
             var a = document.createElement("a");
             a.href = "#" + h.id;
-            a.textContent = h.textContent;
+            a.textContent = label;
             li.appendChild(a);
             ul.appendChild(li);
         }
@@ -252,23 +267,52 @@
 
         // Scroll tracking
         var tocLinks = tocEl.querySelectorAll("a");
-        var observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    for (var j = 0; j < tocLinks.length; j++) {
-                        var isActive = tocLinks[j].getAttribute("href") === "#" + entry.target.id;
-                        tocLinks[j].classList.toggle("active", isActive);
-                        if (isActive) {
-                            tocLinks[j].scrollIntoView({ block: "nearest", behavior: "smooth" });
-                        }
-                    }
-                }
-            });
-        }, { rootMargin: "0px 0px -70% 0px" });
+        var tracked = Array.prototype.map.call(tocLinks, function(link) {
+            return document.getElementById(link.getAttribute("href").slice(1));
+        });
+        var activeIndex = -1;
+        // A section near the end may not reach the reading line, so a clicked entry
+        // stays active until the user scrolls.
+        var clickedIndex = -1;
 
-        for (var k = 0; k < headings.length; k++) {
-            observer.observe(headings[k]);
+        function setActive(index) {
+            if (index === activeIndex) return;
+            if (activeIndex >= 0) tocLinks[activeIndex].classList.remove("active");
+            activeIndex = index;
+            var link = tocLinks[index];
+            link.classList.add("active");
+            // Not scrollIntoView, which can interrupt the document's own smooth scroll
+            var above = link.getBoundingClientRect().top - ul.getBoundingClientRect().top;
+            var below = link.getBoundingClientRect().bottom - ul.getBoundingClientRect().bottom;
+            if (above < 0) ul.scrollTop += above;
+            else if (below > 0) ul.scrollTop += below;
         }
+
+        function updateActive() {
+            if (clickedIndex >= 0) { setActive(clickedIndex); return; }
+            // The last heading above the reading line, or the first one at the top
+            var low = 0, high = window.scrollY <= 0 ? 0 : tracked.length - 1;
+            var readingLine = window.innerHeight * 0.3;
+            while (low < high) {
+                var middle = Math.ceil((low + high) / 2);
+                if (tracked[middle].getBoundingClientRect().top <= readingLine) low = middle;
+                else high = middle - 1;
+            }
+            setActive(low);
+        }
+
+        var isUpdateQueued = false;
+        function queueUpdate() {
+            if (isUpdateQueued) return;
+            isUpdateQueued = true;
+            requestAnimationFrame(function() { isUpdateQueued = false; updateActive(); });
+        }
+        window.addEventListener("scroll", queueUpdate, { passive: true });
+        window.addEventListener("resize", queueUpdate);
+        ["wheel", "keydown", "mousedown"].forEach(function(type) {
+            window.addEventListener(type, function() { clickedIndex = -1; }, { passive: true, capture: true });
+        });
+        updateActive();
 
         // ToC link click — smooth scroll
         tocEl.addEventListener("click", function(e) {
@@ -276,7 +320,10 @@
             if (!link) return;
             e.preventDefault();
             var target = document.getElementById(link.getAttribute("href").slice(1));
-            if (target) scrollToTarget(target);
+            if (!target) return;
+            clickedIndex = tracked.indexOf(target);
+            setActive(clickedIndex);
+            scrollToTarget(target);
         });
 
         // Resize drag
@@ -311,6 +358,8 @@
         while (sampled < 200) {
             var node = walker.nextNode();
             if (!node) break;
+            // Code and formulas are Latin text in any language
+            if (node.parentElement.closest("pre, code, .katex, .mermaid, .mxgraph, .drawio-tabs")) continue;
             var text = node.textContent.trim();
             if (!text) continue;
             for (var ci = 0; ci < text.length && sampled < 200; ci++) {
@@ -342,33 +391,48 @@
     }
 
     // Initialize draw.io viewer (if any .mxgraph elements exist)
-    if (typeof GraphViewer !== "undefined" && document.querySelector(".mxgraph")) {
-        try {
-            var mxEls = document.querySelectorAll(".mxgraph");
-            for (var di = 0; di < mxEls.length; di++) {
-                (function(el) {
-                    var tabBar = el.previousElementSibling;
-                    var hasTabs = tabBar && tabBar.classList.contains("drawio-tabs");
-                    el.innerText = "";
-                    GraphViewer.createViewerForElement(el, function(viewer) {
-                        if (!hasTabs) return;
-                        var initial = parseInt(tabBar.getAttribute("data-initial-page"), 10) || 0;
-                        if (initial > 0) viewer.selectPage(initial);
-                        tabBar.addEventListener("click", function(e) {
-                            var tab = e.target.closest(".drawio-tab");
-                            if (!tab) return;
-                            var page = parseInt(tab.getAttribute("data-page"), 10);
-                            viewer.selectPage(page);
-                            var tabs = tabBar.querySelectorAll(".drawio-tab");
-                            for (var j = 0; j < tabs.length; j++)
-                                tabs[j].classList.toggle("active", j === page);
-                        });
+    if (typeof GraphViewer !== "undefined") {
+        document.querySelectorAll(".mxgraph").forEach(function(el) {
+            var tabBar = el.previousElementSibling;
+            var hasTabs = tabBar && tabBar.classList.contains("drawio-tabs");
+            el.innerText = "";
+            try {
+                GraphViewer.createViewerForElement(el, function(viewer) {
+                    refitOnResize(viewer);
+                    if (!hasTabs) return;
+                    tabBar.addEventListener("click", function(e) {
+                        var tab = e.target.closest(".drawio-tab");
+                        if (!tab) return;
+                        var page = parseInt(tab.getAttribute("data-page"), 10);
+                        viewer.selectPage(page);
+                        var tabs = tabBar.querySelectorAll(".drawio-tab");
+                        for (var j = 0; j < tabs.length; j++)
+                            tabs[j].classList.toggle("active", j === page);
                     });
-                })(mxEls[di]);
+                });
+            } catch (e) {
+                // One unreadable diagram must not stop the others
+                console.error("Draw.io viewer initialization failed:", e);
+                el.textContent = "This draw.io diagram can't be displayed: " + (e.message || e);
             }
-        } catch (e) {
-            console.error("Draw.io viewer initialization failed:", e);
-        }
+        });
+    }
+
+    // The viewer scales a diagram to the column width only when it draws a page, so
+    // draw the page again when the window or the ToC changes that width.
+    function refitOnResize(viewer) {
+        var column = viewer.graph.container.parentElement;
+        var width = column.clientWidth;
+        var timer;
+        new ResizeObserver(function() {
+            if (column.clientWidth === width) return;
+            width = column.clientWidth;
+            clearTimeout(timer);
+            timer = setTimeout(function() {
+                var pages = viewer.diagrams;
+                viewer.setGraphXml(pages.length ? Editor.parseDiagramNode(pages[viewer.currentPage]) : viewer.xmlNode);
+            }, 100);
+        }).observe(column);
     }
 
     // Opened through a link such as "other.md#section"

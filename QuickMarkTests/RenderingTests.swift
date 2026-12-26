@@ -400,7 +400,7 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(tabsVisible, false, "Tab bar should be hidden for single-page diagrams")
     }
 
-    /// Loads the standalone draw.io page and waits for the diagram.
+    /// Loads the standalone draw.io page and waits for its result.
     private func loadDrawio(_ xml: String) throws {
         let bundle = Bundle(for: type(of: self))
         let viewerURL = try XCTUnwrap(bundle.url(forResource: "viewer-static.min", withExtension: "js"))
@@ -414,7 +414,8 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         navigationExpectation = expectation(description: "DrawIO page loaded")
         webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
         wait(for: [navigationExpectation!], timeout: 10)
-        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"), "Diagram should render")
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg, .drawio-error') !== null"),
+                      "The diagram or an error message should appear")
     }
 
     private static func diagramXML(pages: [(name: String, width: Int, height: Int)]) -> String {
@@ -695,5 +696,68 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
     func testRTLPresentationForms() throws {
         try loadMarkdown("\u{FB2A}\u{FE8D}\u{FEFB}")
         XCTAssertEqual(evaluateJS("document.documentElement.dir") as? String, "rtl")
+    }
+
+    // MARK: - Draw.io Errors and Dark Mode
+
+    func testInvalidDiagramShowsMessageAndDoesNotStopLaterOnes() throws {
+        let xml = Self.diagramXML(pages: [("Only", 100, 50)])
+        try loadMarkdown("```drawio\n<mxfile></mxfile>\n```\n\n```drawio\n\(xml)\n```")
+        XCTAssertTrue(waitForJS("document.querySelectorAll('.mxgraph')[1].querySelector('svg') !== null"),
+                      "A diagram after an invalid one should render")
+        let message = evaluateJS("document.querySelector('.mxgraph').textContent") as? String
+        XCTAssertTrue(message?.contains("can't be displayed") == true)
+    }
+
+    func testInvalidDrawioFileShowsMeasurableMessage() throws {
+        try loadDrawio("not a diagram")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('.drawio-error').length") as? Int, 1)
+        XCTAssertNotNil(evaluateJS(MxGraphHelper.measureScript) as? [Double],
+                        "The preview waits for a size before it is shown")
+    }
+
+    func testDrawioLinesAreLightInDarkMode() throws {
+        webView.appearance = NSAppearance(named: .darkAqua)
+        try loadDrawio(Self.diagramXML(pages: [("Only", 100, 50)]))
+        // The first shape's outline has no colour of its own, so it is black in light mode
+        let stroke = evaluateJS("getComputedStyle(document.querySelector('.mxgraph svg rect')).stroke") as? String
+        XCTAssertEqual(stroke, "rgb(255, 255, 255)")
+    }
+
+    // MARK: - Table of Contents Entries
+
+    func testTocLabelsUseVisibleText() throws {
+        try loadMarkdown("# ![Logo](a.png)\n\n## Mass $m$\n\n## Note[^1]\n\n##\n\n[^1]: text")
+        let labels = evaluateJS(
+            "Array.from(document.querySelectorAll('#toc a')).map(a => a.textContent).join('|')") as? String
+        XCTAssertEqual(labels, "Logo|Mass m|Note")
+    }
+
+    func testTocHighlightsFirstHeadingThenClickedOne() throws {
+        try loadMarkdown("# A\n\n## B" + Self.filler + "## C\n\n## D")
+        let active = "Array.from(document.querySelectorAll('#toc a.active')).map(a => a.textContent).join('|')"
+        XCTAssertEqual(evaluateJS(active) as? String, "A", "The top of the document belongs to the first heading")
+        // C can't scroll up to the reading line because the document ends below it
+        _ = evaluateJS("document.querySelector('#toc a[href=\"#heading-c\"]').click(); 0")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"))
+        XCTAssertEqual(evaluateJS(active) as? String, "C")
+    }
+
+    // MARK: - Layout
+
+    func testWideTableScrollsWithoutWideningPage() throws {
+        let row = "|" + (1...30).map { "column_\($0)|" }.joined()
+        try loadMarkdown("# A\n\n# B\n\n\(row)\n|" + String(repeating: "-|", count: 30) + "\n\(row)")
+        XCTAssertEqual(evaluateJS("document.documentElement.scrollWidth <= window.innerWidth") as? Bool, true)
+        XCTAssertEqual(evaluateJS(
+            "(t => t.scrollWidth > t.clientWidth)(document.querySelector('.table-wrap'))") as? Bool, true)
+    }
+
+    func testFormulasAndCodeStayLTRInRTLDocument() throws {
+        try loadMarkdown("\u{05E9}\u{05DC}\u{05D5}\u{05DD} $a+b$ `foo()`")
+        XCTAssertEqual(evaluateJS("document.documentElement.dir") as? String, "rtl",
+                       "The formula's own letters should not count")
+        XCTAssertEqual(evaluateJS("getComputedStyle(document.querySelector('.katex')).direction") as? String, "ltr")
+        XCTAssertEqual(evaluateJS("getComputedStyle(document.querySelector('code')).unicodeBidi") as? String, "isolate")
     }
 }
