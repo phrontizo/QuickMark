@@ -562,6 +562,22 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         }
     }
 
+    func testPicturesInLabelsComeFromTheBundle() throws {
+        let picture = "img/lib/azure2/compute/Virtual_Machine.svg"
+        let urls = [picture, "https://app.diagrams.net/" + picture, "https://example.invalid/" + picture]
+        let cells = urls.enumerated().map { index, url in
+            "<mxCell id=\"p\(index)\" value=\"&lt;img src=&quot;\(url)&quot; width=&quot;30&quot;&gt;\" style=\"html=1;\""
+                + " vertex=\"1\" parent=\"1\"><mxGeometry x=\"\(index * 100)\" width=\"60\" height=\"60\" as=\"geometry\"/></mxCell>"
+        }.joined()
+        let xml = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>\(cells)</root></mxGraphModel>"
+        for load in [loadDrawio, { try self.loadMarkdown("```drawio\n\($0)\n```") }] {
+            try load(xml)
+            XCTAssertTrue(
+                waitForJS("Array.from(document.querySelectorAll('.mxgraph img')).map(i => i.naturalWidth > 0).join() === 'true,true,false'"),
+                "draw.io's own pictures should load, and no others")
+        }
+    }
+
     func testViewerIsOnlyLoadedForDocumentsThatNeedIt() throws {
         try loadMarkdown("# Hello")
         XCTAssertEqual(evaluateJS("typeof GraphViewer") as? String, "undefined")

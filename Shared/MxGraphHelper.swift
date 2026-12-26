@@ -31,14 +31,24 @@ enum MxGraphHelper {
     }
 
     /// Script element that has to come after the viewer.
+    ///
+    /// Makes draw.io's own pictures load from the bundle where a file contains their full
+    /// address, and where they are images in the HTML of a label. The viewer leaves those
+    /// to WebKit, but passes all labels through DOMPurify.
     static let viewerPatchScript = """
     <script>
     if (typeof GraphViewer !== "undefined") (function() {
+        var ownPicture = /^((https?:)?\\/\\/([a-z]+\\.)?(diagrams\\.net|draw\\.io))?\\/?(?=img\\/)/i;
         var getImageUrl = GraphViewer.prototype.getImageUrl;
         GraphViewer.prototype.getImageUrl = function(url) {
-            if (url) url = url.replace(/^https?:\\/\\/[a-z]+\\.(diagrams\\.net|draw\\.io)\\/(?=img\\/)/, "");
-            return getImageUrl.call(this, url);
+            return getImageUrl.call(this, url && url.replace(ownPicture, ""));
         };
+        DOMPurify.addHook("afterSanitizeAttributes", function(node) {
+            var url = node.nodeName === "IMG" && node.getAttribute("src");
+            if (url && ownPicture.test(url)) {
+                node.setAttribute("src", url.replace(ownPicture, window.DRAWIO_BASE_URL + "/"));
+            }
+        });
     })();
     </script>
     """
