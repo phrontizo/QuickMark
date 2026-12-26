@@ -319,6 +319,9 @@ li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
     margin: 16px 0;
 }
 
+/* WebKit paints positioned elements inside an SVG foreignObject at its origin */
+.mermaid .katex { position: static; }
+
 /* --- Draw.io --- */
 
 .mxgraph {

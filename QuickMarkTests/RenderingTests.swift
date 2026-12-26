@@ -721,6 +721,30 @@ class RenderingTests: XCTestCase, WKNavigationDelegate {
         XCTAssertTrue(waitForJS("window.scrollY > 200"), "Should open at the linked heading")
     }
 
+    func testInitialAnchorStaysInPlaceWhenDiagramsAppearAboveIt() throws {
+        let diagram = "\n\n```mermaid\nsequenceDiagram\nA->>B: one\nB->>A: two\nA->>B: three\n```\n\n"
+        try loadMarkdown("# Top" + String(repeating: diagram, count: 4) + "# My Section" + Self.filler,
+                         initialAnchor: "my-section")
+        XCTAssertTrue(waitForJS("document.querySelectorAll('.mermaid svg').length === 4"), "Diagrams should render")
+        XCTAssertTrue(
+            waitForJS("Math.abs(document.getElementById('heading-my-section').getBoundingClientRect().top) < 2"),
+            "The linked heading should stay at the top (\(pageState()))")
+    }
+
+    func testInPageLinksKeepCombiningMarks() throws {
+        try loadMarkdown("[go](#परिचय)" + Self.filler + "# परिचय" + Self.filler)
+        _ = evaluateJS("document.querySelector('#content a').click(); true")
+        XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading (\(pageState()))")
+    }
+
+    /// WebKit paints positioned elements in a foreignObject at the diagram's origin.
+    func testFormulasInMermaidLabelsAreNotPositioned() throws {
+        try loadMarkdown("```mermaid\nflowchart LR\nA[\"$$x^2$$\"] --> B\n```")
+        XCTAssertTrue(waitForJS("document.querySelector('.mermaid .katex') !== null"), "Formula should render")
+        XCTAssertEqual(evaluateJS("getComputedStyle(document.querySelector('.mermaid .katex')).position") as? String,
+                       "static")
+    }
+
     func testFileNamesAreNotAutolinked() throws {
         try loadMarkdown("README.md and main.rs, but www.example.com and https://example.org")
         let links = evaluateJS(

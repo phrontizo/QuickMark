@@ -24,8 +24,10 @@
     // because .md and .rs are top-level domains.
     md.linkify.set({ fuzzyLink: false }).add("www.", {
         validate: function(text, pos, self) {
-            var match = text.slice(pos - 4).match(self.re.link_no_ip_fuzzy);
-            return match && match.index === 0 ? match[0].length - 4 : 0;
+            // Anchored, or each invalid "www." would search the rest of the text
+            self.re.www = self.re.www || new RegExp("^(?:" + self.re.link_no_ip_fuzzy.source + ")", "i");
+            var match = text.slice(pos - 4).match(self.re.www);
+            return match ? match[0].length - 4 : 0;
         },
         normalize: function(match) { match.url = "http://" + match.url; }
     });
@@ -48,7 +50,7 @@
             slugify: function(s) {
                 return "heading-" + s.trim().toLowerCase()
                     .replace(/\s+/g, "-")
-                    .replace(/[^\p{L}\p{N}_-]/gu, "");
+                    .replace(/[^\p{L}\p{M}\p{N}_-]/gu, "");
             },
             permalink: false
         });
@@ -456,5 +458,16 @@
     // Opened through a link such as "other.md#section"
     var initialAnchor = contentEl.getAttribute("data-initial-anchor");
     var initialTarget = initialAnchor && findAnchor(initialAnchor);
-    if (initialTarget) initialTarget.scrollIntoView();
+    if (initialTarget) {
+        // Diagrams and images above the target still have to get their height, so stay
+        // with it until the page has settled or the user takes over.
+        var follow = new ResizeObserver(function() { initialTarget.scrollIntoView(); });
+        var stopFollowing = function() { follow.disconnect(); };
+        initialTarget.scrollIntoView();
+        follow.observe(contentEl);
+        ["wheel", "keydown", "mousedown"].forEach(function(type) {
+            window.addEventListener(type, stopFollowing, { once: true, passive: true });
+        });
+        window.addEventListener("load", function() { setTimeout(stopFollowing, 3000); });
+    }
 })();
