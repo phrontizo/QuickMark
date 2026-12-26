@@ -10,7 +10,7 @@ set -euo pipefail
 # files of the library you bumped should change.
 # ───────────────────────────────────────────────────────────────────────
 
-MARKDOWN_IT_VER="14.3.4"
+MARKDOWN_IT_VER="14.4.0"
 TASK_LISTS_VER="2.1.1"
 FOOTNOTE_VER="4.0.0"
 ANCHOR_VER="9.2.0"
