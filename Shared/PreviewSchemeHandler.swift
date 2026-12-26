@@ -1,3 +1,4 @@
+import ImageIO
 import UniformTypeIdentifiers
 import WebKit
 
@@ -22,7 +23,8 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
             answer(task, url: url, data: Data(page.html.utf8), mimeType: "text/html")
             return
         }
-        guard let file = PreviewURL.appFile(for: url, in: resources) ?? imageFile(for: url) else {
+        let appFile = PreviewURL.appFile(for: url, in: resources)
+        guard let file = appFile ?? PreviewURL.documentFile(for: url) else {
             task.didFailWithError(URLError(.noPermissionsToReadFile))
             return
         }
@@ -30,12 +32,11 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
         let id = ObjectIdentifier(task)
         runningTasks.insert(id)
         Task {
-            let data = await Self.read(file)
+            let content = await Self.read(file, imagesOnly: appFile == nil)
             // WebKit raises an exception if a stopped task gets an answer
             guard runningTasks.remove(id) != nil else { return }
-            if let data {
-                let type = UTType(filenameExtension: file.pathExtension)
-                answer(task, url: url, data: data, mimeType: type?.preferredMIMEType ?? "application/octet-stream")
+            if let content {
+                answer(task, url: url, data: content.data, mimeType: content.type?.preferredMIMEType ?? "application/octet-stream")
             } else {
                 task.didFailWithError(URLError(.fileDoesNotExist))
             }
@@ -54,17 +55,25 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
         task.didFinish()
     }
 
-    private func imageFile(for url: URL) -> URL? {
-        guard let file = PreviewURL.documentFile(for: url),
-              let type = UTType(filenameExtension: file.pathExtension),
-              type.conforms(to: .image) || type.conforms(to: .pdf) else { return nil }
-        return URL(fileURLWithPath: file.path)
+    /// Reads a file in the background. Only regular files: others may never end.
+    private nonisolated static func read(_ file: URL, imagesOnly: Bool) async -> (data: Data, type: UTType?)? {
+        // By path, because a document's address can carry a fragment
+        let file = URL(fileURLWithPath: file.path).resolvingSymlinksInPath()
+        guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
+        var type = UTType(filenameExtension: file.pathExtension)
+        if imagesOnly, !isImage(type) {
+            // The name may lack an extension, or have an unknown one
+            type = CGImageSourceCreateWithURL(file as CFURL, nil)
+                .flatMap(CGImageSourceGetType)
+                .flatMap { UTType($0 as String) }
+            guard isImage(type) else { return nil }
+        }
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return (data, type)
     }
 
-    /// Reads a file in the background. Only regular files: others may never end.
-    private nonisolated static func read(_ file: URL) async -> Data? {
-        let file = file.resolvingSymlinksInPath()
-        guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
-        return try? Data(contentsOf: file)
+    private nonisolated static func isImage(_ type: UTType?) -> Bool {
+        guard let type else { return false }
+        return type.conforms(to: .image) || type.conforms(to: .pdf)
     }
 }

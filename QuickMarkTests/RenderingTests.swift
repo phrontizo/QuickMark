@@ -274,7 +274,7 @@ class RenderingTests: PageTestCase {
     }
 
     func testTabFollowsPageLinks() throws {
-        for load in [loadDrawio, { try self.loadMarkdown("```drawio\n\($0)\n```") }] {
+        for load in [loadDrawio, { @MainActor in try self.loadMarkdown("```drawio\n\($0)\n```") }] {
             try load(Self.diagramXML(pages: [("One", 80, 40), ("Two", 80, 40)]))
             XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"))
             // Shapes that link to a page end up in the same viewer method
@@ -361,7 +361,7 @@ class RenderingTests: PageTestCase {
         let xml = "<mxGraphModel math=\"1\"><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>\(cells)"
             + "<mxCell id=\"f\" value=\"$$a^2$$\" style=\"html=1;\" vertex=\"1\" parent=\"1\">"
             + "<mxGeometry y=\"100\" width=\"100\" height=\"60\" as=\"geometry\"/></mxCell></root></mxGraphModel>"
-        for load in [loadDrawio, { try self.loadMarkdown("```drawio\n\($0)\n```") }] {
+        for load in [loadDrawio, { @MainActor in try self.loadMarkdown("```drawio\n\($0)\n```") }] {
             try load(xml)
             XCTAssertTrue(waitForJS("document.querySelector('.mxgraph mjx-container svg') !== null"),
                           "MathJax should replace the formula")
@@ -383,7 +383,7 @@ class RenderingTests: PageTestCase {
                 + " vertex=\"1\" parent=\"1\"><mxGeometry x=\"\(index * 100)\" width=\"60\" height=\"60\" as=\"geometry\"/></mxCell>"
         }.joined()
         let xml = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>\(cells)</root></mxGraphModel>"
-        for load in [loadDrawio, { try self.loadMarkdown("```drawio\n\($0)\n```") }] {
+        for load in [loadDrawio, { @MainActor in try self.loadMarkdown("```drawio\n\($0)\n```") }] {
             try load(xml)
             XCTAssertTrue(
                 waitForJS("Array.from(document.querySelectorAll('.mxgraph img')).map(i => i.naturalWidth > 0).join() === 'true,true,false'"),
@@ -613,11 +613,15 @@ class RenderingTests: PageTestCase {
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='20'></svg>"
         try svg.write(to: folder.appendingPathComponent("a b.svg"), atomically: true, encoding: .utf8)
         try svg.write(to: folder.appendingPathComponent("note.txt"), atomically: true, encoding: .utf8)
+        // Pictures are also recognized without an extension
+        let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        try XCTUnwrap(Data(base64Encoded: png)).write(to: folder.appendingPathComponent("logo"))
+        try "text".write(to: folder.appendingPathComponent("text"), atomically: true, encoding: .utf8)
 
-        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg)", directory: folder)
+        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg) ![](logo) ![](text)", directory: folder)
         XCTAssertEqual(
             evaluateJS("Array.from(document.querySelectorAll('#content img')).map(i => i.naturalWidth).join()") as? String,
-            "30,0,0")
+            "30,0,0,1,0")
 
         for url in [PreviewURL.document(in: folder).absoluteString + "a%20b.svg", "file:///etc/hosts"] {
             _ = evaluateJS("window.answer = null; fetch('\(url)').then(r => r.text()).then(t => { answer = t; }, () => { answer = 'refused'; }); 0")

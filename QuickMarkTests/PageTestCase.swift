@@ -15,8 +15,7 @@ class PageTestCase: XCTestCase, WKNavigationDelegate {
         .deletingLastPathComponent()  // project root
         .appendingPathComponent("TestFiles", isDirectory: true)
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
         let bundle = Bundle(for: PageTestCase.self)
         previewView = PreviewView(resources: bundle.resourceURL ?? bundle.bundleURL, responseTimeout: 30) { [weak self] in
             $0.navigationDelegate = self
@@ -29,11 +28,10 @@ class PageTestCase: XCTestCase, WKNavigationDelegate {
         window.orderFrontRegardless()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         window.close()
         window = nil
         previewView = nil
-        super.tearDown()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

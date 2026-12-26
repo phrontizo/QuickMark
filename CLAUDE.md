@@ -17,7 +17,7 @@ Merge and push the final tag after that. Tags are releases, so only push one whe
 
 - **`ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES` is required** for WKWebView to function in a sandboxed QuickLook extension. The WebContent process uses IPC that the sandbox classifies as network activity. Removing this entitlement causes blank/white previews.
 
-- **The page has no file access.** `PreviewView` loads it as `quickmark://page/<id>`, and `PreviewSchemeHandler` answers every request: `quickmark://app/…` for the extension's resources, `quickmark://document/<absolute path>` for images next to a document (images and PDFs only, regular files only). `PreviewURL` builds and reads these addresses. Don't go back to `loadFileURL`, which would give the page read access to files again, and don't write pages to temporary files.
+- **The page has no file access.** `PreviewView` loads it as `quickmark://page/<id>`, and `PreviewSchemeHandler` answers every request: `quickmark://app/…` for the extension's resources, `quickmark://document/<absolute path>` for images next to a document (images and PDFs only, recognized by extension or else by content; regular files only). `PreviewURL` builds and reads these addresses. Don't go back to `loadFileURL`, which would give the page read access to files again, and don't write pages to temporary files.
 
 - **Don't add Content Security Policy (CSP) meta tags.** They were unreliable with `file:` pages, and the scheme handler and `RemoteContentBlocker` already decide what a page can load.
 
