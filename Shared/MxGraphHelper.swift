@@ -118,6 +118,10 @@ enum MxGraphHelper {
                 }
             }
             el.innerText = "";
+            // Without CSS light-dark() (before Safari 17.5) the viewer needs to be told
+            if (!mxUtils.lightDarkColorSupported) {
+                mxUtils.preferDarkColor = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            }
             try {
                 GraphViewer.createViewerForElement(el, function(viewer) {
                     if (diagrams.length <= 1) return;

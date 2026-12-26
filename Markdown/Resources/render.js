@@ -173,7 +173,7 @@
     // The <base> tag makes "#section" resolve against the document's directory, so
     // following these links natively would leave the page.
 
-    function scrollToTarget(target) {
+    function scrollToTarget(target, onSettled) {
         target.scrollIntoView({ behavior: "smooth" });
         // Delay highlight until scroll finishes (no scrollend in WebKit,
         // so poll until scroll position stabilises, max 3 seconds)
@@ -183,6 +183,7 @@
             var curY = window.scrollY;
             if (curY === lastY || ++pollCount >= 60) {
                 clearInterval(poll);
+                if (onSettled) onSettled();
                 target.classList.remove("targeted");
                 void target.offsetWidth;
                 target.classList.add("targeted");
@@ -248,7 +249,7 @@
             ul.appendChild(li);
         }
 
-        if (ul.children.length === 0) return;
+        if (ul.children.length < 2) return;
 
         // Resize handle
         var handle = document.createElement("div");
@@ -272,8 +273,8 @@
         });
         var activeIndex = -1;
         // A section near the end may not reach the reading line, so a clicked entry
-        // stays active until the user scrolls.
-        var clickedIndex = -1;
+        // stays active until the document scrolls away from where the click led.
+        var clickedIndex = -1, clickedY = null;
 
         function setActive(index) {
             if (index === activeIndex) return;
@@ -289,6 +290,7 @@
         }
 
         function updateActive() {
+            if (clickedY !== null && window.scrollY !== clickedY) clickedIndex = -1;
             if (clickedIndex >= 0) { setActive(clickedIndex); return; }
             // The last heading above the reading line, or the first one at the top
             var low = 0, high = window.scrollY <= 0 ? 0 : tracked.length - 1;
@@ -322,8 +324,9 @@
             var target = document.getElementById(link.getAttribute("href").slice(1));
             if (!target) return;
             clickedIndex = tracked.indexOf(target);
+            clickedY = null;
             setActive(clickedIndex);
-            scrollToTarget(target);
+            scrollToTarget(target, function() { clickedY = window.scrollY; });
         });
 
         // Resize drag
@@ -392,6 +395,8 @@
 
     // Initialize draw.io viewer (if any .mxgraph elements exist)
     if (typeof GraphViewer !== "undefined") {
+        // Without CSS light-dark() (before Safari 17.5) the viewer needs to be told
+        if (!mxUtils.lightDarkColorSupported) mxUtils.preferDarkColor = isDark;
         document.querySelectorAll(".mxgraph").forEach(function(el) {
             var tabBar = el.previousElementSibling;
             var hasTabs = tabBar && tabBar.classList.contains("drawio-tabs");
