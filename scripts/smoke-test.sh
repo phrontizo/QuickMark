@@ -113,7 +113,8 @@ preview TestFiles/sample.xml quicklook-xml 200 22863a
 # Editors can declare types of their own, which then replace the ones that QuickMark
 # imports. This app has no code: it only declares the type that BBEdit uses for TOML.
 # macOS decides which app wins for .toml, so the type gets an extension of its own here.
-# QuickMark shows that as text without colours, so this looks for the line beside the numbers.
+# Text without colours has nothing to look for in a screenshot, so this checks that Quick
+# Look starts QuickMark's extension for the file.
 EDITOR_APP="$HOME/Applications/SmokeTestEditor.app"
 mkdir -p "$EDITOR_APP/Contents"
 cat >"$EDITOR_APP/Contents/Info.plist" <<'PLIST'
@@ -136,7 +137,16 @@ PLIST
 sleep 3
 cp TestFiles/sample.toml "$SHOTS/sample.editortoml"
 "$TOOL" type "$SHOTS/sample.editortoml" | grep -F "is com.barebones.bbedit.toml-source" || failed=1
-preview "$SHOTS/sample.editortoml" quicklook-toml-of-editor 200 d0d7de
+pkill -f QuickMarkStructured || true
+sleep 1
+if pgrep -fl QuickMarkStructured; then failed=1; fi
+qlmanage -p "$SHOTS/sample.editortoml" >"$SHOTS/qlmanage.log" 2>&1 &
+editor_preview=$!
+sleep 10
+screencapture -x "$SHOTS/quicklook-toml-of-editor.png"
+pgrep -fl QuickMarkStructured || failed=1
+kill "$editor_preview" || true
+wait "$editor_preview" || true
 "$LSREGISTER" -u "$EDITOR_APP" || true
 rm -rf "$EDITOR_APP"
 
