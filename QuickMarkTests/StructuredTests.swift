@@ -140,29 +140,72 @@ class StructuredTests: XCTestCase {
     /// The renderer repeats open highlight spans on every line, so nesting multiplies them.
     func testUnclosedTagsDoNotMultiply() throws {
         let content = String(repeating: "<style>", count: 300) + String(repeating: "\n", count: 5_000) + "end"
-        let html = PreviewViewController.buildHTML(
-            content: content, language: "xml", bundle: Bundle(for: type(of: self)))
+        let webView = try load(content, language: "xml")
 
+        let spans = evaluateJS("document.querySelectorAll('span').length", in: webView) as? Int
+        XCTAssertLessThan(spans ?? .max, 100_000)
+    }
+
+    func testLongLinesWrap() throws {
+        let webView = try load(
+            "{\"text\": \"" + String(repeating: "word ", count: 200) + "\",\n"
+            + "\"data\": \"" + String(repeating: "x", count: 3_000) + "\"}", language: "json")
+
+        let isWithinWindow = evaluateJS(
+            "[document.documentElement, document.querySelector('code')].every(e => e.scrollWidth <= innerWidth)",
+            in: webView) as? Bool
+        XCTAssertEqual(isWithinWindow, true, "Nothing should need horizontal scrolling")
+        let numbers = evaluateJS(
+            "Array.from(document.querySelectorAll('.line-number'), n => n.textContent).join()", in: webView) as? String
+        XCTAssertEqual(numbers, "1,2", "Wrapped rows should not be numbered")
+    }
+
+    /// A large file shows its first lines at once and adds the rest later.
+    func testLargeFileIsComplete() throws {
+        let lines = (1...6_000).map { "  \"key\($0)\": \"value\"," }
+        let webView = try load("{\n" + lines.joined(separator: "\n") + "\n}", language: "json")
+
+        let first = evaluateJS("document.querySelector('.line .hljs-attr')?.textContent", in: webView) as? String
+        XCTAssertEqual(first, "\"key1\"")
+        var isComplete = false
+        for _ in 0..<50 where !isComplete {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+            isComplete = evaluateJS(
+                "document.querySelector('code').dataset.highlighted === 'yes'", in: webView) as? Bool == true
+        }
+        let result = evaluateJS(
+            "[document.querySelectorAll('.line').length, document.querySelectorAll('.hljs-attr').length].join()",
+            in: webView) as? String
+        XCTAssertEqual(result, "6002,6000")
+    }
+
+    private func load(_ content: String, language: String) throws -> WKWebView {
+        let html = PreviewViewController.buildHTML(
+            content: content, language: language, bundle: Bundle(for: type(of: self)))
         let tempFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-nesting-\(UUID().uuidString).html")
+            .appendingPathComponent("test-structured-\(UUID().uuidString).html")
         try html.write(to: tempFile, atomically: true, encoding: .utf8)
         addTeardownBlock { try? FileManager.default.removeItem(at: tempFile) }
 
         let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
-        let navExp = expectation(description: "Page loaded")
-        let delegate = NavigationHelper { navExp.fulfill() }
+        let loaded = expectation(description: "Page loaded")
+        let delegate = NavigationHelper { loaded.fulfill() }
         webView.navigationDelegate = delegate
         webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        wait(for: [navExp], timeout: 10)
+        wait(for: [loaded], timeout: 10)
+        webView.navigationDelegate = nil
+        return webView
+    }
 
-        let jsExp = expectation(description: "JS check")
-        var spans: Int?
-        webView.evaluateJavaScript("document.querySelectorAll('span').length") { result, _ in
-            spans = result as? Int
-            jsExp.fulfill()
+    private func evaluateJS(_ script: String, in webView: WKWebView) -> Any? {
+        let evaluated = expectation(description: "JS evaluation")
+        var value: Any?
+        webView.evaluateJavaScript(script) { result, _ in
+            value = result
+            evaluated.fulfill()
         }
-        wait(for: [jsExp], timeout: 5)
-        XCTAssertLessThan(spans ?? .max, 100_000)
+        wait(for: [evaluated], timeout: 5)
+        return value
     }
 
     // MARK: - XML Rendering

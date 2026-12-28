@@ -35,6 +35,7 @@ The test suite can't see the parts that involve Finder, Quick Look and the sandb
 - [ ] `sample.drawio` opens at a size that fits the diagram, with two connectors. Making the window smaller shrinks the diagram, and pinching zooms in.
 - [ ] `multi-page.drawio` switches pages from its tabs. Each page fits the window, and the tabs keep their size. The Icons page shows an AWS icon and an Azure icon, also without an internet connection.
 - [ ] A JSON, YAML, TOML and XML file each open with colours and line numbers. Text copied from one keeps its blank lines and leaves out the line numbers.
+- [ ] A JSON file of about 20 KB appears as quickly as a small one. Its long lines wrap, without a horizontal scroll bar.
 - [ ] Moving through several files with the arrow keys while the preview is open shows each one, without a blank window.
 - [ ] Previews follow the system when you switch between light and dark, and the appearance settings in the QuickMark app override it.
 
