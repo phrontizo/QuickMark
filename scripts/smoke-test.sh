@@ -70,17 +70,26 @@ check() {
   done
 }
 
-# preview <file> <arguments of check>
+# preview <file> <arguments of check>: also shows how long the preview took to appear
 preview() {
-  local file=$1
+  local file=$1 name=$2 minimum=$3 last=${!#}
   shift
   "$TOOL" type "$file"
   qlmanage -p "$file" >"$SHOTS/qlmanage.log" 2>&1 &
   local id=$!
-  sleep 10
+  SECONDS=0
+  while [ "$SECONDS" -lt 20 ]; do
+    screencapture -x "$SHOTS/$name.png"
+    if [ "$("$TOOL" "$SHOTS/$name.png" "$last")" -gt "$minimum" ]; then break; fi
+  done
+  echo "$name: took $SECONDS s"
+  sleep 1
   check "$@"
   pgrep -fl QuickMark || true
+  # Its window would be taken for the next one
   kill "$id" || true
+  wait "$id" || true
+  sleep 1
 }
 
 # The colours of the shapes in sample.drawio, and of keys in structured data and tags in XML
@@ -88,6 +97,15 @@ SHAPES=(2000 dae8fc d5e8d4 fff2cc)
 preview TestFiles/sample.drawio quicklook-drawio "${SHAPES[@]}"
 preview TestFiles/drawio-test.md quicklook-markdown "${SHAPES[@]}"
 preview TestFiles/sample.json quicklook-json 200 005cc5
+# An ordinary JSON file of 20 KB, with some lines that are wider than the window
+python3 - >"$SHOTS/long.json" <<'PYTHON'
+import json
+items = [{"id": i, "url": "https://example.com/items/%d" % i, "tags": ["first", "second"],
+          "filter": {"type": "text", "value": "word " * (90 if i % 20 == 0 else 5)}} for i in range(75)]
+print(json.dumps(items, indent=2))
+PYTHON
+wc "$SHOTS/long.json"
+preview "$SHOTS/long.json" quicklook-long-json 200 005cc5
 preview TestFiles/sample.yml quicklook-yaml 200 005cc5
 preview TestFiles/sample.toml quicklook-toml 200 005cc5
 preview TestFiles/sample.xml quicklook-xml 200 22863a
