@@ -110,6 +110,33 @@ class StructuredTests: PageTestCase {
         XCTAssertLessThan(spans ?? .max, 100_000)
     }
 
+    func testLongLinesWrap() throws {
+        let content = "{\"text\": \"" + String(repeating: "word ", count: 200) + "\",\n"
+            + "\"data\": \"" + String(repeating: "x", count: 3_000) + "\"}"
+        load(PreviewViewController.buildHTML(content: content, language: "json"))
+
+        let isWithinWindow = evaluateJS(
+            "[document.documentElement, document.querySelector('code')].every(e => e.scrollWidth <= innerWidth)")
+        XCTAssertEqual(isWithinWindow as? Bool, true, "Nothing should need horizontal scrolling")
+        let numbers = evaluateJS(
+            "Array.from(document.querySelectorAll('.line-number'), n => n.textContent).join()")
+        XCTAssertEqual(numbers as? String, "1,2", "Wrapped rows should not be numbered")
+    }
+
+    /// A large file shows its first lines at once and adds the rest later.
+    func testLargeFileIsComplete() throws {
+        let lines = (1...6_000).map { "  \"key\($0)\": \"value\"," }
+        let content = "{\n" + lines.joined(separator: "\n") + "\n}"
+        load(PreviewViewController.buildHTML(content: content, language: "json"))
+
+        let first = evaluateJS("document.querySelector('.line .hljs-attr')?.textContent")
+        XCTAssertEqual(first as? String, "\"key1\"")
+        XCTAssertTrue(waitForJS("document.querySelector('code').dataset.highlighted === 'yes'"))
+        let result = evaluateJS(
+            "[document.querySelectorAll('.line').length, document.querySelectorAll('.hljs-attr').length].join()")
+        XCTAssertEqual(result as? String, "6002,6000")
+    }
+
     // MARK: - XML Rendering
 
     func testXmlHighlightingProducesOutput() throws {

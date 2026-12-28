@@ -34,6 +34,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 
 - **JSON, YAML, TOML, XML** — syntax-highlighted previews
 - **Line numbers** — for easy reference
+- **Line wrapping** — long lines continue on the next row instead of scrolling sideways
 - **Dark mode** — adapts to system appearance
 
 ## Install
