@@ -47,6 +47,12 @@ If a preview stays blank, this shows what the extensions logged in the last five
 log show --last 5m --predicate 'process BEGINSWITH "QuickMark"'
 ```
 
+If only one kind of file shows the standard preview or an icon, another app may have declared its own type for it. Send the output of this with your report, because the type has to be listed in `project.yml`:
+
+```bash
+mdls -name kMDItemContentType path/to/the/file
+```
+
 ## Go back
 
 Download the DMG of the last full release from the same page, for example v1.1.1. Install it over the candidate, then reset Quick Look as above.
