@@ -70,6 +70,10 @@ The standalone page renders a diagram unscaled, stores the size it needs in `win
 
 `drawio-assets/` holds the pictures of draw.io's shape libraries and MathJax, which the viewer would otherwise load from diagrams.net. It is a folder reference, so it keeps its structure inside the bundle. `MxGraphHelper.viewerSetupScript` points the viewer at it.
 
+## File Types
+
+Quick Look passes a file to an extension only if its exact type is in the extension's `QLSupportedContentTypes`. For formats that macOS has no type for, an installed editor's own type wins over the one QuickMark imports: with BBEdit, a `.toml` file is `com.barebones.bbedit.toml-source`. So `project.yml` lists the types of common editors as well. When a preview works on one Mac and not on another, compare `mdls -name kMDItemContentType`.
+
 ## Versioning & Releases
 
 Version is managed via `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` build settings in `project.yml`. Info.plist files reference `$(MARKETING_VERSION)` and `$(CURRENT_PROJECT_VERSION)` — do NOT hardcode version strings there. XcodeGen regenerates plists from `project.yml`, so version properties must be set in the `info.properties` section of each target.
