@@ -45,8 +45,10 @@ CI checks that previews appear in Quick Look and that the app opens a diagram. I
 If a preview stays blank, this shows what the extensions logged in the last five minutes:
 
 ```bash
-log show --last 5m --predicate 'process BEGINSWITH "QuickMark"'
+sudo log show --last 5m --predicate 'process BEGINSWITH "QuickMark"'
 ```
+
+If a preview takes long to appear, copy the file to the desktop and try again. Finder can be slow to preview a file in another app's private folder, such as one in `~/Library/Group Containers`.
 
 If only one kind of file shows the standard preview or an icon, another app may have declared its own type for it. Send the output of this with your report, because the type has to be listed in `project.yml`:
 
