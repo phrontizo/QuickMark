@@ -21,10 +21,11 @@ for extension in "$INSTALLED"/Contents/PlugIns/*.appex; do pluginkit -a "$extens
 sleep 3
 pluginkit -m -v | grep -i phrontizo || true
 
-# Counts the pixels of a colour, and lists the windows, without extra permissions
+# Counts the pixels of a colour, lists the windows, and shows the type of a file, without extra permissions
 TOOL=$(mktemp -d)/inspect
 cat >"$TOOL.swift" <<'SWIFT'
 import AppKit
+import UniformTypeIdentifiers
 let arguments = CommandLine.arguments
 if arguments[1] == "windows" {
     let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
@@ -32,6 +33,12 @@ if arguments[1] == "windows" {
         let bounds = window[kCGWindowBounds as String] as? [String: Int] ?? [:]
         print(window[kCGWindowOwnerName as String] ?? "", bounds["Width"] ?? 0, "x", bounds["Height"] ?? 0)
     }
+} else if arguments[1] == "type" {
+    let url = URL(fileURLWithPath: arguments[2])
+    let type = try url.resourceValues(forKeys: [.contentTypeKey]).contentType
+    // More than one app can declare a type for the same extension
+    let all = UTType.types(tag: url.pathExtension, tagClass: .filenameExtension, conformingTo: nil)
+    print(url.lastPathComponent, "is", type?.identifier ?? "unknown", "of", all.map(\.identifier))
 } else {
     let image = NSBitmapImageRep(data: try Data(contentsOf: URL(fileURLWithPath: arguments[1])))!
     let wanted = Int(arguments[2], radix: 16)!, tolerance = 12
@@ -66,6 +73,7 @@ check() {
 preview() {
   local file=$1
   shift
+  "$TOOL" type "$file"
   qlmanage -p "$file" >"$SHOTS/qlmanage.log" 2>&1 &
   local id=$!
   sleep 10
@@ -74,17 +82,20 @@ preview() {
   kill "$id" || true
 }
 
-# The colours of the shapes in sample.drawio, and of keys in JSON
+# The colours of the shapes in sample.drawio, and of keys in structured data and tags in XML
 SHAPES=(2000 dae8fc d5e8d4 fff2cc)
 preview TestFiles/sample.drawio quicklook-drawio "${SHAPES[@]}"
 preview TestFiles/drawio-test.md quicklook-markdown "${SHAPES[@]}"
-preview TestFiles/sample.json quicklook-structured 200 005cc5
+preview TestFiles/sample.json quicklook-json 200 005cc5
+preview TestFiles/sample.yml quicklook-yaml 200 005cc5
+preview TestFiles/sample.toml quicklook-toml 200 005cc5
+preview TestFiles/sample.xml quicklook-xml 200 22863a
 open -a "$INSTALLED" TestFiles/sample.drawio
 sleep 8
 check app-drawio "${SHAPES[@]}"
 osascript -e 'quit app "QuickMark"' || true
 
 # What QuickMark itself logged
-log show --last 3m --style compact --predicate 'process BEGINSWITH "QuickMark" AND sender BEGINSWITH "QuickMark"' | tail -40 || true
+log show --last 5m --style compact --predicate 'process BEGINSWITH "QuickMark" AND sender BEGINSWITH "QuickMark"' | tail -40 || true
 echo "failed=$failed"
 exit "$failed"
