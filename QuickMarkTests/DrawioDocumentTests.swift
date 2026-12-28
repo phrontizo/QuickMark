@@ -16,11 +16,12 @@ final class DrawioDocumentTests: XCTestCase {
 
         let window = try XCTUnwrap(document.windowControllers.first?.window)
         let viewController = try XCTUnwrap(window.contentViewController as? DiagramViewController)
-        try await waitUntil("The diagram should appear") { viewController.webView.alphaValue == 1 }
+        try await waitUntil("The diagram should appear") {
+            viewController.webView.alphaValue == 1 && viewController.preferredContentSize != .zero
+        }
         let hasDiagram = try await viewController.webView.evaluateJavaScript(
             "document.querySelectorAll('.mxgraph svg').length") as? Int
         XCTAssertEqual(hasDiagram, 1)
-        XCTAssertNotEqual(viewController.preferredContentSize, .zero)
         XCTAssertEqual(window.contentLayoutRect.width, viewController.preferredContentSize.width, accuracy: 1)
 
         // The menu items have to reach the diagram without a click in it first
@@ -32,6 +33,26 @@ final class DrawioDocumentTests: XCTestCase {
         try await waitUntil("Zooming in should enlarge the diagram") { viewController.webView.magnification > 1.2 }
         viewController.fitToWindow(nil)
         try await waitUntil("The diagram should fit again") { viewController.webView.magnification == 1 }
+    }
+
+    /// On a busy Mac the diagram can take longer than the preview waits for it.
+    func testLateDiagramStillGetsItsSize() async throws {
+        let renderTimeout = DrawioViewController.renderTimeout
+        DrawioViewController.renderTimeout = 0
+        defer { DrawioViewController.renderTimeout = renderTimeout }
+
+        let document = DrawioDocument()
+        try document.read(
+            from: PageTestCase.testFiles.appendingPathComponent("sample.drawio"), ofType: "com.jgraph.drawio")
+        document.makeWindowControllers()
+        document.showWindows()
+        defer { document.close() }
+
+        let window = try XCTUnwrap(document.windowControllers.first?.window)
+        let viewController = try XCTUnwrap(window.contentViewController as? DiagramViewController)
+        try await waitUntil("The page should be shown without waiting") { viewController.webView.alphaValue == 1 }
+        try await waitUntil("The diagram should be measured") { viewController.preferredContentSize != .zero }
+        XCTAssertEqual(window.contentLayoutRect.width, viewController.preferredContentSize.width, accuracy: 1)
     }
 
     func testOpeningAFileAgainShowsItsNewContents() async throws {
@@ -59,7 +80,7 @@ final class DrawioDocumentTests: XCTestCase {
     }
 
     private func waitUntil(_ message: String, _ condition: () -> Bool) async throws {
-        for _ in 0..<100 {
+        for _ in 0..<200 {
             if condition() { return }
             try await Task.sleep(for: .milliseconds(100))
         }

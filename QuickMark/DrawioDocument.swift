@@ -29,15 +29,18 @@ final class DrawioDocument: NSDocument {
 
         let initialFrame = window.frame
         shownXML = xml
-        viewController.show(xml: xml) { [weak viewController, weak window] error in
-            if let error { NSLog("QuickMark: can't show the diagram: %@", error.localizedDescription) }
-            guard let viewController, let window, viewController.preferredContentSize != .zero,
-                  // Leave a window alone that was moved, or that is a tab or in full screen
-                  window.frame == initialFrame, !window.styleMask.contains(.fullScreen),
+        viewController.onMeasured = { [weak viewController, weak window] in
+            guard let viewController, let window else { return }
+            viewController.onMeasured = nil
+            // Leave a window alone that was moved, or that is a tab or in full screen
+            guard window.frame == initialFrame, !window.styleMask.contains(.fullScreen),
                   (window.tabbedWindows?.count ?? 1) < 2 else { return }
             window.setContentSize(viewController.preferredContentSize)
             window.center()
             Self.cascadePoint = window.cascadeTopLeft(from: Self.cascadePoint)
+        }
+        viewController.show(xml: xml) { error in
+            if let error { NSLog("QuickMark: can't show the diagram: %@", error.localizedDescription) }
         }
     }
 
