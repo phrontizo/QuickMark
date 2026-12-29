@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17.936001" height="18" viewBox="0 0 17.936001 18">
+	<defs>
+		<linearGradient id="zo8zg1" x1="8.709" y1="-.017" x2="8.709" y2="11.629" gradientUnits="userSpaceOnUse">
+			<stop offset=".18" stop-color="#5ea0ef"/>
+			<stop offset="1" stop-color="#0078d4"/>
+		</linearGradient>
+		<linearGradient id="zo8zg2" x1="6.938" y1="11.629" x2="6.938" y2="16.125" gradientUnits="userSpaceOnUse">
+			<stop offset=".202" stop-color="#1f56a3"/>
+			<stop offset="1" stop-color="#1490df"/>
+		</linearGradient>
+		<linearGradient id="zo8zg3" x1="13.625" y1="9.249" x2="13.625" y2="17.97" gradientUnits="userSpaceOnUse">
+			<stop offset=".131" stop-color="#b796f9"/>
+			<stop offset="1" stop-color="#773adc"/>
+		</linearGradient>
+	</defs>
+	<path d="m17.417.585v9.468a.28.28 0 0 1-.472.2 4.728 4.728 0 0 0-7.515 1.371H.586A.587.587 0 0 1 0 11.037V.586A.586.586 0 0 1 .586 0h16.246a.585.585 0 0 1 .585.585z" fill="url(#zo8zg1)"/>
+	<path d="M9.133 16.056H4.446a1.018 1.018 0 0 1 .86-.983C7.03 14.867 7.03 13.627 7.03 11.629h2.4a4.729 4.729 0 0 0-.041 4.032.28.28 0 0 1-.256.395z" fill="url(#zo8zg2)"/>
+	<rect x="6.993" y="4.814" width="2.697" height="2.697" rx=".106" fill="#9cebff"/>
+	<path d="M11.395 2.912H8.847a.1.1 0 0 0-.105.1v0 .463a.1.1 0 0 0 .105.1h1.874a.212.212 0 0 1 .212.211v0 1.914a.1.1 0 0 0 .1.1h.465a.1.1 0 0 0 .1-.1V3.123A.21.21 0 0 0 11.387 2.912Z" fill="#773adc"/>
+	<path d="M10.501 6.249V7.927A.192.192 0 0 1 10.308 8.119H6.479A.193.193 0 0 1 6.286 7.927v0-3.615A.193.193 0 0 1 6.479 4.119h1.92a.1.1 0 0 0 .1-.1v0-.4a.1.1 0 0 0-.1-.1H5.868A.192.192 0 0 0 5.675 3.71v4.831a.192.192 0 0 0 .193.192h5.056A.193.193 0 0 0 11.117 8.541V6.249a.1.1 0 0 0-.105-.1h-.4a.1.1 0 0 0-.106.1z" fill="#fff"/>
+	<rect x="9.315" y="9.379" width="8.621" height="8.621" rx="4.311" fill="url(#zo8zg3)"/>
+	<path d="m15.834 16.209h-4.417l.01-.026.9-2.054q.639-1.458 1.278-2.918a.057.057 0 0 1 .063-.041c.082 0 .082 0 .112.074q.737 1.782 1.474 3.562l.57 1.379zM14.968 15.9 13.498 12.286 11.905 15.9Z" fill="#fff"/>
+</svg>

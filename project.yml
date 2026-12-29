@@ -74,6 +74,12 @@ targets:
       - path: SharedResources/viewer-static.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/stencils.min.js
+        buildPhase: resources
+        type: file
+      - path: SharedResources/drawio-assets
+        buildPhase: resources
+        type: folder
       - path: SharedResources/highlight.min.js
         buildPhase: resources
         type: file
@@ -123,6 +129,12 @@ targets:
       - path: SharedResources/viewer-static.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/stencils.min.js
+        buildPhase: resources
+        type: file
+      - path: SharedResources/drawio-assets
+        buildPhase: resources
+        type: folder
     info:
       path: DrawIO/Info.plist
       properties:
@@ -180,8 +192,20 @@ targets:
           NSExtensionAttributes:
             QLSupportedContentTypes:
               - public.json
+              # Quick Look only passes on files whose type is listed. Editors that declare
+              # a type of their own for YAML or TOML take precedence over ours.
               - public.yaml
+              - org.yaml.yaml
+              - org.vim.yaml-file
+              - com.barebones.bbedit.yaml-source
+              - com.textadept.yaml-source
+              - de.codingmonkeys.subethaedit.yaml-source
               - org.toml.toml
+              - public.toml
+              - io.toml
+              - org.vim.toml-file
+              - com.barebones.bbedit.toml-source
+              - com.textadept.toml-source
               - public.xml
           NSExtensionPointIdentifier: com.apple.quicklook.preview
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewViewController
@@ -219,6 +243,12 @@ targets:
       - path: SharedResources/viewer-static.min.js
         buildPhase: resources
         type: file
+      - path: SharedResources/stencils.min.js
+        buildPhase: resources
+        type: file
+      - path: SharedResources/drawio-assets
+        buildPhase: resources
+        type: folder
       - path: SharedResources/highlight.min.js
         buildPhase: resources
         type: file

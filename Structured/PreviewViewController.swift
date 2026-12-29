@@ -5,7 +5,7 @@ import WebKit
 @MainActor
 class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController, WKNavigationDelegate {
 
-    private var webView: WKWebView!
+    private var previewView: PreviewView!
     nonisolated(unsafe) private var tempFileURL: URL?
     private static let tempFilePrefix = "quickstructured-"
 
@@ -15,18 +15,21 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     override func loadView() {
         FileUtilities.cleanupStaleTempFiles(prefix: Self.tempFilePrefix)
-        let config = WKWebViewConfiguration()
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        #if DEBUG
-        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
-        #endif
-        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
-        webView.navigationDelegate = self
-        self.view = webView
+        previewView = PreviewView { [weak self] in
+            let config = WKWebViewConfiguration()
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            #if DEBUG
+            config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+            #endif
+            let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+            webView.navigationDelegate = self
+            return webView
+        }
+        self.view = previewView
     }
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
-        webView.appearance = AppearancePreference.structured.nsAppearance
+        previewView.appearance = AppearancePreference.structured.nsAppearance
         do {
             let content = try FileUtilities.readFile(at: url)
 
@@ -39,7 +42,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
                 .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).html")
             try html.write(to: tempFile, atomically: true, encoding: .utf8)
             tempFileURL = tempFile
-            webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            previewView.load(page: tempFile, plainText: content)
             handler(nil)
         } catch {
             handler(error)
@@ -99,11 +102,10 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-        if navigationAction.navigationType == .linkActivated {
-            decisionHandler(.cancel)
-        } else {
-            decisionHandler(.allow)
-        }
+        // The page has no links, so nothing but the page itself should load
+        let isAllowed = navigationAction.navigationType != .linkActivated
+            && LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+        decisionHandler(isAllowed ? .allow : .cancel)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -115,9 +117,7 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        NSLog("QuickStructured: WebContent process terminated — reloading")
-        if let temp = tempFileURL {
-            webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        }
+        NSLog("QuickStructured: WebContent process terminated")
+        previewView.recoverFromCrash()
     }
 }

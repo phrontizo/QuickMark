@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18.03" height="12.750854" viewBox="0 0 18.03 12.750854">
+	<defs>
+		<linearGradient id="yb9dg1" x1="8.51" y1=".58" x2="8.51" y2="17.27" gradientUnits="userSpaceOnUse">
+			<stop offset=".09" stop-color="#6cc6b9"/>
+			<stop offset=".46" stop-color="#6ac4b7"/>
+			<stop offset=".64" stop-color="#62bdb0"/>
+			<stop offset=".77" stop-color="#56b1a4"/>
+			<stop offset=".88" stop-color="#439f93"/>
+			<stop offset=".98" stop-color="#2c897d"/>
+			<stop offset="1" stop-color="#258277"/>
+		</linearGradient>
+	</defs>
+	<path d="M.55 4.1785469e-4H17.49A.52.52 0 0 1 18.03.49041785V12.260418a.52.52 0 0 1-.54.49H.55A.53.53 0 0 1 0 12.260418V.51041785A.53.53 0 0 1 .55 4.1785469e-4Z" fill="url(#yb9dg1)"/>
+	<g fill="#fff">
+		<path d="m7.49 1.5104179h8.09a.16.16 0 0 1 .16.15v4.47a.16.16 0 0 1-.16.15H7.49a.16.16 0 0 1-.16-.15v-4.48a.16.16 0 0 1 .16-.14z"/>
+		<rect x="2.24" y="1.5004178" width="3.41" height="9.61" rx=".15"/>
+		<path d="M12.41 7.6304179h3.14a.15.15 0 0 1 .15.15v3.19a.15.15 0 0 1-.15.14h-3.14a.15.15 0 0 1-.15-.14V7.7804179a.15.15 0 0 1 .15-.15zM7.44 7.6304179h3.05a.15.15 0 0 1 .15.15v3.19a.14.14 0 0 1-.14.14H7.49a.15.15 0 0 1-.15-.15V7.7804179a.14.14 0 0 1 .1-.15z"/>
+	</g>
+</svg>

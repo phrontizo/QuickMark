@@ -2,6 +2,14 @@ import XCTest
 
 class MxGraphHelperTests: XCTestCase {
 
+    private static let assetsURL = URL(fileURLWithPath: "/path/to/drawio-assets", isDirectory: true)
+
+    func testViewerLoadsItsFilesFromTheBundle() {
+        let folder = URL(fileURLWithPath: "/a \"b\"</script>/c", isDirectory: true)
+        let script = MxGraphHelper.viewerSetupScript(assetsURL: folder)
+        XCTAssertTrue(script.contains("DRAW_MATH_URL = \"file:///a%20%22b%22%3C/script%3E/c\";"), script)
+    }
+
     func testDrawioDivProducesMxgraphDiv() {
         let xml = "<mxfile><diagram>content</diagram></mxfile>"
         let result = MxGraphHelper.drawioDiv(xml: xml)
@@ -65,7 +73,7 @@ class MxGraphHelperTests: XCTestCase {
 
     func testBuildHTMLProducesCompleteDocument() {
         let viewerURL = URL(fileURLWithPath: "/path/to/viewer-static.min.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
 
         XCTAssertTrue(html.contains("<!DOCTYPE html>"), "Should start with DOCTYPE")
         XCTAssertTrue(html.contains("</html>"), "Should close HTML tag")
@@ -75,15 +83,39 @@ class MxGraphHelperTests: XCTestCase {
 
     func testBuildHTMLContainsTabBarDiv() {
         let viewerURL = URL(fileURLWithPath: "/path/to/viewer.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
 
         XCTAssertTrue(html.contains("id=\"drawio-tabs\""), "Should contain tab bar div")
     }
 
     func testBuildHTMLEscapesViewerURL() {
         let viewerURL = URL(string: "file:///path/with%22quotes&amps")!
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURL: viewerURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
 
         XCTAssertTrue(html.contains("&amp;amps"), "Ampersands in viewer URL should be escaped")
+    }
+
+    // MARK: - HTML Escaping
+
+    func testEscapingALargeFileIsQuick() {
+        let start = Date()
+        XCTAssertEqual(String(repeating: "\"key\": 1,\n", count: 200_000).htmlEscaped.utf8.count, 4_000_000)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
+    func testHTMLEscapingIgnoresCombiningCharacters() {
+        // A combining mark joins the preceding character into one Swift Character,
+        // but an HTML parser still sees the bare quote or bracket.
+        for (raw, escaped) in [("\"", "&quot;"), ("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("'", "&#x27;")] {
+            for mark in ["\u{0301}", "\u{0338}", "\u{200D}", "\u{FE0F}"] {
+                XCTAssertEqual(Array((raw + mark).htmlEscaped.unicodeScalars), Array((escaped + mark).unicodeScalars))
+            }
+        }
+    }
+
+    func testDrawioDivCannotBeBrokenOutOf() {
+        let result = MxGraphHelper.drawioDiv(xml: "<diagram name=\"a\"\u{0301} onfocus=\"x\"/>")
+        let quotes = result.unicodeScalars.filter { $0 == "\"" }.count
+        XCTAssertEqual(quotes, 4, "Only the quotes around the two attributes may be unescaped")
     }
 }

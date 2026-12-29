@@ -25,8 +25,9 @@ body {
 pre {
     margin: 0;
     padding: 16px 0;
-    overflow-x: auto;
     tab-size: 4;
+    /* Without the script */
+    overflow-x: auto;
 }
 
 code {
@@ -35,20 +36,48 @@ code {
     line-height: 1.5;
 }
 
-.line {
+/* Added by structured-render.js. Two classes, to override the theme's padding. */
+code.hljs.hljs {
+    --number-width: max(4em, calc(var(--digits, 1) * 1ch + 24px));
+    position: relative;
     display: block;
     padding: 0;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* The border between the line numbers and the text, also next to wrapped lines */
+code.hljs::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--number-width);
+    border-inline-start: 1px solid var(--line-border);
+}
+
+/* Blocks of lines in a long file. WebKit skips the ones off screen from Safari 18 on. */
+.lines {
+    display: block;
+    content-visibility: auto;
+}
+
+/* The number hangs in the padding, so that wrapped text lines up with the first row */
+.line {
+    display: block;
+    padding-inline-start: calc(var(--number-width) + 13px);
     padding-inline-end: 16px;
+    text-indent: calc(-1 * (var(--number-width) + 13px));
 }
 
 .line-number {
     display: inline-block;
-    width: 4em;
+    width: var(--number-width);
     padding-inline-end: 12px;
-    margin-inline-end: 12px;
+    margin-inline-end: 13px;
     text-align: end;
+    text-indent: 0;
     color: var(--line-num);
-    border-inline-end: 1px solid var(--line-border);
     user-select: none;
     -webkit-user-select: none;
 }

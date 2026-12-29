@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.276" height="16.999044" viewBox="0 0 15.276 16.999044">
+	<defs>
+		<linearGradient id="odfyg1" x1="10.291" y1="8.24595535" x2="10.291" y2="1.00095535" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#37c2b1"/>
+			<stop offset=".565" stop-color="#3fddc3"/>
+			<stop offset=".908" stop-color="#42e8ca"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-1.362 -.50095535)">
+		<path d="m15.335 11.969h1.124a.179.179 0 0 1 .179.179v3.86h-1.482v-3.86a.179.179 0 0 1 .179-.179z" fill="#767676"/>
+		<path d="m1.542 12.066h1.172a.18.18 0 0 1 .18.18v3.763H1.362v-3.764a.18.18 0 0 1 .18-.179z" fill="#767676"/>
+		<path d="m8.741 9.116h1v15.276h-1A.487.487 0 0 1 8.254 23.905V9.6A.487.487 0 0 1 8.741 9.116Z" transform="rotate(-90 9 16.754)" fill="#949494"/>
+		<rect x="3.708" y="7.275" width="2.879" height="7.754" rx=".375" fill="#0078d4"/>
+		<rect x="7.55" y="7.275" width="2.879" height="7.754" rx=".375" fill="#0078d4"/>
+		<rect x="11.391" y="7.275" width="2.879" height="7.754" rx=".375" fill="#37c2b1"/>
+		<path d="M14.1 3.52 11.129.545A.152.152 0 0 0 10.87.652V2.386C7.289 2.386 3.708 4.299 3.708 7.745 4.22 6.977 6.778 4.934 10.87 4.934V6.6a.152.152 0 0 0 .259.107L14.1 3.734a.15.15 0 0 0 0-.214z" fill="url(#odfyg1)"/>
+	</g>
+</svg>

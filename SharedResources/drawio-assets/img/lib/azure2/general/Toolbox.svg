@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="14.862558" viewBox="0 0 17 14.862558">
+	<defs>
+		<linearGradient id="dseag1" x1="9.5" y1="17.9994412" x2="9.5" y2="6.1274412" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".156" stop-color="#1380da"/>
+			<stop offset=".528" stop-color="#3c91e5"/>
+			<stop offset=".822" stop-color="#559cec"/>
+			<stop offset="1" stop-color="#5ea0ef"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.5 -1.5684412)">
+		<path d="m13.135 4.659h-.85V2.422a.1.1 0 0 0-.026 0H5.845a.093.093 0 0 0-.026 0v2.237h-.85v-2.28a.846.846 0 0 1 .876-.81h6.414a.846.846 0 0 1 .876.81z" fill="#a3a3a3"/>
+		<rect x=".5" y="4.559" width="17" height="11.872" rx=".567" fill="url(#dseag1)"/>
+		<rect x=".5" y="7.594" width="17" height="1.311" fill="#9cebff"/>
+		<path d="M6.617 8.905H11.5v1.531a.281.281 0 0 1-.281.281H6.9A.281.281 0 0 1 6.619 10.436V8.905Z" fill="#005ba1"/>
+		<polygon points="5.144 15.378 6.015 12.662 .5 10.894 .5 13.889" fill="#83b9f9"/>
+		<path d="m17.5 10.745a2.718 2.718 0 1 0 0 4.837z" fill="#5ea0ef"/>
+	</g>
+</svg>

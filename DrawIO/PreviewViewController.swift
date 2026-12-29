@@ -3,13 +3,17 @@ import Quartz
 import WebKit
 
 @MainActor
-class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController, WKNavigationDelegate {
+class PreviewViewController: NSViewController, @preconcurrency QLPreviewingController, WKNavigationDelegate, WKUIDelegate {
 
-    private var webView: WKWebView!
-    private var contentSize: CGSize = .zero
+    private var previewView: PreviewView!
+    private var webView: WKWebView { previewView.webView }
+    /// Identifies the current file, so that callbacks for an earlier one are ignored.
+    private var loadID = 0
     nonisolated(unsafe) private var completionHandler: ((Error?) -> Void)?
     nonisolated(unsafe) private var tempFileURL: URL?
     private static let tempFilePrefix = "quickdrawio-"
+    /// How long to wait for the diagram before showing whatever there is.
+    private static let renderTimeout: TimeInterval = 5
 
     deinit {
         // Complete any pending handler so QuickLook doesn't hang if dismissed mid-load.
@@ -24,33 +28,47 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
 
     override func loadView() {
         FileUtilities.cleanupStaleTempFiles(prefix: Self.tempFilePrefix)
-        let config = WKWebViewConfiguration()
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        #if DEBUG
-        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
-        #endif
-        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
-        webView.navigationDelegate = self
-        webView.allowsMagnification = true
-        // Hidden until content is measured and scaled to prevent flash
-        webView.alphaValue = 0
-        self.view = webView
+        previewView = PreviewView { [weak self] in
+            let config = WKWebViewConfiguration()
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            #if DEBUG
+            config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+            #endif
+            let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+            webView.navigationDelegate = self
+            webView.uiDelegate = self
+            webView.allowsMagnification = true
+            // Hidden until content is measured and scaled to prevent flash
+            webView.alphaValue = 0
+            return webView
+        }
+        previewView.onFallback = { [weak self] in self?.finish() }
+        self.view = previewView
     }
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
-        webView.appearance = AppearancePreference.drawio.nsAppearance
+        // QuickLook can reuse the controller: complete the request this one replaces
+        completionHandler?(nil)
+        completionHandler = nil
+        loadID += 1
+        webView.magnification = 1
+        webView.alphaValue = 0
+        previewView.appearance = AppearancePreference.drawio.nsAppearance
+
         do {
             let xml = try FileUtilities.readFile(at: url)
             let bundle = Bundle(for: type(of: self))
 
-            guard let viewerURL = bundle.url(forResource: "viewer-static.min", withExtension: "js") else {
+            let viewerURLs = MxGraphHelper.viewerScriptNames.compactMap { bundle.url(forResource: $0, withExtension: "js") }
+            guard viewerURLs.count == MxGraphHelper.viewerScriptNames.count,
+                  let assetsURL = MxGraphHelper.assetsURL(in: bundle) else {
                 let error = NSError(domain: "com.phrontizo.QuickMark.QuickMarkDrawio", code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "viewer-static.min.js not found in bundle"])
+                    userInfo: [NSLocalizedDescriptionKey: "The draw.io viewer is missing from the bundle"])
                 handler(error)
                 return
             }
 
-            let html = MxGraphHelper.buildHTML(xml: xml, viewerURL: viewerURL)
+            let html = MxGraphHelper.buildHTML(xml: xml, viewerURLs: viewerURLs, assetsURL: assetsURL)
 
             if let old = tempFileURL { try? FileManager.default.removeItem(at: old) }
             let tempFile = FileManager.default.temporaryDirectory
@@ -60,11 +78,29 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
             // Defer completion until diagram is measured so QuickLook
             // gets the right preferredContentSize before showing the window.
             self.completionHandler = handler
-            webView.loadFileURL(tempFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+            let currentLoad = loadID
+            previewView.load(page: tempFile, plainText: xml)
+
+            // The page may never answer, for example if a script in it hangs
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.renderTimeout) { [weak self] in
+                guard let self, self.loadID == currentLoad, self.completionHandler != nil else { return }
+                NSLog("QuickDrawio: timed out waiting for the diagram")
+                self.finish()
+            }
         } catch {
             handler(error)
         }
     }
+
+    /// Shows the web view and completes the pending QuickLook request, if any.
+    private func finish(error: Error? = nil) {
+        let pendingHandler = completionHandler
+        completionHandler = nil
+        pendingHandler?(error)
+        webView.alphaValue = 1
+    }
+
+    // MARK: - Navigation
 
     func webView(
         _ webView: WKWebView,
@@ -73,7 +109,8 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
     ) {
         guard navigationAction.navigationType == .linkActivated,
               let url = navigationAction.request.url else {
-            decisionHandler(.allow)
+            let isAllowed = LinkPolicy.isPreviewPage(navigationAction.request.url, tempFile: tempFileURL)
+            decisionHandler(isAllowed ? .allow : .cancel)
             return
         }
         decisionHandler(.cancel)
@@ -82,117 +119,94 @@ class PreviewViewController: NSViewController, @preconcurrency QLPreviewingContr
         }
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard completionHandler != nil else { return }
-        pollForDiagram(attempts: 0)
+    /// Links on shapes open through window.open, which needs a click because
+    /// `javaScriptCanOpenWindowsAutomatically` is off.
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        if let url = navigationAction.request.url,
+           case .openExternal(let externalURL) = LinkPolicy.action(for: url) {
+            NSWorkspace.shared.open(externalURL)
+        }
+        return nil
+    }
+
+    /// Starts measuring here rather than in `didFinish`, which waits for every
+    /// image in the page to load.
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard completionHandler != nil, navigation === previewView.currentNavigation else { return }
+        pollForDiagram(load: loadID)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        NSLog("QuickDrawio: navigation failed: %@", error.localizedDescription)
-        completionHandler?(error)
-        completionHandler = nil
-        webView.alphaValue = 1
+        navigationFailed(navigation, error)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        NSLog("QuickDrawio: provisional navigation failed: %@", error.localizedDescription)
-        completionHandler?(error)
-        completionHandler = nil
-        webView.alphaValue = 1
+        navigationFailed(navigation, error)
+    }
+
+    private func navigationFailed(_ navigation: WKNavigation?, _ error: Error) {
+        guard let currentNavigation = previewView.currentNavigation, navigation === currentNavigation else { return }
+        if (error as? URLError)?.code == .cancelled { return }
+        NSLog("QuickDrawio: navigation failed: %@", error.localizedDescription)
+        finish(error: error)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        NSLog("QuickDrawio: WebContent process terminated — reloading")
+        NSLog("QuickDrawio: WebContent process terminated")
         // Complete any pending handler so QuickLook doesn't hang waiting
-        completionHandler?(nil)
-        completionHandler = nil
-        webView.alphaValue = 1
-        if let temp = tempFileURL {
-            webView.loadFileURL(temp, allowingReadAccessTo: URL(fileURLWithPath: "/"))
-        }
+        finish()
+        previewView.recoverFromCrash()
     }
 
-    /// Polls for the rendered diagram element until it has non-zero dimensions,
-    /// checking every 50ms for up to 3 seconds before giving up.
-    private func pollForDiagram(attempts: Int) {
-        let js = """
-        (function() {
-            if (!document.querySelector('svg')) return null;
-            var d = document.documentElement;
-            var w = d.scrollWidth;
-            var h = d.scrollHeight;
-            if (w > 0 && h > 0) return JSON.stringify({w: w, h: h});
-            return null;
-        })()
-        """
-        webView.evaluateJavaScript(js) { [weak self] result, error in
-            guard let self = self else { return }
+    // MARK: - Sizing
+
+    /// Checks every 50ms for the rendered diagram, until it has a size or
+    /// `renderTimeout` completes the request.
+    private func pollForDiagram(load: Int) {
+        webView.evaluateJavaScript(MxGraphHelper.measureScript) { [weak self] result, error in
+            guard let self, self.loadID == load, self.completionHandler != nil else { return }
             #if DEBUG
             if let error = error {
                 NSLog("QuickDrawio: JS evaluation error: %@", error.localizedDescription)
             }
             #endif
-            if let json = result as? String {
-                self.applyDiagramSize(json: json)
-            } else if attempts < 60 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                    self?.pollForDiagram(attempts: attempts + 1)
-                }
+            if let size = result as? [Double], size.count == 2 {
+                self.applyDiagramSize(width: size[0], height: size[1])
             } else {
-                NSLog("QuickDrawio: diagram poll timed out after 3 seconds")
-                self.completionHandler?(nil)
-                self.completionHandler = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                    self?.pollForDiagram(load: load)
+                }
+            }
+        }
+    }
+
+    private func applyDiagramSize(width: CGFloat, height: CGFloat) {
+        // Tell QuickLook the ideal window size: not too small to be useful,
+        // and capped at screen bounds
+        let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1200, height: 900)
+        preferredContentSize = CGSize(
+            width: min(max(width + 20, 400), screen.width * 0.8),
+            height: min(max(height + 20, 300), screen.height * 0.8))
+
+        // Scale once QuickLook has had a chance to resize the view, then show it.
+        // The page follows later size changes itself.
+        let currentLoad = loadID
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.loadID == currentLoad else { return }
+            self.webView.evaluateJavaScript(MxGraphHelper.fitScript) { [weak self] _, _ in
+                guard let self, self.loadID == currentLoad else { return }
                 self.webView.alphaValue = 1
             }
         }
-    }
-
-    private func applyDiagramSize(json: String) {
-        guard let data = json.data(using: .utf8),
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let w = obj["w"] as? CGFloat,
-              let h = obj["h"] as? CGFloat,
-              w > 0, h > 0 else {
-            NSLog("QuickDrawio: failed to parse diagram size from: %@", json)
-            completionHandler?(nil)
-            completionHandler = nil
-            webView.alphaValue = 1
-            return
-        }
-
-        contentSize = CGSize(width: w, height: h)
-
-        // Tell QuickLook the ideal window size (capped at screen bounds)
-        let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1200, height: 900)
-        let prefW = min(w + 20, screen.width * 0.8)
-        let prefH = min(h + 20, screen.height * 0.8)
-        preferredContentSize = CGSize(width: prefW, height: prefH)
 
         // Signal QuickLook that the preview is ready (with correct size set)
-        completionHandler?(nil)
+        let pendingHandler = completionHandler
         completionHandler = nil
-
-        // Scale diagram to fit the current view
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            let viewW = self.view.bounds.width
-            let viewH = self.view.bounds.height
-            if w > viewW || h > viewH {
-                let scale = min(viewW / w, viewH / h)
-                self.webView.magnification = scale
-            }
-            self.webView.alphaValue = 1
-        }
+        pendingHandler?(nil)
     }
-
-    override func viewDidLayout() {
-        super.viewDidLayout()
-        guard contentSize.width > 0, contentSize.height > 0 else { return }
-        // Re-fit on window resize
-        let viewW = view.bounds.width
-        let viewH = view.bounds.height
-        let scale = min(viewW / contentSize.width, viewH / contentSize.height, 1.0)
-        webView.magnification = scale
-    }
-
 }

@@ -1,117 +1,70 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ─── Pinned versions and expected SHA-256 hashes ───────────────────────
-# To upgrade a library: bump the version, then run:
+# ─── Pinned versions ───────────────────────────────────────────────────
+# scripts/libs.sha256 holds the expected SHA-256 of every bundled file, except for
+# the draw.io pictures, which are in scripts/drawio-assets.sha256. CI checks the
+# committed files against both. To upgrade a library, bump its version here,
+# then run:
 #   ./scripts/download-libs.sh --rehash
-# This downloads everything and prints new hashes to paste below.
+# This downloads everything and rewrites both lists. Check their diff: only the
+# files of the library you bumped should change.
 # ───────────────────────────────────────────────────────────────────────
 
-MARKDOWN_IT_VER="14.1.0"
-MARKDOWN_IT_HASH="38c70a1e7ca91ab40e2d9e6e60129851a717ed1c7d4acbbdd41bf9503791cf68"
-
-TASK_LISTS_VER="2.1.1"
-TASK_LISTS_HASH="4f3b23f41bb3787957da2602fbccc4df0d017928c1fce62583159e096b832a81"
-
+MARKDOWN_IT_VER="14.4.0"
 FOOTNOTE_VER="4.0.0"
-FOOTNOTE_HASH="d6fee58a3b56c5742fa18f3e01f1d317cc99975683ebd39c9195cb2aff0c2e42"
-
-ANCHOR_VER="9.2.0"
-ANCHOR_HASH="9ae7874d506368f9628f0ab85ba982cbe6816fff68592fbaf4a9581e86496d4b"
-
 TEXMATH_VER="1.0.0"
-TEXMATH_JS_HASH="b01b706e6d23e8270a55228fdba35b557127b6f2af5b4c23ca22b15bdbd1c09d"
-TEXMATH_CSS_HASH="8d886ea32b7d159ca2fe4acf396d227a539edb0b474a3d166d6afb6da3834d40"
-
 HLJS_VER="11.11.1"
-HLJS_HASH="c4a399dd6f488bc97a3546e3476747b3e714c99c57b9473154c6fb8d259b9381"
-HLJS_LIGHT_HASH="3a9a5def8b9c311e5ae43abde85c63133185eed4f0d9f67fea4b00a8308cf066"
-HLJS_DARK_HASH="9f208d022102b1d0c7aebfecd8e42ca7997d5de636649d2b31ea63093d809019"
-
-KATEX_VER="0.16.21"
-KATEX_HASH="863811e2baa0849c77bc92d26d44f4d0a4843c2a8ab52c462017dea57316e4d8"
-KATEX_CSS_HASH="f787891b550d554c214aa8902f39ac46df2dbd48fdec500a2040a5dce1e8ab58"
-
-MERMAID_VER="11.4.1"
-MERMAID_HASH="a43bc1afd446f9c4cc66ac5dd45d02e8d65e26fc5344ec0ef787f88d6ddb6f9e"
-
-# draw.io viewer has no semver — hash-only verification
-# Pinned 2025-03-13 from https://viewer.diagrams.net/js/viewer-static.min.js
-DRAWIO_VIEWER_HASH="a288ecea83e956cf8f40aa6a3fe8e604c790ba46e767498dbba4049d209c366b"
+KATEX_VER="0.18.11"
+MERMAID_VER="11.17.2"
+DRAWIO_VER="32.8.8"
 
 # ──────────────────────────────────────────────────────────────────────
 
-RESOURCES_DIR="Markdown/Resources"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+CHECKSUMS="$PWD/scripts/libs.sha256"
+ASSET_CHECKSUMS="$PWD/scripts/drawio-assets.sha256"
+MARKDOWN_DIR="Markdown/Resources"
+SHARED_DIR="SharedResources"
+ASSETS_DIR="$SHARED_DIR/drawio-assets"
+
+# Everything is downloaded to a staging directory with the same layout as the
+# repository, and only copied over once all the checksums match.
 TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
+STAGE="$TEMP_DIR/stage"
+mkdir -p "$STAGE/$MARKDOWN_DIR" "$STAGE/$ASSETS_DIR"
 
 REHASH=false
 if [[ "${1:-}" == "--rehash" ]]; then
   REHASH=true
-  echo "Running in rehash mode — downloading and printing new hashes..."
-  echo ""
 fi
 
-# Verify SHA-256 hash of a downloaded file. In --rehash mode, prints the new hash instead.
-verify_hash() {
-  local file="$1" expected="$2" name="$3"
-  local actual
-  actual=$(shasum -a 256 "$file" | awk '{print $1}')
-  if $REHASH; then
-    echo "  $name: $actual"
-    return
-  fi
-  if [ "$actual" != "$expected" ]; then
-    echo "ERROR: SHA-256 mismatch for $name"
-    echo "  expected: $expected"
-    echo "  actual:   $actual"
-    echo "  Run './scripts/download-libs.sh --rehash' after updating version pins."
-    exit 1
-  fi
+NPM="https://cdn.jsdelivr.net/npm"
+
+# download <url> <destination>
+download() {
+  echo "  $1"
+  curl -sSfL -o "$2" "$1"
 }
 
 echo "Downloading JS/CSS libraries..."
 
 # --- markdown-it and plugins ---
-curl -sfLo "$RESOURCES_DIR/markdown-it.min.js" \
-  "https://cdn.jsdelivr.net/npm/markdown-it@$MARKDOWN_IT_VER/dist/markdown-it.min.js"
-verify_hash "$RESOURCES_DIR/markdown-it.min.js" "$MARKDOWN_IT_HASH" "markdown-it"
-echo "  markdown-it@$MARKDOWN_IT_VER ✓"
+download "$NPM/markdown-it@$MARKDOWN_IT_VER/dist/markdown-it.min.js" "$STAGE/$MARKDOWN_DIR/markdown-it.min.js"
+download "$NPM/markdown-it-footnote@$FOOTNOTE_VER/dist/markdown-it-footnote.min.js" "$STAGE/$MARKDOWN_DIR/markdown-it-footnote.min.js"
 
-curl -sfLo "$RESOURCES_DIR/markdown-it-task-lists.min.js" \
-  "https://cdn.jsdelivr.net/npm/markdown-it-task-lists@$TASK_LISTS_VER/dist/markdown-it-task-lists.min.js"
-verify_hash "$RESOURCES_DIR/markdown-it-task-lists.min.js" "$TASK_LISTS_HASH" "task-lists"
-echo "  markdown-it-task-lists@$TASK_LISTS_VER ✓"
-
-curl -sfLo "$RESOURCES_DIR/markdown-it-footnote.min.js" \
-  "https://cdn.jsdelivr.net/npm/markdown-it-footnote@$FOOTNOTE_VER/dist/markdown-it-footnote.min.js"
-verify_hash "$RESOURCES_DIR/markdown-it-footnote.min.js" "$FOOTNOTE_HASH" "footnote"
-echo "  markdown-it-footnote@$FOOTNOTE_VER ✓"
-
-curl -sfLo "$RESOURCES_DIR/markdownItAnchor.umd.js" \
-  "https://cdn.jsdelivr.net/npm/markdown-it-anchor@$ANCHOR_VER/dist/markdownItAnchor.umd.js"
-verify_hash "$RESOURCES_DIR/markdownItAnchor.umd.js" "$ANCHOR_HASH" "markdown-it-anchor"
-echo "  markdown-it-anchor@$ANCHOR_VER ✓"
-
-# --- markdown-it-texmath ---
-curl -sfLo "$RESOURCES_DIR/texmath.min.js" \
-  "https://cdn.jsdelivr.net/npm/markdown-it-texmath@$TEXMATH_VER/texmath.min.js"
-verify_hash "$RESOURCES_DIR/texmath.min.js" "$TEXMATH_JS_HASH" "texmath.js"
-curl -sfLo "$RESOURCES_DIR/texmath.min.css" \
-  "https://cdn.jsdelivr.net/npm/markdown-it-texmath@$TEXMATH_VER/css/texmath.min.css"
-verify_hash "$RESOURCES_DIR/texmath.min.css" "$TEXMATH_CSS_HASH" "texmath.css"
-echo "  texmath@$TEXMATH_VER ✓"
+# The package has no minified files. Don't request texmath.min.js: jsDelivr would
+# generate it on the fly, so its hash could change.
+download "$NPM/markdown-it-texmath@$TEXMATH_VER/texmath.js" "$STAGE/$MARKDOWN_DIR/texmath.min.js"
+download "$NPM/markdown-it-texmath@$TEXMATH_VER/css/texmath.css" "$STAGE/$MARKDOWN_DIR/texmath.min.css"
 
 # --- highlight.js (shared between Markdown and Structured extensions) ---
-curl -sfLo "SharedResources/highlight.min.js" \
-  "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@$HLJS_VER/build/highlight.min.js"
-verify_hash "SharedResources/highlight.min.js" "$HLJS_HASH" "highlight.js"
-curl -sfLo "$TEMP_DIR/github.min.css" \
-  "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@$HLJS_VER/build/styles/github.min.css"
-verify_hash "$TEMP_DIR/github.min.css" "$HLJS_LIGHT_HASH" "hljs-light-theme"
-curl -sfLo "$TEMP_DIR/github-dark.min.css" \
-  "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@$HLJS_VER/build/styles/github-dark.min.css"
-verify_hash "$TEMP_DIR/github-dark.min.css" "$HLJS_DARK_HASH" "hljs-dark-theme"
+HLJS_BASE="$NPM/@highlightjs/cdn-assets@$HLJS_VER"
+download "$HLJS_BASE/highlight.min.js" "$STAGE/$SHARED_DIR/highlight.min.js"
+download "$HLJS_BASE/styles/github.min.css" "$TEMP_DIR/github.min.css"
+download "$HLJS_BASE/styles/github-dark.min.css" "$TEMP_DIR/github-dark.min.css"
 
 # Combine hljs themes into media-query-wrapped stylesheet
 {
@@ -121,43 +74,50 @@ verify_hash "$TEMP_DIR/github-dark.min.css" "$HLJS_DARK_HASH" "hljs-dark-theme"
   echo "@media (prefers-color-scheme: dark) {"
   cat "$TEMP_DIR/github-dark.min.css"
   echo "}"
-} > "SharedResources/hljs-themes.css"
-echo "  highlight.js@$HLJS_VER ✓"
+} > "$STAGE/$SHARED_DIR/hljs-themes.css"
 
 # --- KaTeX ---
-KATEX_BASE="https://cdn.jsdelivr.net/npm/katex@$KATEX_VER/dist"
-curl -sfLo "$RESOURCES_DIR/katex.min.js" "$KATEX_BASE/katex.min.js"
-verify_hash "$RESOURCES_DIR/katex.min.js" "$KATEX_HASH" "katex.js"
-curl -sfLo "$TEMP_DIR/katex.min.css" "$KATEX_BASE/katex.min.css"
-verify_hash "$TEMP_DIR/katex.min.css" "$KATEX_CSS_HASH" "katex.css"
+KATEX_BASE="$NPM/katex@$KATEX_VER/dist"
+download "$KATEX_BASE/katex.min.js" "$STAGE/$MARKDOWN_DIR/katex.min.js"
+download "$KATEX_BASE/katex.min.css" "$TEMP_DIR/katex.min.css"
 
 # Download all fonts referenced in the CSS
 mkdir -p "$TEMP_DIR/fonts"
 grep -oE 'url\([^)]*fonts/[^)]+\)' "$TEMP_DIR/katex.min.css" | \
   sed 's/url(//;s/)//;s/"//g;s/'"'"'//g' | sort -u | while read -r font_path; do
-    curl -sfLo "$TEMP_DIR/$font_path" "$KATEX_BASE/$font_path"
+    download "$KATEX_BASE/$font_path" "$TEMP_DIR/$font_path"
 done
 
 # Inline fonts as base64 data URIs
 python3 scripts/inline-katex-fonts.py "$TEMP_DIR/katex.min.css" \
-  > "$RESOURCES_DIR/katex-inlined.min.css"
-echo "  KaTeX@$KATEX_VER (with inlined fonts) ✓"
+  > "$STAGE/$MARKDOWN_DIR/katex-inlined.min.css"
 
 # --- mermaid ---
-curl -sfLo "$RESOURCES_DIR/mermaid.min.js" \
-  "https://cdn.jsdelivr.net/npm/mermaid@$MERMAID_VER/dist/mermaid.min.js"
-verify_hash "$RESOURCES_DIR/mermaid.min.js" "$MERMAID_HASH" "mermaid.js"
-echo "  mermaid@$MERMAID_VER ✓"
+download "$NPM/mermaid@$MERMAID_VER/dist/mermaid.min.js" "$STAGE/$MARKDOWN_DIR/mermaid.min.js"
 
-# --- draw.io viewer (shared between Markdown and DrawIO extensions) ---
-mkdir -p "SharedResources"
-curl -sfLo "SharedResources/viewer-static.min.js" \
-  "https://viewer.diagrams.net/js/viewer-static.min.js"
-verify_hash "SharedResources/viewer-static.min.js" "$DRAWIO_VIEWER_HASH" "viewer-static.js"
-echo "  draw.io viewer ✓"
+# --- draw.io viewer and stencils (shared between Markdown and DrawIO extensions) ---
+DRAWIO_BASE="https://raw.githubusercontent.com/jgraph/drawio/v$DRAWIO_VER/src/main/webapp/js"
+download "$DRAWIO_BASE/viewer-static.min.js" "$STAGE/$SHARED_DIR/viewer-static.min.js"
+download "$DRAWIO_BASE/stencils.min.js" "$STAGE/$SHARED_DIR/stencils.min.js"
+
+# The pictures of the shape libraries (Azure, SAP...) and MathJax for formulas
+download "https://github.com/jgraph/drawio/releases/download/v$DRAWIO_VER/draw.war" "$TEMP_DIR/draw.war"
+unzip -q "$TEMP_DIR/draw.war" "img/*" "math4/es5/drawio-mathjax.min.js" -d "$TEMP_DIR/drawio"
+mv "$TEMP_DIR/drawio/img" "$TEMP_DIR/drawio/math4/es5/drawio-mathjax.min.js" "$STAGE/$ASSETS_DIR/"
 
 echo ""
-echo "All libraries downloaded to $RESOURCES_DIR/ and SharedResources/"
-ls -lh "$RESOURCES_DIR/"
-echo ""
-ls -lh SharedResources/
+if $REHASH; then
+  (cd "$STAGE" && shasum -a 256 "$MARKDOWN_DIR"/* "$SHARED_DIR"/*.*) > "$CHECKSUMS"
+  (cd "$STAGE" && find "$ASSETS_DIR" -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256) > "$ASSET_CHECKSUMS"
+  echo "Updated scripts/libs.sha256 and scripts/drawio-assets.sha256"
+elif ! (cd "$STAGE" && shasum -a 256 -c "$CHECKSUMS" && shasum -a 256 -c --quiet "$ASSET_CHECKSUMS"); then
+  echo "ERROR: checksum mismatch; no files were changed." >&2
+  echo "If you changed a version, run './scripts/download-libs.sh --rehash'." >&2
+  exit 1
+fi
+
+cp "$STAGE/$MARKDOWN_DIR"/* "$MARKDOWN_DIR/"
+cp "$STAGE/$SHARED_DIR"/*.* "$SHARED_DIR/"
+rm -rf "$ASSETS_DIR"
+mv "$STAGE/$ASSETS_DIR" "$ASSETS_DIR"
+echo "Libraries installed in $MARKDOWN_DIR/ and $SHARED_DIR/"

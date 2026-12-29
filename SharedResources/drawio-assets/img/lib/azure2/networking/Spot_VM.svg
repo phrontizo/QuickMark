@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17.171" height="15.87" viewBox="0 0 17.171 15.87">
+	<defs>
+		<linearGradient id="nmkug1" x1="8.585" y1="11.448" x2="8.585" y2="0" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".817" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="nmkug2" x1="8.588" y1="15.87" x2="8.588" y2="11.447" gradientUnits="userSpaceOnUse">
+			<stop offset=".149" stop-color="#ccc"/>
+			<stop offset="1" stop-color="#707070"/>
+		</linearGradient>
+		<linearGradient id="nmkug3" x1="8.614" y1="-.876" x2="8.614" y2="9.63" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset="1" stop-color="#005ba1"/>
+		</linearGradient>
+	</defs>
+	<rect x="0" y="0" width="17.171" height="11.447" rx=".548" fill="url(#nmkug1)"/>
+	<path d="m12.028 14.91c-1.7-.265-1.764-1.49-1.759-3.463H6.901c0 1.973-.062 3.2-1.76 3.463a1 1 0 0 0-.846.96h8.59a1 1 0 0 0-.857-.96z" fill="url(#nmkug2)"/>
+	<circle cx="8.614" cy="5.62" r="4.045" fill="url(#nmkug3)"/>
+	<polygon points="8.61 8.448 8.61 5.684 10.995 4.302 10.995 7.061" fill="#50e6ff"/>
+	<polygon points="6.226 4.302 8.611 2.915 10.995 4.302 8.611 5.688" fill="#c3f1ff"/>
+	<polygon points="6.22 7.051 6.244 4.291 8.616 5.698 8.592 8.458" fill="#9cebff"/>
+	<path d="m11.815 2.517a.324.324 0 0 0-.459 0 .336.336 0 0 0 0 .471 3.865 3.865 0 1 1-2.9-1.133l-.047.253a.125.125 0 0 0 .166.139l1.247-.474a.164.164 0 0 0 .043-.283L8.825.667a.124.124 0 0 0-.2.08L8.561 1.192a4.519 4.519 0 1 0 3.254 1.325z" fill="#fff"/>
+</svg>

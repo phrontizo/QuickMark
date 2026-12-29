@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16" viewBox="0 0 16 16">
+	<defs>
+		<linearGradient id="oeg3g1">
+			<stop offset="0" stop-color="#b77af4"/>
+			<stop offset="1" stop-color="#773adc"/>
+		</linearGradient>
+		<linearGradient id="oeg3g2" x1="5.06" y1="11.62" x2="5.06" y2="14.5" gradientUnits="userSpaceOnUse" xlink:href="#oeg3g1"/>
+		<linearGradient id="oeg3g3" x1="13.06" y1="11.62" x2="13.06" y2="14.5" gradientUnits="userSpaceOnUse" xlink:href="#oeg3g1"/>
+	</defs>
+	<path d="M0 .54V15.46A.54.54 0 0 0 .54 16H15.46A.54.54 0 0 0 16 15.46V.54A.54.54 0 0 0 15.46 0H.54A.54.54 0 0 0 0 .54Zm14.56 14H1.94A.54.54 0 0 1 1.4 14V1.44h13.16z" fill="#0078d4"/>
+	<path d="M2.56 2.56H5.44V5.44H2.56Z" fill="#ffca00"/>
+	<path d="M6.56 6.56H9.44V9.44H6.56Z" fill="#5ea0ef"/>
+	<path d="m2.56 10.56h2.88v2.88H2.56Z" fill="url(#oeg3g2)"/>
+	<path d="M2.56 6.56H5.44V9.44H2.56ZM6.56 10.56h2.88v2.88H6.56Z" fill="#e62323"/>
+	<path d="m10.56 10.56h2.88v2.88h-2.88z" fill="url(#oeg3g3)"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16.74" height="16.74" viewBox="0 0 16.74 16.74">
+	<defs>
+		<linearGradient id="puapg1" x1="8.37" y1="16.74" x2="8.37" y2="0" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#773adc"/>
+			<stop offset=".82" stop-color="#a67af4"/>
+		</linearGradient>
+	</defs>
+	<circle cx="8.37" cy="8.37" r="8.37" fill="url(#puapg1)"/>
+	<polygon points="8.34 13.74 1.92 9.55 2.65 8.71 8.34 12.4 14.13 8.7 14.86 9.54" fill="#c3f1ff"/>
+	<polygon points="3.08 8.24 8.34 1.97 13.71 8.25 8.34 11.64" fill="#fff"/>
+	<polygon points="8.34 11.64 3.08 8.24 8.34 1.97" fill="#c3f1ff"/>
+	<polygon points="8.34 11.64 13.71 8.25 8.34 1.97" fill="#50e6ff"/>
+	<polygon points="13.71 8.25 8.34 11.64 8.34 6.96" fill="#32bedd"/>
+	<polygon points="3.08 8.24 8.34 6.96 8.34 11.64" fill="#9cebff"/>
+	<polygon points="8.34 13.74 14.86 9.54 14.13 8.7 8.34 12.4" fill="#32bedd"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+	<defs>
+		<linearGradient id="pjnog1" x1="9" y1="19.049" x2="9" y2="1.048" gradientUnits="userSpaceOnUse">
+			<stop offset=".2" stop-color="#0078d4"/>
+			<stop offset=".287" stop-color="#1380da"/>
+			<stop offset=".495" stop-color="#3c91e5"/>
+			<stop offset=".659" stop-color="#559cec"/>
+			<stop offset=".759" stop-color="#5ea0ef"/>
+		</linearGradient>
+	</defs>
+	<rect x="0" y="0" width="16" height="16" rx=".534" fill="url(#pjnog1)"/>
+	<g opacity=".95" fill="#fff">
+		<rect x="1.361" y="1.777" width="3.617" height="3.368" rx=".14"/>
+		<rect x="6.192" y="1.777" width="3.617" height="3.368" rx=".14"/>
+		<rect x="11.023" y="1.777" width="3.617" height="3.368" rx=".14"/>
+	</g>
+	<g fill="#fff">
+		<rect x="1.361" y="6.28" width="8.394" height="3.368" rx=".14" opacity=".45"/>
+		<rect x="11.009" y="6.28" width="3.617" height="3.368" rx=".14" opacity=".9"/>
+		<rect x="1.361" y="10.854" width="13.186" height="3.368" rx=".14" opacity=".75"/>
+	</g>
+</svg>

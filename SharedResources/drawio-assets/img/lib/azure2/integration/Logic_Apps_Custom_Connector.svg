@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="15.997221" height="15.997221" viewBox="0 0 15.997221 15.997221">
+	<defs>
+		<linearGradient id="zilfg1">
+			<stop offset="0" stop-color="#76bc2d"/>
+			<stop offset="1" stop-color="#5e9624"/>
+		</linearGradient>
+		<linearGradient id="zilfg2" x1="3.6972214" y1="8.6" x2="3.6972214" y2="16" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#008bf1"/>
+			<stop offset="1" stop-color="#004dae"/>
+		</linearGradient>
+		<linearGradient id="zilfg3" x1="3.7672214" y1="0" x2="3.7672214" y2="5.32" gradientUnits="userSpaceOnUse" xlink:href="#zilfg1"/>
+		<linearGradient id="zilfg4" x1="13.3372214" y1="9.58" x2="13.3372214" y2="14.89" gradientUnits="userSpaceOnUse" xlink:href="#zilfg1"/>
+	</defs>
+	<polygon points="3.2472214 5.32 3.2472214 11.71 3.2472214 12.3 3.2472214 12.76 11.5872214 12.76 11.5872214 11.71 4.2972214 11.71 4.2972214 5.32" fill="#949494"/>
+	<path d="m3.3172214 8.76-3.16 3.18a.55.55 0 0 0 0 .77l3.16 3.13a.55.55 0 0 0 .77 0l3.16-3.16a.55.55 0 0 0 0-.77l-3.16-3.15a.55.55 0 0 0-.77 0z" fill="url(#zilfg2)"/>
+	<path d="M6.4272214 4.78V.54a.54.54 0 0 0-.49-.54h-4.29a.54.54 0 0 0-.54.54v4.24a.54.54 0 0 0 .54.54h4.29a.54.54 0 0 0 .49-.54z" fill="url(#zilfg3)"/>
+	<path d="m10.677221 10.12v4.23a.54.54 0 0 0 .54.54h4.24a.54.54 0 0 0 .54-.54v-4.23a.54.54 0 0 0-.54-.54h-4.24a.54.54 0 0 0-.54.54z" fill="url(#zilfg4)"/>
+</svg>

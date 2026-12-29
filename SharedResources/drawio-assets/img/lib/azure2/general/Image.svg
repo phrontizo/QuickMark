@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="11.76" viewBox="0 0 17 11.76">
+	<defs>
+		<linearGradient id="die1g1" x1="9.5" y1="6.24" x2="9.5" y2="18" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32d4f5"/>
+			<stop offset=".228" stop-color="#31d0f1"/>
+			<stop offset=".463" stop-color="#2cc3e6"/>
+			<stop offset=".703" stop-color="#25afd4"/>
+			<stop offset=".944" stop-color="#1c92ba"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.5 -3.1199999)">
+		<rect x=".5" y="3.12" width="17" height="11.76" rx=".572" fill="url(#die1g1)"/>
+		<path d="M17.463 9.912 16.235 8.8a1.374 1.374 0 0 0-1.785 0l-6.622 6.08h9.1A.572.572 0 0 0 17.5 14.308v-4.4z" fill="#86d633"/>
+		<path d="m15.69 14.88-5.208-4.731a1.06 1.06 0 0 0-1.376 0L3.9 14.88Z" fill="#b4ec36"/>
+		<path d="M9 7.852A1.555 1.555 0 0 0 7.649 6.352 1.962 1.962 0 0 0 5.628 4.479 2.027 2.027 0 0 0 3.7 5.792 1.847 1.847 0 0 0 2.072 7.578 1.885 1.885 0 0 0 4.023 9.39c.058 0 .115 0 .172-.008H7.354A.326.326 0 0 0 7.437 9.37 1.575 1.575 0 0 0 9 7.852Z" fill="#fff"/>
+	</g>
+</svg>

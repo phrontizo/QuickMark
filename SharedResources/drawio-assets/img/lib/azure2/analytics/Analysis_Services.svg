@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17" height="12.97" viewBox="0 0 17 12.97">
+	<defs>
+		<linearGradient id="mmdzg1">
+			<stop offset="0" stop-color="#32d4f5"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="mmdzg2" x1="3.96" y1="2.52" x2="3.96" y2="7.82" gradientUnits="userSpaceOnUse" xlink:href="#mmdzg1"/>
+		<linearGradient id="mmdzg3" x1="14.04" y1="5.58" x2="14.04" y2="10.89" gradientUnits="userSpaceOnUse" xlink:href="#mmdzg1"/>
+		<linearGradient id="mmdzg4" x1="5.29" y1="10.18" x2="5.29" y2="15.48" gradientUnits="userSpaceOnUse" xlink:href="#mmdzg1"/>
+	</defs>
+	<rect x="0" y="0" width="6.92" height="5.31" rx=".28" fill="url(#mmdzg2)"/>
+	<rect x="10.08" y="3.06" width="6.92" height="5.31" rx=".28" fill="url(#mmdzg3)"/>
+	<rect x="1.32" y="7.66" width="6.92" height="5.31" rx=".42" fill="url(#mmdzg4)"/>
+	<path d="M12.65 6.4 12.88 5.76 4.32 2.61 4.09 3.24ZM13.18 6.31 12.86 5.71 4.79 9.96 5.1 10.56ZM4.5 10.85 5.17 10.73 3.81 3.02 3.14 3.14Z" fill="#773adc"/>
+	<g fill="#fff">
+		<circle cx="8.3639631" cy="12.077024" r="1.08" transform="rotate(-32.41)"/>
+		<circle cx="1.5030295" cy="4.0958047" r="1.08" transform="rotate(-32.41)"/>
+		<circle cx="-1.4778357" cy="11.26955" r="1.08" transform="rotate(-32.41)"/>
+	</g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.630284" height="17.003492" viewBox="0 0 15.630284 17.003492">
+	<defs>
+		<linearGradient id="sgdxg1" x1="10.066" y1="17.99650682" x2="10.066" y2="2.58950682" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".817" stop-color="#5ea0ef"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-1.185 -.49650682)">
+		<path d="M2.659 2.109 3.87.7A.591.591 0 0 1 4.314.5h11.613a.813.813 0 0 1 .888.831v14.5a.59.59 0 0 1-.192.435l-1.308 1.191H3.444l-.8-.337z" fill="#005ba1"/>
+		<path d="M3.633 2.1 4.375 1.254A.521.521 0 0 1 4.768 1.075h10.846a.522.522 0 0 1 .522.522v13.786a.521.521 0 0 1-.171.386l-1.158 1.055z" fill="#fff"/>
+		<path d="M14.736 2.093H2.7A.056.056 0 0 0 2.644 2.149V17.115A.385.385 0 0 0 3.029 17.5h11.71a.385.385 0 0 0 .385-.385V2.478A.386.386 0 0 0 14.736 2.093Z" fill="url(#sgdxg1)"/>
+		<rect x="6.028" y="6.2" width="6.005" height="2.382" rx=".27" fill="#fff"/>
+		<g fill="#005ba1">
+			<rect x="1.185" y="3.608" width="2.448" height="1.441" rx=".59"/>
+			<rect x="1.185" y="6.346" width="2.448" height="1.441" rx=".59"/>
+			<rect x="1.185" y="9.084" width="2.448" height="1.441" rx=".59"/>
+			<rect x="1.185" y="11.821" width="2.448" height="1.441" rx=".59"/>
+			<rect x="1.185" y="14.559" width="2.448" height="1.441" rx=".59"/>
+		</g>
+	</g>
+</svg>

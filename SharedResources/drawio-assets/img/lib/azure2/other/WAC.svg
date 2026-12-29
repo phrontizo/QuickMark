@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.694" height="17.238573" viewBox="0 0 15.694 17.238573">
+	<defs>
+		<linearGradient id="bqnzg1" x1="4.84" y1=".00057306" x2="4.84" y2="14.91057306" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#b3b2b3"/>
+			<stop offset=".375" stop-color="#afaeaf"/>
+			<stop offset=".763" stop-color="#a2a2a2"/>
+			<stop offset="1" stop-color="#979797"/>
+		</linearGradient>
+		<linearGradient id="bqnzg2" x1="10.945" y1="10.76757306" x2="10.945" y2="17.23857206" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#5ea0ef"/>
+			<stop offset="1" stop-color="#0078d4"/>
+		</linearGradient>
+		<linearGradient id="bqnzg3" x1="10.956" y1="8.68157306" x2="10.956" y2="10.76757306" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#3b3b3b"/>
+			<stop offset=".389" stop-color="#373737"/>
+			<stop offset=".791" stop-color="#2a2a2a"/>
+			<stop offset=".997" stop-color="#212121"/>
+		</linearGradient>
+	</defs>
+	<path d="m9.68 14.404573a.535.535 0 0 1-.559.506H.559A.535.535 0 0 1 0 14.404573V.50657306A.535.535 0 0 1 .559 5.7306168e-4H9.121A.535.535 0 0 1 9.68.50657306Z" fill="url(#bqnzg1)"/>
+	<g fill="#003067">
+		<path d="M1.423 6.3745731a1.109 1.109 0 0 1 1.052-1.155h4.817a1.109 1.109 0 0 1 1.055 1.155a1.11 1.11 0 0 1-1.052 1.16h-4.82a1.11 1.11 0 0 1-1.052-1.16zM1.423 2.9305731a1.109 1.109 0 0 1 1.052-1.159h4.817a1.109 1.109 0 0 1 1.055 1.159a1.11 1.11 0 0 1-1.052 1.16h-4.82a1.11 1.11 0 0 1-1.052-1.16z"/>
+	</g>
+	<g fill="#50e6ff">
+		<circle cx="2.777" cy="2.9305732" r=".778"/>
+		<circle cx="2.777" cy="6.3745732" r=".778"/>
+	</g>
+	<path d="m6.213 17.238573v-5.86a.612.612 0 0 1 .612-.611h8.24a.612.612 0 0 1 .612.611v5.86z" fill="url(#bqnzg2)"/>
+	<path d="M13.611 10.767573H12.895V9.7355731a.334.334 0 0 0-.338-.338h-3.2a.333.333 0 0 0-.337.338V10.767573H8.3V9.7355731a1.043 1.043 0 0 1 1.054-1.054h3.2a1.043 1.043 0 0 1 1.054 1.054z" fill="url(#bqnzg3)"/>
+	<path d="M15.694 13.025573H6.213v.456h3.771v.64a.275.275 0 0 0 .274.274h1.508a.275.275 0 0 0 .274-.274v-.64h3.654z" fill="#fff"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="17.006681" viewBox="0 0 14 17.006681">
+	<defs>
+		<linearGradient id="o6xvg1" x1="9" y1="16.209999" x2="9" y2=".62" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#1b93eb"/>
+			<stop offset=".21" stop-color="#2095eb"/>
+			<stop offset=".44" stop-color="#2e9ced"/>
+			<stop offset=".69" stop-color="#45a7ef"/>
+			<stop offset=".95" stop-color="#64b6f1"/>
+			<stop offset="1" stop-color="#6bb9f2"/>
+		</linearGradient>
+	</defs>
+	<path d="m14 7.94c0 4.57-5.53 8.25-6.73 9a.43.43 0 0 1-.46 0C5.57 16.19 1.4677822e-8 12.5 1.4677822e-8 7.94V2.44A.44.44 0 0 1 .43 2C4.77 1.89 3.78 0 7 0c3.22 0 2.23 1.89 6.53 2a.44.44 0 0 1 .43.44z" fill="#1b93eb"/>
+	<path d="m13.38 7.98c0 4.2-5.07 7.57-6.17 8.25a.4.4 0 0 1-.42 0C5.69 15.55.62 12.18.62 7.98v-5A.41.41 0 0 1 1 2.5C4.94 2.39 4 .67 7 .67c3 0 2.05 1.76 6 1.83a.41.41 0 0 1 .39.4z" fill="url(#o6xvg1)"/>
+	<path d="m8.94 12.22c-1.07-.14-1-.83-1-1.94h-2c0 1.11 0 1.8-1 1.94a.56.56 0 0 0-.51.49h5.1A.56.56 0 0 0 8.94 12.22Z" fill="#1f56a3"/>
+	<rect x="2.3" y="3.81" width="9.18" height="6.5" rx=".31" fill="#1490df"/>
+	<rect x="2.83" y="4.32" width="8.11" height="5.39" rx=".16" fill="#fff"/>
+	<polygon points="6.88 8.92 6.89 7.02 8.53 6.07 8.54 7.96" fill="#0078d4"/>
+	<polygon points="5.24 6.06 6.88 5.11 8.53 6.06 6.89 7.02" fill="#83b9f9"/>
+	<g fill="#5ea0ef">
+		<polygon points="5.23 7.96 5.23 6.06 6.89 7.02 6.88 8.92"/>
+		<polygon points="6.88 8.92 6.88 8.92 8.53 7.96 6.89 7.01 6.88 7.02" opacity=".2"/>
+	</g>
+	<polygon points="6.88 8.94 6.88 8.94 5.23 7.99 6.87 7.04 6.88 7.04" opacity=".2" fill="#83b9f9"/>
+</svg>

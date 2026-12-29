@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="15.962" viewBox="0 0 17 15.962">
+	<defs>
+		<linearGradient id="kkdfg1" x1="8.5" y1="12.061" x2="8.5" y2="0" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#005ba1"/>
+			<stop offset=".16" stop-color="#005fa8" stop-opacity=".866"/>
+			<stop offset=".491" stop-color="#0069b9" stop-opacity=".52"/>
+			<stop offset=".939" stop-color="#0078d4" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="kkdfg2" x1="8.943" y1="15.962" x2="8.943" y2="13.075" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#005ba1"/>
+			<stop offset=".15" stop-color="#0063af"/>
+			<stop offset=".439" stop-color="#006fc3"/>
+			<stop offset=".724" stop-color="#0076d0"/>
+			<stop offset="1" stop-color="#0078d4"/>
+		</linearGradient>
+	</defs>
+	<g fill="#76bc2d">
+		<path d="M16.174 15.117H1.384a.474.474 0 1 1 0-.948H16.174a.474.474 0 1 1 0 .948z"/>
+		<rect x="8.393" y="11.685" width="1.129" height="2.994"/>
+	</g>
+	<rect x="1.7261505e-07" y="-17" width="4.058" height="17" rx=".567" transform="rotate(90)" fill="#5ea0ef"/>
+	<rect x="3.973" y="-17" width="4.058" height="17" rx=".567" transform="rotate(90)" fill="#0078d4"/>
+	<rect x="8.003" y="-17" width="4.058" height="17" rx=".567" transform="rotate(90)" fill="#005ba1"/>
+	<path d="M17 3.492V.567A.567.567 0 0 0 16.433 0H.567A.567.567 0 0 0 8.2052332e-8.567V3.492A.567.567 0 0 0 .352 4.016.566.566 0 0 0 8.2052332e-8 4.54V7.465A.566.566 0 0 0 .444 8.017.566.566 0 0 0 8.2052332e-8 8.57v2.924A.567.567 0 0 0 .567 12.061H16.433A.567.567 0 0 0 17 11.494V8.57A.566.566 0 0 0 16.556 8.017.566.566 0 0 0 17 7.465V4.54A.566.566 0 0 0 16.648 4.016.567.567 0 0 0 17 3.492Z" fill="url(#kkdfg1)"/>
+	<g fill="#f2f2f2">
+		<circle cx="2.715" cy="1.92" r=".933"/>
+		<circle cx="5.588" cy="1.92" r=".933"/>
+	</g>
+	<g fill="#83b9f9">
+		<circle cx="2.715" cy="5.806" r=".933"/>
+		<circle cx="5.588" cy="5.806" r=".933"/>
+		<circle cx="2.715" cy="9.654" r=".933"/>
+		<circle cx="5.588" cy="9.654" r=".933"/>
+	</g>
+	<rect x="6.382" y="13.075" width="5.122" height="2.887" rx="1.443" fill="url(#kkdfg2)"/>
+</svg>

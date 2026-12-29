@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.031404" height="17.006302" viewBox="0 0 17.031404 17.006302">
+	<defs>
+		<linearGradient id="bfk1g1">
+			<stop offset="0" stop-color="#b3b2b3"/>
+			<stop offset="1" stop-color="#979797"/>
+		</linearGradient>
+		<linearGradient id="bfk1g2" x1="1.7992139" y1="9.09920995" x2="17.9992139" y2="9.09920995" gradientUnits="userSpaceOnUse">
+			<stop offset=".1" stop-color="#54aef0"/>
+			<stop offset="1" stop-color="#1988d9"/>
+		</linearGradient>
+		<linearGradient id="bfk1g3" x1=".5" y1="13.7" x2="8.11" y2="13.7" gradientTransform="rotate(45 3.4519 14.055819)" gradientUnits="userSpaceOnUse" xlink:href="#bfk1g1"/>
+		<linearGradient id="bfk1g4" x1=".5" y1="10.08" x2="5.72" y2="10.08" gradientTransform="rotate(45 2.2624632 10.433139)" gradientUnits="userSpaceOnUse" xlink:href="#bfk1g1"/>
+		<linearGradient id="bfk1g5" x1="5.28" y1="14.89" x2="10.49" y2="14.89" gradientTransform="rotate(45 7.0283925 15.247251)" gradientUnits="userSpaceOnUse" xlink:href="#bfk1g1"/>
+	</defs>
+	<g transform="translate(-.4992139 -.49920995)">
+		<path d="m1.47 1.47 15.06 15.06a.57.57 0 0 0 1-.4V1.07A.57.57 0 0 0 16.93.5H1.87a.57.57 0 0 0-.4.97z" fill="url(#bfk1g2)"/>
+		<path d="m5.53 5.53 6.94 6.94 5-5V1.07A.57.57 0 0 0 16.93.5h-6.37z" fill="#50e6ff"/>
+		<rect x="-.38" y="12.85" width="9.37" height="1.7" rx=".27" transform="rotate(-45 4.3071739 13.70591)" fill="url(#bfk1g3)"/>
+		<rect x=".12" y="9.23" width="5.99" height="1.7" rx=".27" transform="rotate(-45 3.1066 10.083204)" fill="url(#bfk1g4)"/>
+		<rect x="4.89" y="14.04" width="5.99" height="1.7" rx=".27" transform="rotate(-45 7.8765703 14.887418)" fill="url(#bfk1g5)"/>
+		<g fill="#fff">
+			<rect x="9.19" y="4.75" width="1.7" height="1.7" rx=".38" transform="rotate(-45 10.040113 5.6012489)"/>
+			<rect x="11.59" y="2.35" width="1.7" height="1.7" rx=".38" transform="rotate(-45 12.435149 3.1991926)"/>
+			<rect x="11.59" y="7.15" width="1.7" height="1.7" rx=".38" transform="rotate(-45 12.44217 7.9962846)"/>
+			<path d="m13.91 5.33.66-.66a.38.38 0 0 1 .54 0l.66.66a.38.38 0 0 1 0 .54l-.66.66a.38.38 0 0 1-.54 0L13.91 5.87a.38.38 0 0 1 0-.54"/>
+		</g>
+	</g>
+</svg>

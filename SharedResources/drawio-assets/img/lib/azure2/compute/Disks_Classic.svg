@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.04" height="14.67" viewBox="0 0 15.04 14.67">
+	<defs>
+		<linearGradient id="tnpxg1" x1="5.51" y1="802.5" x2="12.94" y2="810.58002" gradientTransform="matrix(1 0 0 1.59 -3.8146973e-8 -1278.76)" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".02" stop-color="#0d7ed8"/>
+			<stop offset=".08" stop-color="#2b8ae0"/>
+			<stop offset=".15" stop-color="#4194e7"/>
+			<stop offset=".22" stop-color="#519beb"/>
+			<stop offset=".29" stop-color="#5b9fee"/>
+			<stop offset=".4" stop-color="#5ea0ef"/>
+			<stop offset=".55" stop-color="#5b9fee"/>
+			<stop offset=".68" stop-color="#509aeb"/>
+			<stop offset=".8" stop-color="#3f92e6"/>
+			<stop offset=".91" stop-color="#2688df"/>
+			<stop offset=".99" stop-color="#127fd9"/>
+		</linearGradient>
+	</defs>
+	<ellipse cx="7.5" cy="9.91" rx="7.5" ry="3.08" fill="#76bc2d"/>
+	<ellipse cx="7.69" cy="9.88" rx="2.49" ry=".68" fill="#5e9624"/>
+	<ellipse cx="7.5" cy="3.08" rx="7.5" ry="3.08" fill="url(#tnpxg1)"/>
+	<ellipse cx="7.69" cy="3.04" rx="2.49" ry=".68" fill="#005ba1"/>
+	<path d="m7.54 12.93c4.15 0 7.5-1.38 7.5-3.08v0 1.82 0c-.14 1.65-3.44 3-7.5 3-4.06 0-7.5-1.38-7.5-3.08V9.85C-3.8146973e-8 11.55 3.36 12.93 7.54 12.93Z" fill="#5e9624"/>
+	<path d="m7.54 6.09c4.15 0 7.5-1.38 7.5-3.08v0 1.82 0c-.14 1.65-3.44 3-7.5 3-4.06 0-7.5-1.38-7.5-3.08v-1.74c-.04 1.7 3.32 3.08 7.5 3.08z" fill="#0078d4"/>
+</svg>

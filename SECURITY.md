@@ -7,10 +7,11 @@ QuickMark renders untrusted files (Markdown, draw.io diagrams, JSON, YAML, TOML,
 ### Mitigations
 
 - **No inline HTML** — markdown-it runs with `html: false`, blocking `<script>`, `<img onerror>`, and all raw HTML injection
-- **Link allowlist** — only `http://` and `https://` links are navigable; `javascript:`, `data:`, and custom schemes are blocked
+- **Link allowlist** — `http://` and `https://` links open in the browser, links to local `.md`/`.markdown` files open in the preview, and links within the document scroll to their target. Everything else is blocked, including `javascript:`, `data:`, and custom schemes. Pages can only navigate when the user clicks a link
 - **App Sandbox** — all extensions run with hardened runtime and read-only filesystem access
 - **Pinned dependencies** — all JS/CSS libraries are version-pinned with SHA-256 hash verification (`scripts/download-libs.sh`)
-- **No network requests** — all rendering is local; the `ENABLE_OUTGOING_NETWORK_CONNECTIONS` entitlement exists solely for WKWebView's internal IPC
+- **No endless previews** — a page that stops responding is replaced by the file's plain text after 10 seconds (`Shared/PreviewView.swift`)
+- **No remote content** — a WebKit content rule list (`Shared/RemoteContentBlocker.swift`) blocks remote scripts, styles, fonts, images, and requests, so opening a file cannot contact its author. The `ENABLE_OUTGOING_NETWORK_CONNECTIONS` entitlement is needed for WKWebView's internal IPC in any case
 
 ## Reporting a Vulnerability
 

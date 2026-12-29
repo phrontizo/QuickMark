@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="14.050179" height="16.700001" viewBox="0 0 14.050179 16.700001">
+	<defs>
+		<linearGradient id="ufqwg1">
+			<stop offset="0" stop-color="#198ab3"/>
+			<stop offset="1" stop-color="#32d4f5"/>
+		</linearGradient>
+		<linearGradient id="ufqwg2" x1="7.0200909" y1="4.81" x2="7.0200909" y2="0" gradientUnits="userSpaceOnUse" xlink:href="#ufqwg1"/>
+		<linearGradient id="ufqwg3" x1="6.9800909" y1="11.32" x2="6.9800909" y2="6.52" gradientUnits="userSpaceOnUse" xlink:href="#ufqwg1"/>
+		<linearGradient id="ufqwg4" x1="7.0200909" y1="16.69" x2="7.0200909" y2="13.67" gradientUnits="userSpaceOnUse" xlink:href="#ufqwg1"/>
+	</defs>
+	<path d="m6.4600909 4.81h1v9.6h-1z" fill="#32bedd"/>
+	<path d="M13.480091 0H.56009092A.58.58 0 0 0 9.0924122e-5.58V4.23A.58.58 0 0 0 .57009092 4.81H13.480091a.57.57 0 0 0 .57-.58V.58A.57.57 0 0 0 13.480091 0Z" fill="url(#ufqwg2)"/>
+	<path d="M13.440091 6.52H.52009092A.57.57 0 0 0 9.0924122e-5 7.09v3.66A.56.56 0 0 0 .57009092 11.32H13.440091a.57.57 0 0 0 .56-.57V7.09a.58.58 0 0 0-.56-.57z" fill="url(#ufqwg3)"/>
+	<circle cx="7.0600915" cy="15.190001" r="1.51" fill="#7fba00"/>
+	<circle cx="7.0200915" cy="15.18" r="1.51" fill="url(#ufqwg4)"/>
+	<g fill="#b4ec36">
+		<rect x="11.720091" y=".9" width="1.05" height="1.05" rx=".15"/>
+		<rect x="11.720091" y="2.71" width="1.05" height="1.05" rx=".15"/>
+		<rect x="11.720091" y="7.39" width="1.05" height="1.05" rx=".15"/>
+		<rect x="11.720091" y="9.2" width="1.05" height="1.05" rx=".15"/>
+	</g>
+</svg>

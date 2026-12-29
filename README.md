@@ -16,7 +16,8 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 - **Mermaid diagrams** — flowcharts, sequence diagrams, etc.
 - **Task lists & footnotes** — via markdown-it plugins
 - **Embedded draw.io diagrams** — `![diagram](file.drawio)` references rendered inline, with optional fragment to select a page by name (`![](file.drawio#Key Derivation)`) or 0-based index (`![](file.drawio#2)`)
-- **Local images** — SVG, PNG, JPEG, GIF, WebP resolved from relative paths
+- **YAML front matter** — shown as a table above the document
+- **Local images** — SVG, PNG, JPEG, GIF, WebP resolved from relative paths (remote images appear as links)
 - **Linked Markdown files** — clicking a `.md` link renders the target inline
 - **Dark mode** — adapts to system appearance
 
@@ -32,6 +33,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 
 - **JSON, YAML, TOML, XML** — syntax-highlighted previews
 - **Line numbers** — for easy reference
+- **Line wrapping** — long lines continue on the next row instead of scrolling sideways
 - **Dark mode** — adapts to system appearance
 
 ## Install
@@ -41,7 +43,7 @@ Download the latest DMG from [Releases](https://github.com/phrontizo/QuickMark/r
 ## Requirements
 
 - macOS 14.0+
-- Xcode 15.3+ (to build)
+- Xcode 16.4+ (to build)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (to generate the Xcode project)
 
 ## Building
@@ -50,12 +52,11 @@ Download the latest DMG from [Releases](https://github.com/phrontizo/QuickMark/r
 # Generate the Xcode project
 xcodegen generate
 
-# Download JS/CSS dependencies (run once)
-./scripts/download-libs.sh
-
 # Open in Xcode and build
 open QuickMark.xcodeproj
 ```
+
+The JS/CSS libraries are in the repository. To upgrade one, change its version in `scripts/download-libs.sh`, then run `./scripts/download-libs.sh --rehash`.
 
 Build and run the **QuickMark** scheme. The host app shows the status of all three extensions and links to System Settings if any need enabling.
 
@@ -73,7 +74,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 
 **Draw.io Preview** — when Finder invokes QuickLook on a `.drawio` file:
 
-1. **PreviewViewController** reads the XML and embeds it in an HTML page with viewer-static.min.js
+1. **PreviewViewController** reads the XML and embeds it in an HTML page with viewer-static.min.js, its stencils and its pictures
 2. The diagram is rendered, measured, and scaled to fit the QuickLook window
 3. `preferredContentSize` is set from the diagram dimensions so the window opens at the right size
 
@@ -83,7 +84,7 @@ QuickMark is a macOS app bundle containing three QuickLook preview extensions:
 2. Line numbers are added for easy reference
 3. The result is rendered in a WKWebView with light/dark theme support
 
-All rendering happens locally with no network requests.
+All rendering happens locally. If a file takes longer than 10 seconds to draw, the preview shows its plain text instead. Previews make no network requests. The pictures of draw.io's shape libraries, such as Azure and SAP, are part of the app.
 
 ## Project structure
 

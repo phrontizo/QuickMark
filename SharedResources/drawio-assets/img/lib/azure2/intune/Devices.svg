@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18" height="15.940001" viewBox="0 0 18 15.940001">
+	<defs>
+		<linearGradient id="iar0g1" x1="8.34" y1="11.96" x2="8.34" y2="1.86" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 -1.03)">
+			<stop offset="0" stop-color="#d2ebff"/>
+			<stop offset="1" stop-color="#f0fffd"/>
+		</linearGradient>
+		<linearGradient id="iar0g2" x1="14.15" y1="19.38" x2="14.15" y2="1.31" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".17" stop-color="#1c84dc"/>
+			<stop offset=".38" stop-color="#3990e4"/>
+			<stop offset=".59" stop-color="#4d99ea"/>
+			<stop offset=".8" stop-color="#5a9eee"/>
+			<stop offset="1" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="iar0g3" x1="127.87668" y1="128.82954" x2="127.87668" y2="45.827175" xlink:href="#iar0g1" gradientTransform="matrix(.77783924 0 0 1.2856127 0 -1.03)" gradientUnits="userSpaceOnUse"/>
+	</defs>
+	<rect y="0" width="16.68" height="11.87" rx=".6" fill="#0078d4" x="0"/>
+	<rect x=".97" y=".83" width="14.74" height="10.1" rx=".3" opacity=".9" fill="url(#iar0g1)"/>
+	<rect x="10.3" y="3.09" width="7.7" height="12.85" rx=".3" fill="url(#iar0g2)"/>
+	<rect x="13.27" y="3.52" width="1.77" height=".24" rx=".11" fill="#f2f2f2"/>
+	<rect x="11.03" y="4.17" width="6.25" height="10.33" rx=".14" opacity=".9" fill="url(#iar0g3)"/>
+	<g fill="#f2f2f2">
+		<rect x="7.48" y=".37" width="1.77" height=".24" rx=".11"/>
+		<rect x="13.72" y="14.93" width=".86" height=".73" rx=".2"/>
+	</g>
+</svg>

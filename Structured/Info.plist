@@ -28,7 +28,17 @@
 			<array>
 				<string>public.json</string>
 				<string>public.yaml</string>
+				<string>org.yaml.yaml</string>
+				<string>org.vim.yaml-file</string>
+				<string>com.barebones.bbedit.yaml-source</string>
+				<string>com.textadept.yaml-source</string>
+				<string>de.codingmonkeys.subethaedit.yaml-source</string>
 				<string>org.toml.toml</string>
+				<string>public.toml</string>
+				<string>io.toml</string>
+				<string>org.vim.toml-file</string>
+				<string>com.barebones.bbedit.toml-source</string>
+				<string>com.textadept.toml-source</string>
 				<string>public.xml</string>
 			</array>
 		</dict>

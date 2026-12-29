@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17.0005" height="13.88" viewBox="0 0 17.0005 13.88">
+	<defs>
+		<linearGradient id="p6nfg1" x1="9.24" y1=".96" x2="8.85" y2="16.52" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32d4f5"/>
+			<stop offset=".23" stop-color="#31d0f1"/>
+			<stop offset=".46" stop-color="#2cc3e6"/>
+			<stop offset=".7" stop-color="#25afd4"/>
+			<stop offset=".94" stop-color="#1c92ba"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+	</defs>
+	<path d="M16.6 1.54H9.19a.34.34 0 0 1-.22-.07L6.85.06A.43.43 0 0 0 6.63 9.6153962e-7H.4A.4.4 0 0 0 0 .39V13.49a.4.4 0 0 0 .4.39h16.2a.4.4 0 0 0 .4-.39v-11.55a.4.4 0 0 0-.4-.4z" fill="#005ba1"/>
+	<rect x="1.55" y=".76" width="3.86" height=".77" rx=".16" fill="#fff"/>
+	<rect x="1.55" y=".76" width=".77" height=".77" rx=".11" fill="#1ac3f2"/>
+	<path d="M16.6 1.52H8.5a.36.36 0 0 0-.28.12l-1.35 1.3a.43.43 0 0 1-.28.11H.4a.4.4 0 0 0-.4.4v10a.4.4 0 0 0 .4.39h16.2a.4.4 0 0 0 .4-.39v-11.51a.4.4 0 0 0-.4-.42z" fill="url(#p6nfg1)"/>
+	<path d="m9.68 3.64a.15.15 0 0 0-.08 0c0 0-.09 0-.13.07l-3.16 4.59a.16.16 0 0 0 0 .16.19.19 0 0 0 .15.1h1.87l-.83 2.78a.13.13 0 0 0 .07.18.1.1 0 0 0 .07 0c.06 0 .09 0 .13-.07l3.26-4.66c0 0 0-.06 0-.1a.17.17 0 0 0-.17-.16h-2l.81-2.73a.13.13 0 0 0 .01-.16z" fill="#fff"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18.026663" height="14.72" viewBox="0 0 18.026663 14.72">
+	<defs>
+		<linearGradient id="ieoag1">
+			<stop offset=".22" stop-color="#32d4f5"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="ieoag2" x1="6.7" y1="7.26" x2="6.7" y2="18.360001" gradientUnits="userSpaceOnUse" xlink:href="#ieoag1"/>
+		<linearGradient id="ieoag3" x1="6.42" y1="1.32" x2="7.23" y2="11.39" gradientUnits="userSpaceOnUse" xlink:href="#ieoag1"/>
+	</defs>
+	<path d="m17.225664 12.28a.79.79 0 0 0 .8-.79.28.28 0 0 0-.02-.13c-.31-2.5-1.74-4.54-4.46-4.54-2.72 0-4.19 1.76-4.47 4.54a.81.81 0 0 0 .72.88h7.43z" fill="#0078d4"/>
+	<path d="m13.555664 7.45a2.44 2.44 0 0 1-1.36-.4l1.35 3.52 1.33-3.49a2.54 2.54 0 0 1-1.32.37z" opacity=".8" fill="#fff"/>
+	<circle cx="13.555665" cy="4.94" r="2.51" fill="#0078d4"/>
+	<path d="m12.195664 14.72a1.19 1.19 0 0 0 1.19-1.19.66.66 0 0 0 0-.14c-.47-3.74-2.6-6.78-6.66-6.78-4.06 0-6.28 2.58-6.72 6.75A1.2 1.2 0 0 0 1.0756645 14.67H12.175664Z" fill="url(#ieoag2)"/>
+	<path d="m6.7756645 7.5a3.72 3.72 0 0 1-2-.6l2 5.25 2-5.21a3.81 3.81 0 0 1-2 .56z" opacity=".8" fill="#fff"/>
+	<circle cx="6.7456641" cy="3.75" r="3.75" fill="url(#ieoag3)"/>
+</svg>

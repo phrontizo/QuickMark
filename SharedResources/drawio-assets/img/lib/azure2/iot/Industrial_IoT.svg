@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.554" height="18.001307" viewBox="0 0 16.554 18.001307">
+	<defs>
+		<linearGradient id="vh3mg1">
+			<stop offset="0" stop-color="#50e6ff"/>
+			<stop offset="1" stop-color="#32bedd"/>
+		</linearGradient>
+		<linearGradient id="vh3mg2" x1="1.33" y1="3.25930578" x2="1.33" y2="5.91930578" gradientUnits="userSpaceOnUse" xlink:href="#vh3mg1"/>
+		<linearGradient id="vh3mg3" x1="8.311" y1="15.26630578" x2="8.311" y2="17.92530578" gradientUnits="userSpaceOnUse" xlink:href="#vh3mg1"/>
+		<linearGradient id="vh3mg4" x1="15.224" y1="3.34130578" x2="15.224" y2="6.00030578" gradientUnits="userSpaceOnUse" xlink:href="#vh3mg1"/>
+		<linearGradient id="vh3mg5" x1="8.278" y1="7.04930578" x2="8.278" y2="13.06930578" gradientUnits="userSpaceOnUse" xlink:href="#vh3mg1"/>
+	</defs>
+	<path d="m7.899 17.234306-6.852-3.956a.757.757 0 0 1-.377-.654V4.7123058a.756.756 0 0 1 .377-.654l6.852-3.957a.754.754 0 0 1 .755 0L15.506 4.0573058a.755.755 0 0 1 .378.654v7.912a.756.756 0 0 1-.378.654l-6.852 3.957a.759.759 0 0 1-.755 0zm-5.817-4.554 5.817 3.359a.754.754 0 0 0 .755 0l5.823-3.359a.754.754 0 0 0 .377-.653V5.3093058a.756.756 0 0 0-.377-.654l-5.823-3.354a.759.759 0 0 0-.755 0l-5.817 3.354a.755.755 0 0 0-.378.654v6.718a.753.753 0 0 0 .378.653z" fill="#a3a3a3"/>
+	<circle cx="1.33" cy="4.6653056" r="1.33" fill="url(#vh3mg2)"/>
+	<circle cx="8.311" cy="16.671307" r="1.33" fill="url(#vh3mg3)"/>
+	<circle cx="15.224" cy="4.7463055" r="1.33" fill="url(#vh3mg4)"/>
+	<g fill="#32bedd">
+		<path d="m7.37 7.9953058h-2.58l.387-3.774a.33.33 0 0 1 .329-.3h1.148a.331.331 0 0 1 .33.3z"/>
+		<path d="m9.65 8.1623058h-1.839l.275-2.561a.236.236 0 0 1 .235-.214h.819a.237.237 0 0 1 .237.214z"/>
+	</g>
+	<path d="M12.863 7.4353058H3.6920001a.385.385 0 0 0-.385.385v4.2000002a.385.385 0 0 0 .385.384h5.258v-1.549a.189.189 0 0 1 .189-.189H10.204a.189.189 0 0 1 .189.189v1.546h2.47a.384.384 0 0 0 .385-.384V7.8173058a.385.385 0 0 0-.385-.382z" fill="url(#vh3mg5)"/>
+	<g fill="#fff">
+		<rect x="4.782" y="8.6403055" width="1.524" height="1.115" rx=".138"/>
+		<rect x="7.516" y="8.6403055" width="1.524" height="1.115" rx=".138"/>
+		<rect x="10.249" y="8.6403055" width="1.524" height="1.115" rx=".138"/>
+	</g>
+</svg>

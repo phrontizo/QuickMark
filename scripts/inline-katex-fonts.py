@@ -15,8 +15,7 @@ def main():
             return match.group(0)
         font_path = css_path.parent / raw
         if not font_path.exists():
-            print(f"Warning: font not found: {font_path}", file=sys.stderr)
-            return match.group(0)
+            sys.exit(f"Error: font not found: {font_path}")
         data = base64.b64encode(font_path.read_bytes()).decode()
         ext = font_path.suffix.lstrip(".")
         mime = {"woff2": "font/woff2", "woff": "font/woff", "ttf": "font/ttf"}.get(ext, f"font/{ext}")

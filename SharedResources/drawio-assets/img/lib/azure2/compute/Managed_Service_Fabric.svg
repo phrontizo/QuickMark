@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.688" height="17.266001" viewBox="0 0 17.688 17.266001">
+	<defs>
+		<linearGradient id="pq17g1">
+			<stop offset="0" stop-color="#ef7100"/>
+			<stop offset="1" stop-color="#faa21d"/>
+		</linearGradient>
+		<linearGradient id="pq17g2" x1="4.70673652032" y1="16.44405035436" x2="4.703326517931" y2="11.392033362924" gradientUnits="userSpaceOnUse" xlink:href="#pq17g1"/>
+		<linearGradient id="pq17g3" x1="15.164" y1="9.65101" x2="15.164" y2="4.60402" gradientUnits="userSpaceOnUse" xlink:href="#pq17g1"/>
+		<linearGradient id="pq17g4" x1="2.524" y1="9.65101" x2="2.524" y2="4.60402" gradientUnits="userSpaceOnUse" xlink:href="#pq17g1"/>
+		<linearGradient id="pq17g5" x1="8.727" y1="5.04701" x2="8.727" y2=".00001" gradientUnits="userSpaceOnUse" xlink:href="#pq17g1"/>
+		<linearGradient id="pq17g6" x1="12.212" y1="17.266" x2="12.212" y2="9.805" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#773adc"/>
+			<stop offset=".204" stop-color="#7b3fde"/>
+			<stop offset=".459" stop-color="#864fe4"/>
+			<stop offset=".741" stop-color="#9968ed"/>
+			<stop offset=".899" stop-color="#a67af4"/>
+		</linearGradient>
+	</defs>
+	<polygon points="8.727 3.541 14.122 7.413 13.765 8.522 15.312 8.522 15.312 8.578 15.879 6.861 15.879 6.81 9.994 2.611 8.727 1.681 7.481 2.601 1.576 6.81 3.874 13.758 4.355 15.229 6.249 15.229 6.249 13.759 5.417 13.758 3.374 7.403" fill="#e27908"/>
+	<circle cx="4.712" cy="14.687" r="2.524" fill="url(#pq17g2)"/>
+	<circle cx="15.164" cy="7.127" r="2.524" fill="url(#pq17g3)"/>
+	<circle cx="2.524" cy="7.127" r="2.524" fill="url(#pq17g4)"/>
+	<circle cx="8.727" cy="2.524" r="2.524" fill="url(#pq17g5)"/>
+	<path d="m13.055 16.165.583-.244 1.012.466.606-.606-.059-.118-.421-.8.17-.606.968-.4v-.864l-.045-.037-.9-.31-.229-.591.458-.887.044-.1-.273-.295-.325-.34-.118.059-.865.443-.591-.17-.376-.96h-.857l-.045.044-.295.879-.606.229-1-.473-.606.606.059.118.451.857-.244.591-1.04.377v.864l.126.037.916.3.244.628-.473 1 .606.613.118-.051.864-.443.591.243.377 1.042h.872m-.466-2.608a1.212 1.212 0 1 1 1.205-1.219 1.219 1.219 0 0 1-1.205 1.219z" fill="url(#pq17g6)"/>
+</svg>

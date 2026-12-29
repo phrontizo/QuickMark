@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.44" height="17" viewBox="0 0 15.44 17">
+	<defs>
+		<linearGradient id="nka6g1" x1="5.08" y1="21.53" x2="5.08" y2="-2.35" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".17" stop-color="#1c84dc"/>
+			<stop offset=".38" stop-color="#3990e4"/>
+			<stop offset=".59" stop-color="#4d99ea"/>
+			<stop offset=".8" stop-color="#5a9eee"/>
+			<stop offset="1" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="nka6g2" x1="5.08" y1="15.09" x2="5.08" y2="1.44" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#d2ebff"/>
+			<stop offset="1" stop-color="#f0fffd"/>
+		</linearGradient>
+	</defs>
+	<rect x="0" y="0" width="10.17" height="16.99" rx=".51" fill="url(#nka6g1)"/>
+	<g fill="#f2f2f2">
+		<rect x="4.51" y="15.67" width="1.14" height=".97" rx=".27"/>
+		<rect x="3.91" y=".57" width="2.34" height=".31" rx=".15"/>
+	</g>
+	<rect x=".95" y="1.44" width="8.26" height="13.65" rx=".19" opacity=".9" fill="url(#nka6g2)"/>
+	<rect x="7.92" y="9.48" width="7.52" height="7.52" rx=".28" fill="#76bc2d"/>
+	<path d="m11.294585 14.839512-.431335.431335a.19.19 0 0 1-.268701 0l-1.7253405-1.72534a.19.19 0 0 1 0-.268701L9.1732644 12.97275a.19.19 0 0 1 .2687 0l1.859691 1.859691z" fill="#fff"/>
+	<path d="M10.634035 15.258518 10.2027 14.827183 14.162498 10.867385a.19.19 0 0 1 .2687 0l.304056.304056a.19.19 0 0 1 0 .268701l-3.825448 3.825447a.19.19 0 0 1-.2687 0z" fill="#fff"/>
+</svg>

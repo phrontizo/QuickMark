@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.967587" height="16.971489" viewBox="0 0 16.967587 16.971489">
+	<defs>
+		<linearGradient id="teubg1" x1="4.4" y1="11.48" x2="4.37" y2="7.53" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#ccc"/>
+			<stop offset="1" stop-color="#fcfcfc"/>
+		</linearGradient>
+		<linearGradient id="teubg2" x1="10.13" y1="15.45" x2="10.13" y2="11.9" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#ccc"/>
+			<stop offset="1" stop-color="#fcfcfc"/>
+		</linearGradient>
+		<radialGradient id="teubg3" cx="8.9915" cy="8.999015" r="8.5004997" gradientUnits="userSpaceOnUse">
+			<stop offset=".18" stop-color="#5ea0ef"/>
+			<stop offset="1" stop-color="#0078d4"/>
+		</radialGradient>
+		<linearGradient xlink:href="#teubg1" id="teubg4" gradientUnits="userSpaceOnUse" x1="4.4" y1="11.48" x2="4.37" y2="7.53"/>
+		<linearGradient xlink:href="#teubg2" id="teubg5" gradientUnits="userSpaceOnUse" x1="10.13" y1="15.45" x2="10.13" y2="11.9"/>
+		<linearGradient id="teubg6" x1="14.18" y1="11.15" x2="14.18" y2="7.38" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#ccc"/>
+			<stop offset="1" stop-color="#fcfcfc"/>
+		</linearGradient>
+	</defs>
+	<path d="M13.713088 15.188401A8.5030877 8.5030877 0 0 1 3.2930877 1.7484011l.09-.06A8.5 8.5 0 0 1 13.713088 15.188401" fill="url(#teubg3)"/>
+	<path d="m6.1930877 6.6984011a13 13 0 0 1 8.91-3.58 8.47 8.47 0 0 0-1.49-1.44 14.34 14.34 0 0 0-4.69 1.1 12.54 12.54 0 0 0-4.08 2.82 2.76 2.76 0 0 1 1.35 1.1z" opacity=".6" fill="#fff"/>
+	<path d="m1.9830877 10.118401a17.86 17.86 0 0 0-.83 2.62 7.82 7.82 0 0 0 .62.92c.18.23.35.44.55.65a17.94 17.94 0 0 1 1.08-3.47 2.76 2.76 0 0 1-1.42-.72z" opacity=".6" fill="#fff"/>
+	<path d="m2.9630877 5.5784011a12 12 0 0 1-.69-2.94 8.15 8.15 0 0 0-1.1 1.45 12.69 12.69 0 0 0 .57 2.38 2.69 2.69 0 0 1 1.22-.89z" opacity=".55" fill="#f2f2f2"/>
+	<circle cx="3.8830879" cy="8.1484013" r="2.73" fill="url(#teubg4)" id="teubr1"/>
+	<g fill="#f2f2f2">
+		<path d="m7.8630877 13.1384a1.77 1.77 0 0 1 .54-1.27 11.88 11.88 0 0 1-2.53-1.86 2.74 2.74 0 0 1-1.49.83 13.1 13.1 0 0 0 1.45 1.28 12.12 12.12 0 0 0 2.05 1.25 1.79 1.79 0 0 1-.02-.23z" opacity=".55"/>
+		<path d="m14.163088 13.348401a12 12 0 0 1-2.76-.32.41.41 0 0 1 0 .11 1.75 1.75 0 0 1-.51 1.24 13.69 13.69 0 0 0 3.42.24 8.21 8.21 0 0 0 1.19-1.34 11.5 11.5 0 0 1-1.34.07z" opacity=".55"/>
+	</g>
+	<circle cx="9.6330881" cy="13.1384" r="1.78" fill="url(#teubg5)" id="teubr2"/>
+	<path d="m11.823088 8.3984011a1.83 1.83 0 0 1 .61-1 25.5 25.5 0 0 1-4.46-4.14 16.91 16.91 0 0 1-2-2.92 7.64 7.64 0 0 0-1.09.42 18.14 18.14 0 0 0 2.15 3.18 26.44 26.44 0 0 0 4.79 4.46z" opacity=".7" fill="#f2f2f2"/>
+	<circle cx="13.683088" cy="8.7384014" r="1.89" fill="url(#teubg6)"/>
+	<path d="m16.853088 10.0084-.35-.17-.3-.16h-.06l-.26-.21h-.07l-.31-.2a1.76 1.76 0 0 1-.64.92c.12.08.25.15.38.22l.08.05.35.19.86.45a8.63 8.63 0 0 0 .29-1.11z" opacity=".55" fill="#f2f2f2"/>
+	<use xlink:href="#teubr1"/>
+	<use xlink:href="#teubr2"/>
+</svg>

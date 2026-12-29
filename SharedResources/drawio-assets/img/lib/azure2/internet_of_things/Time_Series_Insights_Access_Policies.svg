@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="11.213455" preserveAspectRatio="xMidYMid meet" viewBox="0 0 11.213455 17.990788" height="17.990788">
+	<defs>
+		<radialGradient id="y0mig1" cx="7.61" cy="8.1412" r="10.5092" gradientUnits="userSpaceOnUse">
+			<stop offset=".27" stop-color="#ffd70f"/>
+			<stop offset=".49" stop-color="#ffcb12"/>
+			<stop offset=".88" stop-color="#feac19"/>
+			<stop offset="1" stop-color="#fea11b"/>
+		</radialGradient>
+	</defs>
+	<path d="m10.606728 7.0967278a2.06 2.06 0 0 0 0-2.92L7.0667278.60672783a2.06 2.06 0 0 0-2.92 0L.60672783 4.1767278a2.06 2.06 0 0 0 0 2.92L3.6067278 10.096728a.57.57 0 0 1 .17.41v5.49a.71.71 0 0 0 .21.5l1.35 1.35a.45.45 0 0 0 .66 0l1.31-1.31.77-.78a.26.26 0 0 0 0-.38l-.55-.55a.29.29 0 0 1 0-.42l.55-.56a.26.26 0 0 0 0-.38l-.55-.56a.28.28 0 0 1 0-.41l.55-.56a.26.26 0 0 0 0-.38l-.77-.78v-.28zm-5-5.63a1.18 1.18 0 1 1-1.17 1.17 1.17 1.17 0 0 1 1.17-1.17z" fill="url(#y0mig1)"/>
+	<g fill="#ff9300">
+		<path d="m4.6767278 16.126728a.25.25 0 0 0 .43-.19v-4.47a.24.24 0 0 0-.12-.22.25.25 0 0 0-.39.22v4.47a.27.27 0 0 0 .08.19z" opacity=".75"/>
+		<rect rx=".32" x="2.7567279" width="5.86" height=".69" y="5.3667278" opacity=".75"/>
+		<rect rx=".32" x="2.7567279" width="5.86" height=".69" y="6.4867277" opacity=".75"/>
+	</g>
+</svg>

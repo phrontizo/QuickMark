@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17.021242" preserveAspectRatio="xMidYMid meet" viewBox="0 0 17.021242 16.800182" height="16.800182">
+	<defs>
+		<linearGradient x1="5.71" y1="7.1" x2="5.82" gradientUnits="userSpaceOnUse" y2="17.48" id="n94rg1">
+			<stop offset="0" stop-color="#32d4f5"/>
+			<stop offset=".32" stop-color="#31d1f3"/>
+			<stop offset=".53" stop-color="#2ec9eb"/>
+			<stop offset=".7" stop-color="#29bade"/>
+			<stop offset=".86" stop-color="#22a5cb"/>
+			<stop offset="1" stop-color="#198ab3"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+	</defs>
+	<path d="M5.4998079 1.8157497e-4H16.619808a.37.37 0 0 1 .38.34V8.9301816a.36.36 0 0 1-.38.34H5.4998079a.36.36 0 0 1-.38-.34V.34018157a.37.37 0 0 1 .38-.34z" fill="#e6e6e6"/>
+	<path d="M5.4398079 1.8157497e-4H16.639808a.35.35 0 0 1 .36.32v0 1.3H5.0798079V.32018157a.35.35 0 0 1 .36-.32z" fill="#5ea0ef"/>
+	<rect x="5.0798078" width="3.98" y="1.6201816" height="3.83" fill="#83b9f9"/>
+	<rect x="9.0398083" width="3.98" y="1.6201816" height="3.83" fill="#0078d4"/>
+	<rect x="13.019809" width="3.98" y="1.6201816" height="3.83" fill="#83b9f9"/>
+	<path d="m16.429808 9.3101816h-3.41v-3.87h4v3.26a.57.57 0 0 1-.59.61z" fill="#0078d4"/>
+	<rect width="3.98" x="-13.049808" height="3.83" y="-9.2701817" transform="scale(-1)" fill="#83b9f9"/>
+	<rect width="3.98" x="-9.069808" height="3.83" y="-9.2701817" transform="scale(-1)" fill="#0078d4"/>
+	<path d="M10.229808 16.800182H.3898079c-.31 0-.5-.5-.32-.76l3.39-5a.34.34 0 0 0 .04-.17V7.6001816a.2.2 0 0 0-.16-.2h-.19a.39.39 0 0 1-.39-.39v-.17a.39.39 0 0 1 .39-.38h4.35a.38.38 0 0 1 .39.38v.18a.38.38 0 0 1-.39.38h-.21a.2.2 0 0 0-.2.19v3.28a.41.41 0 0 0 .07.22l3.4 4.94c.17.27-.01.77-.33.77z" fill="url(#n94rg1)"/>
+	<path d="m1.6898079 15.400182 2.46-3.59a.86.86 0 0 0 .16-.51V9.8001816a.29.29 0 0 1 .29-.29h1.4a.28.28 0 0 1 .28.29v1.6a.6.6 0 0 0 .11.34l2.52 3.66a.21.21 0 0 1-.18.34h-6.87a.21.21 0 0 1-.17-.34z" fill="#fff"/>
+</svg>

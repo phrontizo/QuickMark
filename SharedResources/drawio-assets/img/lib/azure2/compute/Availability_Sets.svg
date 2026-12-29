@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17">
+	<defs>
+		<linearGradient id="flegg1" x1="10.31" y1="12.7" x2="10.31" y2="6.83" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#0078d4"/>
+			<stop offset=".82" stop-color="#5ea0ef"/>
+		</linearGradient>
+		<linearGradient id="flegg2" x1="10.31" y1="14.97" x2="10.31" y2="12.7" gradientUnits="userSpaceOnUse">
+			<stop offset=".15" stop-color="#ccc"/>
+			<stop offset="1" stop-color="#707070"/>
+		</linearGradient>
+	</defs>
+	<g fill="#0078d4">
+		<rect x="1.62" y="0" width="1.97" height=".57"/>
+		<polygon points="16.45 .88 17 .88 17 0 16.13 0 16.13 .57 16.45 .57"/>
+		<polygon points=".63 16.07 0 16.07 0 17 .91 17 .91 16.39 .63 16.39"/>
+		<polygon points="16.13 16.39 16.13 17 17 17 17 16.1 16.45 16.1 16.45 16.39"/>
+		<polygon points=".91 .57 .91 0 0 0 0 .86 .63 .86 .63 .57"/>
+		<rect x="2.87" y="3.05" width="8.79" height="5.88" rx=".29"/>
+	</g>
+	<polygon points="7.27 7.71 7.27 5.99 8.73 5.14 8.73 6.85" fill="#50e6ff"/>
+	<polygon points="5.8 5.14 7.27 4.28 8.73 5.14 7.27 6" fill="#c3f1ff"/>
+	<polygon points="5.8 6.85 5.8 5.14 7.27 6 7.27 7.71" fill="#9cebff"/>
+	<rect x="5.41" y="6.33" width="8.79" height="5.88" rx=".29" fill="url(#flegg1)"/>
+	<polygon points="9.81 10.98 9.81 9.27 11.27 8.41 11.27 10.12" fill="#50e6ff"/>
+	<polygon points="8.34 8.41 9.81 7.55 11.27 8.41 9.81 9.27" fill="#c3f1ff"/>
+	<polygon points="8.34 10.12 8.34 8.41 9.81 9.27 9.81 10.98" fill="#9cebff"/>
+	<polygon points="9.81 10.98 8.34 10.12 9.81 9.27" fill="#c3f1ff"/>
+	<polygon points="9.81 10.98 11.27 10.12 9.81 9.27" fill="#9cebff"/>
+	<path d="M11.57 13.98C10.7 13.84 10.67 13.21 10.67 12.2H8.94c0 1 0 1.64-.9 1.78a.51.51 0 0 0-.43.49h4.4a.51.51 0 0 0-.44-.49z" fill="url(#flegg2)"/>
+	<g fill="#0078d4">
+		<rect x="4.57" y="0" width="1.97" height=".57"/>
+		<rect x="7.51" y="0" width="1.97" height=".57"/>
+		<rect x="10.46" y="0" width="1.97" height=".57"/>
+		<rect x="13.41" y="0" width="1.97" height=".57"/>
+		<rect x="1.64" y="16.389999" width="1.97" height=".57"/>
+		<rect x="4.58" y="16.389999" width="1.97" height=".57"/>
+		<rect x="7.53" y="16.389999" width="1.97" height=".57"/>
+		<rect x="10.48" y="16.389999" width="1.97" height=".57"/>
+		<rect x="13.42" y="16.389999" width="1.97" height=".57"/>
+		<rect x="16.43" y="1.55" width=".57" height="1.97"/>
+		<rect x="16.43" y="4.49" width=".57" height="1.97"/>
+		<rect x="16.43" y="7.44" width=".57" height="1.97"/>
+		<rect x="16.43" y="10.38" width=".57" height="1.97"/>
+		<rect x="16.43" y="13.33" width=".57" height="1.97"/>
+		<rect x="0" y="1.53" width=".57" height="1.97"/>
+		<rect x="0" y="4.48" width=".57" height="1.97"/>
+		<rect x="0" y="7.42" width=".57" height="1.97"/>
+		<rect x="0" y="10.37" width=".57" height="1.97"/>
+		<rect x="0" y="13.31" width=".57" height="1.97"/>
+	</g>
+</svg>

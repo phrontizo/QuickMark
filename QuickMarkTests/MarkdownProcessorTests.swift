@@ -279,4 +279,178 @@ class MarkdownProcessorTests: XCTestCase {
         let fenceCount = result.components(separatedBy: "```drawio\n").count - 1
         XCTAssertEqual(fenceCount, 2, "Should have two drawio fenced blocks")
     }
+
+    // MARK: - Drawio Refs in Context
+
+    /// Resolves references against a directory holding `a.drawio` (two lines of XML).
+    private func resolve(_ markdown: String, files: [String: String] = ["a.drawio": "<mxfile>\n</mxfile>"]) throws -> String {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        for (name, content) in files {
+            try content.write(to: tempDir.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        }
+        return MarkdownProcessor.resolveDrawioReferences(markdown, baseURL: tempDir)
+    }
+
+    func testDrawioRefsInsideCodeAreUntouched() throws {
+        for markdown in [
+            "```markdown\n![A](a.drawio)\n```",
+            "~~~\n```\n![A](a.drawio)\n~~~",
+            "````\n```\n![A](a.drawio)\n````",
+            "> ```\n> ![A](a.drawio)\n> ```",
+            "- item\n\n  ```\n  ![A](a.drawio)\n  ```",
+            "```markdown\r\n![A](a.drawio)\r\n```\r\n",
+            "Write `![A](a.drawio)` to embed.",
+            "Write `` ![A](a.drawio) ` `` to embed.",
+            "Text\n\n    ![A](a.drawio)\n    ![A](a.drawio)",
+        ] {
+            XCTAssertEqual(try resolve(markdown), markdown)
+        }
+    }
+
+    func testDrawioRefAfterClosedFenceIsReplaced() throws {
+        XCTAssertEqual(try resolve("```\ncode\n```\n![A](a.drawio)"),
+                       "```\ncode\n```\n```drawio\n<mxfile>\n</mxfile>\n```")
+        XCTAssertEqual(try resolve("> ```\n> code\n\n![A](a.drawio)"),
+                       "> ```\n> code\n\n```drawio\n<mxfile>\n</mxfile>\n```")
+    }
+
+    func testDrawioRefInParagraphMovesToItsOwnLines() throws {
+        XCTAssertEqual(try resolve("See ![A](a.drawio) here"),
+                       "See\n```drawio\n<mxfile>\n</mxfile>\n```\nhere")
+        XCTAssertEqual(try resolve("![A](a.drawio) - caption"),
+                       "```drawio\n<mxfile>\n</mxfile>\n```\n\\- caption")
+        XCTAssertEqual(try resolve("![A](a.drawio) 1. caption"),
+                       "```drawio\n<mxfile>\n</mxfile>\n```\n1\\. caption")
+    }
+
+    func testDrawioRefStaysInsideListAndBlockquote() throws {
+        XCTAssertEqual(try resolve("- ![A](a.drawio)\n- next"),
+                       "- ```drawio\n  <mxfile>\n  </mxfile>\n  ```\n- next")
+        XCTAssertEqual(try resolve("1. Step ![A](a.drawio)"),
+                       "1. Step\n   ```drawio\n   <mxfile>\n   </mxfile>\n   ```")
+        XCTAssertEqual(try resolve("- item\n\n    ![A](a.drawio)"),
+                       "- item\n\n    ```drawio\n    <mxfile>\n    </mxfile>\n    ```")
+        XCTAssertEqual(try resolve("> ![A](a.drawio)"),
+                       "> ```drawio\n> <mxfile>\n> </mxfile>\n> ```")
+    }
+
+    func testDrawioRefInTableOrEscapedIsUntouched() throws {
+        for markdown in ["| a |\n|---|\n| ![A](a.drawio) |", "\\![A](a.drawio)"] {
+            XCTAssertEqual(try resolve(markdown), markdown)
+        }
+    }
+
+    func testDrawioRefInsideLinkReplacesTheLink() throws {
+        XCTAssertEqual(try resolve("[![A](a.drawio)](https://example.com)"),
+                       "```drawio\n<mxfile>\n</mxfile>\n```")
+    }
+
+    func testDrawioRefWithTitleAngleBracketsAndParentheses() throws {
+        let block = "```drawio\n<x/>\n```"
+        let files = ["a.drawio": "<x/>", "a b.drawio": "<x/>", "a (1).drawio": "<x/>", "C.DRAWIO": "<x/>"]
+        XCTAssertEqual(try resolve("![A](a.drawio \"Title\")", files: files), block)
+        XCTAssertEqual(try resolve("![A](<a b.drawio>)", files: files), block)
+        XCTAssertEqual(try resolve("![A](a (1).drawio)", files: files), block)
+        XCTAssertEqual(try resolve("![A](C.DRAWIO)", files: files), block)
+        XCTAssertEqual(try resolve("![A](a.drawio#My Page 'Title')", files: files),
+                       "```drawio page=My Page\n<x/>\n```")
+        XCTAssertEqual(try resolve("![A](a.drawio#Page (1))", files: files),
+                       "```drawio page=Page (1)\n<x/>\n```")
+        XCTAssertEqual(try resolve("![A](<a b.drawio#My Page>)", files: files),
+                       "```drawio page=My Page\n<x/>\n```")
+    }
+
+    func testDrawioPageNameCannotBreakTheFence() throws {
+        XCTAssertEqual(try resolve("![A](a.drawio#a`b)", files: ["a.drawio": "<x/>"]),
+                       "~~~drawio page=a`b\n<x/>\n~~~")
+        XCTAssertEqual(try resolve("![A](a.drawio#a%0A```)", files: ["a.drawio": "<x/>"]),
+                       "~~~drawio page=a ```\n<x/>\n~~~")
+    }
+
+    func testDrawioAbsolutePath() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).drawio")
+        try "<x/>".write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertEqual(try resolve("![A](\(file.path))"), "```drawio\n<x/>\n```")
+    }
+
+    func testDrawioMatchingIsNotQuadratic() throws {
+        for unit in ["![", "![](a ", "![](a.drawio", "`![](a.drawio) "] {
+            let markdown = String(repeating: unit, count: 5_000) + ".drawio"
+            let start = Date()
+            _ = try resolve(markdown, files: [:])
+            XCTAssertLessThan(Date().timeIntervalSince(start), 1.5, "\(unit)")
+        }
+    }
+
+    // MARK: - TextBundle
+
+    func testDocumentURLFindsTextInsideTextBundle() throws {
+        let bundle = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(UUID().uuidString).textbundle")
+        try FileManager.default.createDirectory(
+            at: bundle.appendingPathComponent("assets"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: bundle) }
+        try "{}".write(to: bundle.appendingPathComponent("info.json"), atomically: true, encoding: .utf8)
+        try "# Hi".write(to: bundle.appendingPathComponent("text.markdown"), atomically: true, encoding: .utf8)
+
+        let document = MarkdownProcessor.documentURL(for: bundle)
+        XCTAssertEqual(document.lastPathComponent, "text.markdown")
+        XCTAssertEqual(try MarkdownProcessor.readFile(at: document), "# Hi")
+    }
+
+    func testDocumentURLReturnsPlainFilesUnchanged() {
+        let url = URL(fileURLWithPath: "/tmp/nonexistent-\(UUID().uuidString).md")
+        XCTAssertEqual(MarkdownProcessor.documentURL(for: url), url)
+    }
+
+    // MARK: - Crafted documents
+
+    private func makeTempDir() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("test-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        return folder
+    }
+
+    /// These took minutes or longer before each part of the search was made linear.
+    func testCraftedLinesAreProcessedQuickly() throws {
+        let tempDir = try makeTempDir()
+        let spaces = String(repeating: " ", count: 20_000)
+        let runs = (3..<600).map { String(repeating: "`", count: $0) + "a" }.joined()
+        let start = Date()
+        for line in ["![](\(spaces)a.drawio#\(spaces)", "![](\(spaces)x.drawio", "![](a.drawio#\(spaces)",
+                     runs + String(repeating: "`a", count: 100_000) + ".drawio"] {
+            XCTAssertEqual(MarkdownProcessor.process(line, baseURL: tempDir), line)
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
+    func testEmbeddedDiagramsHaveATotalLimit() throws {
+        let tempDir = try makeTempDir()
+        let xml = "<mxfile>" + String(repeating: "x", count: 4_000_000) + "</mxfile>"
+        try xml.write(to: tempDir.appendingPathComponent("big.drawio"), atomically: true, encoding: .utf8)
+        let result = MarkdownProcessor.process(String(repeating: "![](big.drawio)\n", count: 100), baseURL: tempDir)
+        XCTAssertEqual(result.components(separatedBy: "```drawio").count - 1, 4)
+        XCTAssertEqual(result.components(separatedBy: "![](big.drawio)").count - 1, 96)
+    }
+
+    func testRepeatedQuotePrefixCountsTowardsTheLimit() throws {
+        let tempDir = try makeTempDir()
+        try String(repeating: "\n", count: 1000).write(
+            to: tempDir.appendingPathComponent("lines.drawio"), atomically: true, encoding: .utf8)
+        let markdown = String(repeating: "> ", count: 50_000) + "![](lines.drawio)"
+        XCTAssertEqual(MarkdownProcessor.process(markdown, baseURL: tempDir), markdown)
+    }
+
+    func testFragmentWithSpacesBeforeTitle() throws {
+        let tempDir = try makeTempDir()
+        try "<mxfile/>".write(to: tempDir.appendingPathComponent("s.drawio"), atomically: true, encoding: .utf8)
+        XCTAssertEqual(
+            MarkdownProcessor.process("![](  s.drawio#Key  Page  \"title\" )", baseURL: tempDir),
+            "```drawio page=Key  Page\n<mxfile/>\n```")
+    }
 }

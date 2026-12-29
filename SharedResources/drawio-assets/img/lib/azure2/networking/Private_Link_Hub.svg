@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7" height="18" viewBox="0 0 15.7 18">
+	<defs>
+		<linearGradient id="v1gyg1" x1="6.538" y1="5.254" x2="6.538" y2="10.543" gradientUnits="userSpaceOnUse">
+			<stop offset=".23" stop-color="#5ea0ef"/>
+			<stop offset=".32" stop-color="#5b9fee"/>
+			<stop offset=".48" stop-color="#509aeb"/>
+			<stop offset=".57" stop-color="#3f92e6"/>
+			<stop offset=".75" stop-color="#2688df"/>
+			<stop offset=".93" stop-color="#127fd9"/>
+		</linearGradient>
+		<linearGradient id="v1gyg2" x1="9.162" y1="7.457" x2="9.162" y2="12.746001" gradientUnits="userSpaceOnUse">
+			<stop offset=".2" stop-color="#50e6ff"/>
+			<stop offset=".65" stop-color="#32bedd"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="v1gyg3" x1="9" y1="5.38" x2="9" gradientUnits="userSpaceOnUse">
+			<stop offset=".199" stop-color="#005ba1"/>
+			<stop offset="1" stop-color="#0078d4"/>
+		</linearGradient>
+	</defs>
+	<path d="M7.586 5.254H5.47A2.644 2.644 0 0 0 5.06 10.507 2.824 2.824 0 0 1 5.087 9.525 1.67 1.67 0 0 1 5.47 6.225h2.116a1.675 1.675 0 0 1 0 3.35H7.004a1.275 1.275 0 0 0-.124.529 1.234 1.234 0 0 0 .084.441h.622a2.645 2.645 0 0 0 0-5.289z" fill="url(#v1gyg1)"/>
+	<path d="m10.64 7.493a3.042 3.042 0 0 1 .031.405 2.722 2.722 0 0 1-.058.577 1.671 1.671 0 0 1-.383 3.3H8.114a1.675 1.675 0 0 1 0-3.35h.582a1.195 1.195 0 0 0 .04-.97H8.114a2.645 2.645 0 0 0 0 5.289h2.116a2.644 2.644 0 0 0 .41-5.253z" fill="url(#v1gyg2)"/>
+	<path d="M7.85 0 0 4.49v8.97L7.85 18 15.7 13.51v-9zm6.4 12.57-6.4 3.7-6.4-3.661V5.38l6.4-3.7 6.4 3.71z" fill="#0078d4"/>
+	<polygon points="9 1.68 9 1.68 15.4 5.38 16.85 4.49 9 0 1.15 4.49 2.6 5.38" fill="url(#v1gyg3)" transform="translate(-1.15 .025)"/>
+</svg>

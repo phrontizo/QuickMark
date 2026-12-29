@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.356203" height="18" viewBox="0 0 16.356203 18">
+	<defs>
+		<linearGradient id="as2gg1">
+			<stop offset=".22" stop-color="#32d4f5"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="as2gg2" x1="9" y1="6.88" x2="9" y2="20.450001" gradientUnits="userSpaceOnUse" xlink:href="#as2gg1"/>
+		<linearGradient id="as2gg3" x1="8.61" y1="-.4" x2="9.6" y2="11.92" gradientUnits="userSpaceOnUse" xlink:href="#as2gg1"/>
+	</defs>
+	<path d="m14.898453 18a1.45 1.45 0 0 0 1.45-1.45.47.47 0 0 0 0-.17c-.58-4.57-3.17-8.29-8.17-8.29-5 0-7.66 3.15-8.17 8.3A1.46 1.46 0 0 0 1.3184528 18Z" fill="url(#as2gg2)"/>
+	<path d="m8.1784528 9.17a4.59 4.59 0 0 1-2.48-.73l2.48 6.42 2.44-6.38A4.53 4.53 0 0 1 8.1784528 9.17Z" opacity=".8" fill="#fff"/>
+	<circle cx="8.1884527" cy="4.58" r="4.58" fill="url(#as2gg3)"/>
+</svg>

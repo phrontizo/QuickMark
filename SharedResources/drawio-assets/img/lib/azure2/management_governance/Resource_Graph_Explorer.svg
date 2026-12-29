@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17" height="16.299999" viewBox="0 0 17 16.299999">
+	<defs>
+		<linearGradient id="lqo4g1">
+			<stop offset="0" stop-color="#773adc"/>
+			<stop offset="1" stop-color="#b77af4"/>
+		</linearGradient>
+		<linearGradient id="lqo4g2" x1="2.63" y1="5.99" x2="2.63" y2="1.75" gradientUnits="userSpaceOnUse" xlink:href="#lqo4g1"/>
+		<linearGradient id="lqo4g3" x1="14.76" y1="6.31" x2="14.76" y2=".85" gradientUnits="userSpaceOnUse" xlink:href="#lqo4g1"/>
+		<linearGradient id="lqo4g4" x1="11.92" y1="17.27" x2="11.92" y2="7.71" gradientUnits="userSpaceOnUse" xlink:href="#lqo4g1"/>
+	</defs>
+	<path d="M11.06 13.39 1.29 3.5a.77.77 0 0 1 .55-1.35h12.42v1.58H3.69L12.16 12.31Z" fill="#b796f9"/>
+	<ellipse cx="2.13" cy="3.02" rx="2.13" ry="2.12" fill="url(#lqo4g2)"/>
+	<ellipse cx="14.26" cy="2.73" rx="2.74" ry="2.73" fill="url(#lqo4g3)"/>
+	<ellipse cx="11.42" cy="12.84" rx="3.47" ry="3.46" fill="url(#lqo4g4)"/>
+</svg>

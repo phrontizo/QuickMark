@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="13.222" viewBox="0 0 17 13.222">
+	<defs>
+		<linearGradient id="u1t5g1" x1="13.226" y1="17.9909" x2="13.226" y2="12.352" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#32bedd"/>
+			<stop offset=".18" stop-color="#32caea"/>
+			<stop offset=".41" stop-color="#32d2f2"/>
+			<stop offset=".78" stop-color="#32d4f5"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.5 -2.389)">
+		<path d="m.5 4.429h9.548V9.756A.321.321 0 0 1 9.727 10.077H.821A.321.321 0 0 1 .5 9.756z" fill="#83b9f9"/>
+		<path d="m.821 2.389h8.906a.321.321 0 0 1 .321.321v0 1.719H.5V2.71A.321.321 0 0 1 .821 2.389Z" fill="#1f56a3"/>
+		<rect x="1.784" y="3.003" width="6.979" height=".822" rx=".161" fill="#f2f2f2"/>
+		<path d="m4.221 7.187h9.558v5.326a.321.321 0 0 1-.321.321H4.542A.321.321 0 0 1 4.221 12.513z" fill="#83b9f9"/>
+		<path d="m4.542 5.156h8.906a.321.321 0 0 1 .321.321v0 1.71H4.231V5.477A.321.321 0 0 1 4.542 5.156Z" fill="#1f56a3"/>
+		<rect x="5.506" y="5.77" width="6.979" height=".822" rx=".161" fill="#f2f2f2"/>
+		<path d="M7.952 9.963H17.5v5.327a.321.321 0 0 1-.321.321H8.273A.321.321 0 0 1 7.952 15.29z" fill="url(#u1t5g1)"/>
+		<g fill="#0078d4">
+			<path d="m8.273 7.923h8.906A.321.321 0 0 1 17.5 8.244V9.963H7.952V8.244A.321.321 0 0 1 8.273 7.923Z"/>
+			<circle cx="14.874" cy="12.438" r=".774"/>
+			<circle cx="12.759" cy="12.438" r=".774"/>
+			<circle cx="10.577" cy="12.438" r=".774"/>
+		</g>
+		<rect x="9.236" y="8.537" width="6.979" height=".822" rx=".161" fill="#f2f2f2"/>
+	</g>
+</svg>

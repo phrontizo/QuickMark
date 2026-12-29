@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.021" height="17" viewBox="0 0 17.021 17">
+	<defs>
+		<linearGradient id="t771g1">
+			<stop offset="0" stop-color="#a67af4"/>
+			<stop offset=".775" stop-color="#b796f9"/>
+		</linearGradient>
+		<linearGradient id="t771g2" x1="5.725" y1="18" x2="5.725" y2="14.044" gradientUnits="userSpaceOnUse" xlink:href="#t771g1"/>
+		<linearGradient id="t771g3" x1="16.021" y1="9.563" x2="16.021" y2="5.607" gradientUnits="userSpaceOnUse" xlink:href="#t771g1"/>
+		<linearGradient id="t771g4" x1="12.748" y1="16.041" x2="12.748" y2="12.085" gradientUnits="userSpaceOnUse" xlink:href="#t771g1"/>
+		<linearGradient id="t771g5" x1="5.583" y1="10.209" x2="5.583" y2="1" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#a67af4"/>
+			<stop offset=".485" stop-color="#ae87f6"/>
+			<stop offset=".898" stop-color="#b796f9"/>
+		</linearGradient>
+		<linearGradient id="t771g6" x1="5.583" y1="8.764" x2="5.583" y2="2.445" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#e6e6e6"/>
+			<stop offset=".898" stop-color="#f2f2f2"/>
+		</linearGradient>
+	</defs>
+	<g transform="translate(-.489 -.5)">
+		<g fill="#773adc">
+			<rect x="4.367" y="8.541" width="1.455" height="6.088"/>
+			<rect x="10.806" y="4.041" width="1.455" height="6.088" transform="rotate(-90 11.5335 7.0855)"/>
+			<rect x="8.549" y="7.634" width="1.455" height="6.088" transform="rotate(-45 9.2762434 10.678654)"/>
+		</g>
+		<circle cx="5.236" cy="15.522" r="1.978" fill="url(#t771g2)"/>
+		<circle cx="15.532" cy="7.085" r="1.978" fill="url(#t771g3)"/>
+		<circle cx="12.259" cy="13.563" r="1.978" fill="url(#t771g4)"/>
+		<circle cx="5.094" cy="5.105" r="4.605" fill="url(#t771g5)"/>
+		<circle cx="5.094" cy="5.105" r="3.16" fill="url(#t771g6)"/>
+	</g>
+</svg>

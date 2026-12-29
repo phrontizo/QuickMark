@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="15.58" height="17" viewBox="0 0 15.58 17">
+	<defs>
+		<linearGradient id="p7w0g1">
+			<stop offset="0" stop-color="#773adc"/>
+			<stop offset="1" stop-color="#b77af4"/>
+		</linearGradient>
+		<linearGradient id="p7w0g2" x1="6.57" y1="7.06" x2="6.57" y2="3.76" gradientUnits="userSpaceOnUse" xlink:href="#p7w0g1"/>
+		<linearGradient id="p7w0g3" x1="11.02" y1="11.15" x2="11.02" y2="7.86" gradientUnits="userSpaceOnUse" xlink:href="#p7w0g1"/>
+		<linearGradient id="p7w0g4" x1="15.15" y1="3.79" x2="15.15" y2=".5" gradientUnits="userSpaceOnUse" xlink:href="#p7w0g1"/>
+		<linearGradient id="p7w0g5" x1="2.85" y1="11.86" x2="2.85" y2="8.57" gradientUnits="userSpaceOnUse" xlink:href="#p7w0g1"/>
+	</defs>
+	<polygon points="5.31 3.92 .96 9.56 1.98 10.36 5.43 5.91 9.81 10.38 14.65 1.77 13.52 1.12 9.53 8.22" fill="#b796f9"/>
+	<ellipse cx="5.36" cy="4.91" rx="1.64" ry="1.65" fill="url(#p7w0g2)"/>
+	<ellipse cx="9.81" cy="9" rx="1.64" ry="1.65" fill="url(#p7w0g3)"/>
+	<ellipse cx="13.94" cy="1.65" rx="1.64" ry="1.65" fill="url(#p7w0g4)"/>
+	<ellipse cx="1.64" cy="9.72" rx="1.64" ry="1.65" fill="url(#p7w0g5)"/>
+	<rect x="4.46" y="9.42" width="2.58" height="7.58" rx=".28" fill="#0078d4"/>
+	<g fill="#005ba1">
+		<rect x="8.57" y="12.04" width="2.58" height="4.96" rx=".28"/>
+		<rect x="12.68" y="6.88" width="2.58" height="10.12" rx=".28"/>
+	</g>
+	<rect x=".35" y="12.04" width="2.58" height="4.96" rx=".28" fill="#5ea0ef"/>
+</svg>

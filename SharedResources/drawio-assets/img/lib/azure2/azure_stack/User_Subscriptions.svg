@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="17.209028" height="16.77334" viewBox="0 0 17.209028 16.77334">
+	<defs>
+		<linearGradient id="q7bdg1">
+			<stop offset=".22" stop-color="#32d4f5"/>
+			<stop offset="1" stop-color="#198ab3"/>
+		</linearGradient>
+		<linearGradient id="q7bdg2" x1="8.28291204" y1="7.49" x2="8.28291204" y2="19.94" gradientUnits="userSpaceOnUse" xlink:href="#q7bdg1"/>
+		<linearGradient id="q7bdg3" x1="7.92291204" y1=".81" x2="8.83291204" y2="12.12" gradientUnits="userSpaceOnUse" xlink:href="#q7bdg1"/>
+		<radialGradient id="q7bdg4" cx="-19.24" cy="6.51" r="6.13" gradientTransform="matrix(.94 .01 -.01 .94 32.422912 6.85)" gradientUnits="userSpaceOnUse">
+			<stop offset=".27" stop-color="#ffd70f"/>
+			<stop offset="1" stop-color="#fea11b"/>
+		</radialGradient>
+	</defs>
+	<g transform="translate(-.39291204 -.59)">
+		<path d="m14.05 17.11a1.34 1.34 0 0 0 1.34-1.33.81.81 0 0 0 0-.16C14.86 11.42 12.47 8 7.9 8 3.33 8 .86 10.9.4 15.63a1.34 1.34 0 0 0 1.19 1.47h12.46z" fill="url(#q7bdg2)"/>
+		<path d="M7.9 9A4.09 4.09 0 0 1 5.63 8.33l2.25 5.89 2.24-5.85A4.17 4.17 0 0 1 7.9 9Z" opacity=".8" fill="#fff"/>
+		<circle cx="7.9" cy="4.8" r="4.21" fill="url(#q7bdg3)"/>
+		<path d="m17.27 11.45a1.13 1.13 0 0 0 0-1.6l-1.94-2a1.12 1.12 0 0 0-1.6 0l-2 1.94a1.14 1.14 0 0 0 0 1.61l1.61 1.64a.31.31 0 0 1 .09.22v3a.36.36 0 0 0 .12.28l.73.75a.27.27 0 0 0 .37 0l.72-.72.42-.43a.14.14 0 0 0 0-.2l-.31-.31a.17.17 0 0 1 0-.23l.31-.31a.13.13 0 0 0 0-.2l-.3-.31a.17.17 0 0 1 0-.23l.31-.31a.14.14 0 0 0 0-.2L15.38 13.41V13.3ZM14.54 8.34a.66.66 0 0 1 .64.65.63.63 0 0 1-.65.64.65.65 0 0 1 0-1.29z" fill="url(#q7bdg4)"/>
+		<g fill="#ff9300">
+			<path d="m14 16.38a.14.14 0 0 0 .24-.1V13.83A.16.16 0 0 0 14.18 13.7a.14.14 0 0 0-.22.12v2.46a.13.13 0 0 0 .04.1z" opacity=".75"/>
+			<rect x="14.38" y="9.07" width=".38" height="3.21" rx=".17" transform="rotate(-89.65 14.562113 10.673358)" opacity=".75"/>
+			<rect x="14.37" y="9.68" width=".38" height="3.21" rx=".17" transform="rotate(-89.65 14.558982 11.290257)" opacity=".75"/>
+		</g>
+	</g>
+</svg>
