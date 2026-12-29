@@ -1,10 +1,9 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var markdownActive = false
-    @State private var drawioActive = false
-    @State private var structuredActive = false
-    @State private var hasChecked = false
+    /// Empty until macOS has been asked.
+    @State private var statuses: [PreviewExtension: PreviewExtension.Status] = [:]
+    @State private var statusCheck: Task<Void, Never>?
     @State private var markdownAppearance = AppearancePreference.markdown
     @State private var drawioAppearance = AppearancePreference.drawio
     @State private var structuredAppearance = AppearancePreference.structured
@@ -19,91 +18,71 @@ struct ContentView: View {
                 .font(.largeTitle)
                 .fontWeight(.semibold)
 
-            Text("QuickLook preview extensions for Markdown, draw.io, and structured data files.")
+            Text("QuickLook preview extensions for Markdown, draw.io, and structured data files, and a viewer for draw.io diagrams.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            if hasChecked {
-                VStack(alignment: .leading, spacing: 6) {
-                    extensionRow("Markdown Preview", active: markdownActive)
-                    extensionRow("Draw.io Preview", active: drawioActive)
-                    extensionRow("Structured Data Preview", active: structuredActive)
-                }
-                .padding(.top, 4)
-
-                if markdownActive && drawioActive && structuredActive {
-                    Text("Select a .md, .drawio, .yml, .json, .toml, or .xml file in Finder and press Space to preview.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                    Text("You can quit this app \u{2014} the extensions will continue to work.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Button("Open Extension Settings") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }
-                    .padding(.top, 4)
-                }
+            if statuses.values.contains(.missing) {
+                Text("Move QuickMark to the Applications folder and open it again, or check the extension settings.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             } else {
-                ProgressView()
-                    .controlSize(.small)
-                    .padding(.top, 4)
+                Text("Select a file in Finder and press Space to preview it. Switch a preview off to use another app\u{2019}s.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Text("You can quit this app \u{2014} the extensions will continue to work.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if statuses.values.contains(where: { $0 != .enabled }) {
+                Button("Open Extension Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
             }
 
             Divider()
 
             HStack(alignment: .top, spacing: 32) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Markdown")
-                        .font(.callout)
-                        .fontWeight(.medium)
-                    featureRow("Syntax-highlighted code")
-                    featureRow("LaTeX math")
-                    featureRow("Mermaid diagrams")
-                    featureRow("Task lists & footnotes")
-                    featureRow("Embedded draw.io diagrams")
-                    featureRow("Local images")
-                    featureRow("Linked .md navigation")
-                    appearancePicker(selection: $markdownAppearance)
-                        .onChange(of: markdownAppearance) { _, newValue in
-                            AppearancePreference.markdown = newValue
-                        }
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Draw.io")
-                        .font(.callout)
-                        .fontWeight(.medium)
-                    featureRow("All diagram types")
-                    featureRow("Auto-fit to window")
-                    featureRow("Pinch-to-zoom")
-                    featureRow("Multi-page diagrams")
-                    Spacer()
-                    appearancePicker(selection: $drawioAppearance)
-                        .onChange(of: drawioAppearance) { _, newValue in
-                            AppearancePreference.drawio = newValue
-                        }
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Structured Data")
-                        .font(.callout)
-                        .fontWeight(.medium)
-                    featureRow("YAML / JSON / TOML / XML")
-                    featureRow("Syntax highlighting")
-                    featureRow("Line numbers")
-                    Spacer()
-                    appearancePicker(selection: $structuredAppearance)
-                        .onChange(of: structuredAppearance) { _, newValue in
-                            AppearancePreference.structured = newValue
-                        }
-                }
+                column(.markdown, appearance: $markdownAppearance, features: [
+                    "Syntax-highlighted code",
+                    "LaTeX math",
+                    "Mermaid diagrams",
+                    "Task lists & footnotes",
+                    "Embedded draw.io diagrams",
+                    "Local images",
+                    "Linked .md navigation",
+                ])
+                column(.drawio, appearance: $drawioAppearance, features: [
+                    "All diagram types",
+                    "Auto-fit to window",
+                    "Pinch-to-zoom",
+                    "Multi-page diagrams",
+                    "Opens in its own window",
+                ])
+                column(.structured, appearance: $structuredAppearance, features: [
+                    "YAML / JSON / TOML / XML",
+                    "Syntax highlighting",
+                    "Line numbers",
+                ])
             }
             .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: markdownAppearance) { _, newValue in
+                AppearancePreference.markdown = newValue
+            }
+            .onChange(of: drawioAppearance) { _, newValue in
+                AppearancePreference.drawio = newValue
+                for window in NSApp.windows where window.contentViewController is DiagramViewController {
+                    window.contentViewController?.view.appearance = newValue.nsAppearance
+                }
+            }
+            .onChange(of: structuredAppearance) { _, newValue in
+                AppearancePreference.structured = newValue
+            }
 
             Text("MIT Licence \u{00B7} \u{00A9} 2026 Phrontizo Limited")
                 .font(.caption)
@@ -111,19 +90,45 @@ struct ContentView: View {
         }
         .padding(32)
         .frame(width: 600)
-        .onAppear { checkExtensions() }
+        .onAppear { updateStatuses() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            checkExtensions()
+            updateStatuses()
         }
     }
 
-    private func extensionRow(_ name: String, active: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: active ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .foregroundStyle(active ? .green : .orange)
-            Text(active ? "\(name) is active" : "\(name) is not enabled")
-                .font(.callout)
+    /// A kind of file: its switch, what the preview can do and the appearance setting.
+    private func column(
+        _ previewExtension: PreviewExtension, appearance: Binding<AppearancePreference>, features: [String]
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(previewExtension.name)
+                    .font(.callout)
+                    .fontWeight(.medium)
+                previewSwitch(previewExtension)
+            }
+            ForEach(features, id: \.self) { featureRow($0) }
+            Spacer(minLength: 0)
+            appearancePicker(selection: appearance)
         }
+    }
+
+    private func previewSwitch(_ previewExtension: PreviewExtension) -> some View {
+        let status = statuses[previewExtension]
+        let isOn = Binding(
+            // Most likely on, so that it doesn't flip when macOS answers
+            get: { status == nil || status == .enabled },
+            set: { newValue in
+                // Shown at once; the check afterwards corrects it if macOS disagrees
+                statuses[previewExtension] = newValue ? .enabled : .disabled
+                updateStatuses { previewExtension.setEnabled(newValue) }
+            })
+        return Toggle("\(previewExtension.name) preview", isOn: isOn)
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
+            .disabled(status == nil || status == .missing)
+            .help(status == .missing ? "Not installed" : "Quick Look preview")
     }
 
     private func appearancePicker(selection: Binding<AppearancePreference>) -> some View {
@@ -148,41 +153,18 @@ struct ContentView: View {
         }
     }
 
-    private func checkExtensions() {
-        Task.detached {
-            let md = Self.isExtensionRegistered("com.phrontizo.QuickMark.QuickMarkPreview")
-            let dio = Self.isExtensionRegistered("com.phrontizo.QuickMark.QuickMarkDrawio")
-            let str = Self.isExtensionRegistered("com.phrontizo.QuickMark.QuickMarkStructured")
-            await MainActor.run {
-                markdownActive = md
-                drawioActive = dio
-                structuredActive = str
-                hasChecked = true
-            }
-        }
-    }
-
-    private nonisolated static func isExtensionRegistered(_ bundleId: String) -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
-        process.arguments = ["-m", "-i", bundleId]
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = Pipe()
-        do {
-            try process.run()
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            let output = String(data: data, encoding: .utf8) ?? ""
-            // One line per installed copy, starting with "-" if the user disabled it.
-            // Without a match pluginkit can print a message instead.
-            return output.split(separator: "\n").contains { line in
-                let line = line.trimmingCharacters(in: .whitespaces)
-                return line.contains(bundleId) && !line.hasPrefix("-")
-            }
-        } catch {
-            NSLog("QuickMark: pluginkit check failed for %@: %@", bundleId, error.localizedDescription)
-            return false
+    /// Runs `action` and checks the extensions, one call after another. Only the newest
+    /// result counts: an older one may be from before the latest switch.
+    private func updateStatuses(after action: @escaping @Sendable () -> Void = {}) {
+        let previousCheck = statusCheck
+        previousCheck?.cancel()
+        statusCheck = Task {
+            await previousCheck?.value
+            let result = await Task.detached {
+                action()
+                return Dictionary(uniqueKeysWithValues: PreviewExtension.allCases.map { ($0, $0.status()) })
+            }.value
+            if !Task.isCancelled { statuses = result }
         }
     }
 }

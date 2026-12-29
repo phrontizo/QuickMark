@@ -1,30 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Checks that every extension in a built app has the entitlements that WKWebView
-# previews need. The unit tests can't: they run in Xcode's own xctest process, so
-# without this a missing entitlement would ship as a blank preview.
+# Checks that every extension in a built app has the entitlements that its previews
+# need, and no wider access to files. The unit tests can't: they run in Xcode's own
+# xctest process, so without this a missing entitlement would ship as a blank preview.
 #
 # Usage: ./scripts/check-entitlements.sh path/to/QuickMark.app
 
 APP="${1:?usage: check-entitlements.sh path/to/QuickMark.app}"
-REQUIRED=(
-  com.apple.security.app-sandbox
-  com.apple.security.network.client
-  com.apple.security.temporary-exception.files.absolute-path.read-only
-)
-EXTENSIONS=(QuickMarkPreview QuickMarkDrawio QuickMarkStructured)
+EXCEPTION=com.apple.security.temporary-exception.files
+REQUIRED=(com.apple.security.app-sandbox com.apple.security.network.client)
 
 failed=0
-for extension in "${EXTENSIONS[@]}"; do
+fail() {
+  echo "ERROR: $1" >&2
+  failed=1
+}
+
+for extension in QuickMarkPreview QuickMarkDrawio QuickMarkStructured; do
   entitlements=$(codesign -d --entitlements - --xml "$APP/Contents/PlugIns/$extension.appex")
-  for key in "${REQUIRED[@]}"; do
-    if [[ "$entitlements" != *"<key>$key</key>"* ]]; then
-      echo "ERROR: $extension lacks $key" >&2
-      failed=1
-    fi
+  required=("${REQUIRED[@]}")
+  if [ "$extension" = QuickMarkPreview ]; then
+    # For the images and diagrams next to a document
+    required+=("$EXCEPTION.absolute-path.read-only")
+  else
+    required+=("$EXCEPTION.home-relative-path.read-only")
+    [[ "$entitlements" != *"<key>$EXCEPTION.absolute-path."* ]] || fail "$extension can read files anywhere"
+  fi
+  for key in "${required[@]}"; do
+    [[ "$entitlements" == *"<key>$key</key>"* ]] || fail "$extension lacks $key"
   done
 done
 
-[ "$failed" -eq 0 ] && echo "All extensions have the required entitlements"
+[ "$failed" -eq 0 ] && echo "All extensions have the expected entitlements"
 exit "$failed"

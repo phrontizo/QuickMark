@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -48,6 +47,16 @@ jobs:
           -resultBundlePath build/Tests.xcresult
           CODE_SIGN_IDENTITY="-"
           -quiet
+
+      - name: Smoke test
+        if: ${{ !cancelled() }}
+        run: ./scripts/smoke-test.sh build/DerivedData/Build/Products/Debug/QuickMark.app build/screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: build/screenshots
 
       # -quiet leaves only the names of failed tests in the log
       - name: Show test failures

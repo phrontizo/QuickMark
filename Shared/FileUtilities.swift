@@ -57,18 +57,4 @@ enum FileUtilities {
         ([0xFF, 0xFE], .utf16LittleEndian),
         ([0xFE, 0xFF], .utf16BigEndian),
     ]
-
-    /// Removes temp HTML files with the given prefix that are older than 5 minutes.
-    static func cleanupStaleTempFiles(prefix: String) {
-        let tempDir = FileManager.default.temporaryDirectory
-        guard let files = try? FileManager.default.contentsOfDirectory(
-            at: tempDir, includingPropertiesForKeys: [.creationDateKey]
-        ) else { return }
-        let cutoff = Date().addingTimeInterval(-300) // 5 minutes ago
-        for file in files where file.lastPathComponent.hasPrefix(prefix) && file.pathExtension == "html" {
-            guard let created = try? file.resourceValues(forKeys: [.creationDateKey]).creationDate,
-                  created < cutoff else { continue }
-            try? FileManager.default.removeItem(at: file)
-        }
-    }
 }

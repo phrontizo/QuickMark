@@ -17,9 +17,11 @@ Merge and push the final tag after that. Tags are releases, so only push one whe
 
 - **`ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES` is required** for WKWebView to function in a sandboxed QuickLook extension. The WebContent process uses IPC that the sandbox classifies as network activity. Removing this entitlement causes blank/white previews.
 
-- **Content Security Policy (CSP) meta tags don't work reliably** with `loadFileURL()` in sandboxed extensions. File:// origins are treated as opaque — `'self'` doesn't match scripts loaded from the bundle's Resources directory. Don't use CSP in the generated HTML.
+- **The page has no file access.** `PreviewView` loads it as `quickmark://page/<id>`, and `PreviewSchemeHandler` answers every request: `quickmark://app/…` for the extension's resources, `quickmark://document/<absolute path>` for images next to a document (images and PDFs only, recognized by extension or else by content; regular files only). `PreviewURL` builds and reads these addresses. Don't go back to `loadFileURL`, which would give the page read access to files again, and don't write pages to temporary files.
 
-- **`allowingReadAccessTo: URL(fileURLWithPath: "/")` is intentional.** The extension needs access to both the temp directory (for the HTML file) and the original file's directory (for images/assets). WKWebView's `loadFileURL` only accepts a single directory. The sandbox entitlement (read-only) limits this to read access.
+- **Don't add Content Security Policy (CSP) meta tags.** They were unreliable with `file:` pages, and the scheme handler and `RemoteContentBlocker` already decide what a page can load.
+
+- **Only the Markdown extension can read files outside its container** (`files.absolute-path.read-only: /`), because a document can refer to images, diagrams and other documents anywhere. Quick Look gives the extensions access to the previewed file itself, so the other two only have an exception for the app's settings file. `scripts/check-entitlements.sh` checks this.
 
 ## Security Model
 
@@ -30,7 +32,15 @@ Security relies on:
 4. Pinned library versions with SHA-256 verification — supply chain protection
 5. Fenced code blocks for draw.io embedding — avoids raw HTML injection
 
-Do NOT re-add CSP or remove the network entitlement — both break WKWebView rendering.
+Do NOT re-add CSP or remove the network entitlement — both have broken WKWebView rendering.
+
+## The App
+
+The app isn't sandboxed. It is an AppKit application whose settings window hosts the SwiftUI `ContentView`; the SwiftUI lifecycle can't open a diagram without also showing the settings.
+
+- `DrawioDocument` opens `.drawio` files in windows of their own. It shares `DrawioViewController` with the Quick Look extension, and reads the viewer from the embedded `QuickMarkDrawio.appex`, so don't add the draw.io resources to the app target.
+- `PreviewExtension` switches the extensions on and off with `pluginkit -e use|ignore`, which makes the same choice as System Settings.
+- `MainMenu` builds the menu bar in code. Add menu items there.
 
 ## Table of Contents Sidebar
 
@@ -82,7 +92,7 @@ Releases are tag-driven (`v1.2.0-rc.1` publishes a pre-release, see above): push
 
 ## Testing
 
-- Tests don't run in the App Sandbox: Xcode loads the test bundle into its own unsandboxed `xctest` process, whatever entitlements the bundle has. `scripts/check-entitlements.sh` checks the entitlements of the built extensions instead, in CI and in the release workflow. Problems that only appear in the sandbox have to be found with an installed build
+- Tests don't run in the App Sandbox: Xcode loads the test bundle into its own unsandboxed `xctest` process, whatever entitlements the bundle has. `scripts/check-entitlements.sh` checks the entitlements of the built extensions instead, in CI and in the release workflow. `scripts/smoke-test.sh` installs the built app in CI, previews files with the sandboxed extensions, opens a diagram in the app and looks for the expected colours on the screen. It replaces `/Applications/QuickMark.app`, so don't run it on a Mac in use
 - `RenderingTests` load HTML in a real WKWebView and verify content renders — catches CSP and script-loading regressions
 - After bumping a library version in `scripts/download-libs.sh`, run it with `--rehash`. It replaces the bundled files and updates `scripts/libs.sha256` and `scripts/drawio-assets.sha256`, which CI checks the committed files against. Check for security advisories when choosing a version
 - When adding a new third-party dependency, add its licence to `THIRD-PARTY-NOTICES` following the existing format

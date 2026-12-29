@@ -10,25 +10,20 @@ enum MxGraphHelper {
     ///   viewer takes the first page's width for a fixed width, and squeezes larger
     ///   pages into it.
     /// - `DRAWIO_BASE_URL` and `DRAW_MATH_URL` make the viewer load the pictures of its shape
-    ///   libraries, and MathJax for formulas, from `assetsURL`. By default they come from
+    ///   libraries, and MathJax for formulas, from the extension. By default they come from
     ///   diagrams.net, and some files contain the full address of a picture there.
     /// - `window.open` always asks for a new window, so that `LinkPolicy` decides about
     ///   links whose target is `_self` or `_top` too. The viewer opens local files that way.
-    static func viewerSetupScript(assetsURL: URL) -> String {
-        // Percent-encoding leaves no quotes or angle brackets in the URL
-        var assets = assetsURL.absoluteString
-        if assets.hasSuffix("/") { assets.removeLast() }
-        return """
-        <script>
-        window.DRAWIO_BASE_URL = window.DRAW_MATH_URL = "\(assets)";
-        window.onDrawioViewerLoad = function() {};
-        (function() {
-            var open = window.open;
-            window.open = function(url, target, features) { return open.call(window, url, "_blank", features); };
-        })();
-        </script>
-        """
-    }
+    private static let viewerSetupScript = """
+    <script>
+    window.DRAWIO_BASE_URL = window.DRAW_MATH_URL = "\(PreviewURL.app("drawio-assets"))";
+    window.onDrawioViewerLoad = function() {};
+    (function() {
+        var open = window.open;
+        window.open = function(url, target, features) { return open.call(window, url, "_blank", features); };
+    })();
+    </script>
+    """
 
     /// Script element that has to come after the viewer.
     ///
@@ -37,7 +32,7 @@ enum MxGraphHelper {
     /// to WebKit, but passes all labels through DOMPurify.
     ///
     /// Also limits how large a compressed diagram can get. The viewer shows the error.
-    static let viewerPatchScript = """
+    private static let viewerPatchScript = """
     <script>
     if (typeof GraphViewer !== "undefined") (function() {
         var ownPicture = /^((https?:)?\\/\\/([a-z]+\\.)?(diagrams\\.net|draw\\.io))?\\/?(?=img\\/)/i;
@@ -66,6 +61,14 @@ enum MxGraphHelper {
         };
     })();
     </script>
+    """
+
+    /// The viewer with the scripts it needs before and after it.
+    static let viewerScripts = """
+    \(viewerSetupScript)
+    <script src="\(PreviewURL.app("viewer-static.min.js"))"></script>
+    <script src="\(PreviewURL.app("stencils.min.js"))"></script>
+    \(viewerPatchScript)
     """
 
     /// Evaluates to the `[width, height]` that the page needs to show the diagram (or its
@@ -105,22 +108,9 @@ enum MxGraphHelper {
         return "<div class=\"mxgraph\" data-mxgraph=\"\(htmlEscaped)\"></div>"
     }
 
-    /// Scripts to load for draw.io diagrams, in order. The second one holds the stencils
-    /// (AWS, Cisco, Kubernetes...), which the viewer would otherwise download.
-    static let viewerScriptNames = ["viewer-static.min", "stencils.min"]
-
-    /// The folder with the viewer's pictures and MathJax.
-    static func assetsURL(in bundle: Bundle) -> URL? {
-        bundle.url(forResource: "drawio-assets", withExtension: nil)
-    }
-
     /// Builds a complete HTML document for rendering a draw.io diagram.
-    static func buildHTML(xml: String, viewerURLs: [URL], assetsURL: URL) -> String {
+    static func buildHTML(xml: String) -> String {
         let div = drawioDiv(xml: xml)
-        let viewerScripts = viewerURLs
-            .map { "<script src=\"\($0.absoluteString.htmlEscaped)\"></script>" }
-            .joined(separator: "\n")
-
         return """
         <!DOCTYPE html>
         <html>
@@ -154,9 +144,7 @@ enum MxGraphHelper {
         <body>
         <div id="drawio-tabs" class="drawio-tabs"></div>
         \(div)
-        \(viewerSetupScript(assetsURL: assetsURL))
         \(viewerScripts)
-        \(viewerPatchScript)
         <script>
         (function() {
             var el = document.querySelector(".mxgraph");

@@ -41,6 +41,14 @@ targets:
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Draw.io Diagram
+            CFBundleTypeRole: Viewer
+            # Offers QuickMark in Open With without replacing the draw.io app
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.jgraph.drawio
+            NSDocumentClass: DrawioDocument
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: com.jgraph.drawio
             UTTypeDescription: Draw.io Diagram
@@ -158,8 +166,9 @@ targets:
     entitlements:
       path: DrawIO/DrawIO.entitlements
       properties:
-        com.apple.security.temporary-exception.files.absolute-path.read-only:
-          - /
+        # The settings of the QuickMark app. Quick Look gives access to the previewed file.
+        com.apple.security.temporary-exception.files.home-relative-path.read-only:
+          - /Library/Preferences/com.phrontizo.QuickMark.plist
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.phrontizo.QuickMark.QuickMarkDrawio
       ENABLE_APP_SANDBOX: YES
@@ -220,8 +229,9 @@ targets:
     entitlements:
       path: Structured/Structured.entitlements
       properties:
-        com.apple.security.temporary-exception.files.absolute-path.read-only:
-          - /
+        # The settings of the QuickMark app. Quick Look gives access to the previewed file.
+        com.apple.security.temporary-exception.files.home-relative-path.read-only:
+          - /Library/Preferences/com.phrontizo.QuickMark.plist
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.phrontizo.QuickMark.QuickMarkStructured
       ENABLE_APP_SANDBOX: YES
@@ -259,6 +269,12 @@ targets:
       # because both define a class named PreviewViewController. The tests reference
       # Structured's static methods (language(for:), buildHTML(...)) directly.
       - path: Structured/PreviewViewController.swift
+        type: file
+      - path: QuickMark/ContentView.swift
+        type: file
+      - path: QuickMark/DrawioDocument.swift
+        type: file
+      - path: QuickMark/ExtensionManager.swift
         type: file
       - path: Structured/Resources/structured-style.css
         buildPhase: resources

@@ -27,7 +27,7 @@ How to install a release candidate, what to check, and how to go back.
 
 ## Check
 
-The test suite can't see the parts that involve Finder, Quick Look and the sandbox. The files are in `TestFiles/`. Select each one in Finder and press Space.
+CI checks that previews appear in Quick Look and that the app opens a diagram. It can't click, switch settings or judge how something looks. The files are in `TestFiles/`. Select each one in Finder and press Space.
 
 - [ ] A Markdown file opens with its contents, local images and any embedded draw.io diagram.
 - [ ] Clicking a table of contents entry scrolls to it, and the highlighted entry follows as you scroll.
@@ -37,6 +37,9 @@ The test suite can't see the parts that involve Finder, Quick Look and the sandb
 - [ ] A JSON, YAML, TOML and XML file each open with colours and line numbers. Text copied from one keeps its blank lines and leaves out the line numbers.
 - [ ] A JSON file of about 20 KB appears as quickly as a small one. Its long lines wrap, without a horizontal scroll bar.
 - [ ] Moving through several files with the arrow keys while the preview is open shows each one, without a blank window.
+- [ ] The QuickMark app shows a switch next to each of its three headings. Switching off Markdown previews there makes a Markdown file open as plain text or in another app's preview, and the switch agrees with System Settings. Switching it on again brings the preview back.
+- [ ] Right-clicking `multi-page.drawio` and choosing Open With > QuickMark shows it in a window that fits the diagram, without the settings window. The page tabs, pinching, View > Zoom In and View > Fit to Window work. QuickMark > Settings opens the settings, and closing the last window quits the app.
+- [ ] A diagram that was double-clicked before still opens in the same app as before the update.
 - [ ] Previews follow the system when you switch between light and dark, and the appearance settings in the QuickMark app override it.
 
 If a preview stays blank, this shows what the extensions logged in the last five minutes:

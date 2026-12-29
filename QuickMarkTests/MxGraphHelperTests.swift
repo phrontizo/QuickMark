@@ -2,14 +2,6 @@ import XCTest
 
 class MxGraphHelperTests: XCTestCase {
 
-    private static let assetsURL = URL(fileURLWithPath: "/path/to/drawio-assets", isDirectory: true)
-
-    func testViewerLoadsItsFilesFromTheBundle() {
-        let folder = URL(fileURLWithPath: "/a \"b\"</script>/c", isDirectory: true)
-        let script = MxGraphHelper.viewerSetupScript(assetsURL: folder)
-        XCTAssertTrue(script.contains("DRAW_MATH_URL = \"file:///a%20%22b%22%3C/script%3E/c\";"), script)
-    }
-
     func testDrawioDivProducesMxgraphDiv() {
         let xml = "<mxfile><diagram>content</diagram></mxfile>"
         let result = MxGraphHelper.drawioDiv(xml: xml)
@@ -72,27 +64,24 @@ class MxGraphHelperTests: XCTestCase {
     // MARK: - buildHTML
 
     func testBuildHTMLProducesCompleteDocument() {
-        let viewerURL = URL(fileURLWithPath: "/path/to/viewer-static.min.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>test</diagram></mxfile>")
 
-        XCTAssertTrue(html.contains("<!DOCTYPE html>"), "Should start with DOCTYPE")
-        XCTAssertTrue(html.contains("</html>"), "Should close HTML tag")
+        XCTAssertTrue(html.hasPrefix("<!DOCTYPE html>"))
+        XCTAssertTrue(html.hasSuffix("</html>"))
         XCTAssertTrue(html.contains("class=\"mxgraph\""), "Should contain the mxgraph div")
-        XCTAssertTrue(html.contains("viewer-static.min.js"), "Should reference the viewer script")
+        XCTAssertTrue(html.contains("id=\"drawio-tabs\""), "Should contain the tab bar")
     }
 
-    func testBuildHTMLContainsTabBarDiv() {
-        let viewerURL = URL(fileURLWithPath: "/path/to/viewer.js")
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile><diagram>a</diagram></mxfile>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
+    func testViewerLoadsItsFilesFromTheApp() throws {
+        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>")
+        XCTAssertTrue(html.contains("DRAW_MATH_URL = \"quickmark://app/drawio-assets\";"))
 
-        XCTAssertTrue(html.contains("id=\"drawio-tabs\""), "Should contain tab bar div")
-    }
-
-    func testBuildHTMLEscapesViewerURL() {
-        let viewerURL = URL(string: "file:///path/with%22quotes&amps")!
-        let html = MxGraphHelper.buildHTML(xml: "<mxfile/>", viewerURLs: [viewerURL], assetsURL: Self.assetsURL)
-
-        XCTAssertTrue(html.contains("&amp;amps"), "Ampersands in viewer URL should be escaped")
+        // The settings have to come before the viewer, and the patches after it
+        let positions = try ["DRAWIO_BASE_URL =", "quickmark://app/viewer-static.min.js", "quickmark://app/stencils.min.js",
+                             "GraphViewer.prototype.getImageUrl ="].map {
+            try XCTUnwrap(html.range(of: $0), $0).lowerBound
+        }
+        XCTAssertEqual(positions, positions.sorted())
     }
 
     // MARK: - HTML Escaping

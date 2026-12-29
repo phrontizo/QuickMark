@@ -1,9 +1,11 @@
 import AppKit
 import WebKit
 
-/// Holds the web view of a preview, and shows the file's plain text instead if the page
-/// stops responding or keeps crashing. Nothing can interrupt a script from outside, so a
-/// page that hangs is given up together with its web view and that view's process.
+/// Holds the web view of a preview, which only gets what `PreviewSchemeHandler` gives it.
+///
+/// Shows the file's plain text instead if the page stops responding or keeps crashing.
+/// Nothing can interrupt a script from outside, so a page that hangs is given up together
+/// with its web view and that view's process.
 @MainActor
 final class PreviewView: NSView, WKNavigationDelegate {
 
@@ -15,22 +17,25 @@ final class PreviewView: NSView, WKNavigationDelegate {
 
     private enum Stage { case page, reloadedPage, plainText, noticeOnly }
 
-    private let makeWebView: () -> WKWebView
+    private let handler: PreviewSchemeHandler
+    private let configure: (WKWebView) -> Void
     private let responseTimeout: TimeInterval
     private var stage = Stage.page
-    private var pageURL: URL?
     private var plainText = ""
     /// Identifies what the web view is showing, so that late callbacks are ignored.
     private var loadID = 0
     /// When the page was last asked for a sign of life, until it answers.
     private var unansweredSince: Date?
 
-    /// `makeWebView` is called again when a new page is loaded after a hang.
-    init(responseTimeout: TimeInterval = 10, makeWebView: @escaping () -> WKWebView) {
+    /// `resources` is the folder with the page's scripts and styles. `configure` sets up
+    /// the web view, and the one that takes its place when a page is loaded after a hang.
+    init(resources: URL, responseTimeout: TimeInterval = 10, configure: @escaping (WKWebView) -> Void) {
+        handler = PreviewSchemeHandler(resources: resources)
         self.responseTimeout = responseTimeout
-        self.makeWebView = makeWebView
-        webView = makeWebView()
+        self.configure = configure
+        webView = Self.makeWebView(handler: handler)
         super.init(frame: webView.frame)
+        configure(webView)
         addWebView()
     }
 
@@ -39,14 +44,29 @@ final class PreviewView: NSView, WKNavigationDelegate {
         fatalError("init(coder:) is not supported")
     }
 
+    private static func makeWebView(handler: PreviewSchemeHandler) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(handler, forURLScheme: PreviewURL.scheme)
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        #if DEBUG
+        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+        #endif
+        return WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
+    }
+
     /// Loads a generated page. `plainText` is what to show if the page can't be.
-    func load(page: URL, plainText: String) {
-        let isStuck = unansweredSince.map { Date().timeIntervalSince($0) > 1 } ?? false
-        if isStuck || stage == .plainText || stage == .noticeOnly {
-            replaceWebView(with: makeWebView())
+    ///
+    /// Every page gets a web view of its own, because the previous one may hang without
+    /// anyone having noticed yet. `keepsWebView` avoids the flash of a new one, for a page
+    /// that has just reacted to a click.
+    func load(html: String, plainText: String, keepsWebView: Bool = false) {
+        let hasPage = stage == .page || stage == .reloadedPage
+        if handler.page != nil, !(keepsWebView && hasPage) {
+            replaceWebView(with: Self.makeWebView(handler: handler))
+            configure(webView)
         }
         stage = .page
-        pageURL = page
+        handler.page = (PreviewURL.page(), html)
         self.plainText = plainText
         currentNavigation = nil
         startWatching()
@@ -68,10 +88,18 @@ final class PreviewView: NSView, WKNavigationDelegate {
         }
     }
 
+    /// Whether a navigation leads to the current page, or to a place in it. No other may
+    /// load, so that a script can't replace the page.
+    func isPage(_ url: URL?) -> Bool {
+        guard let url, let pageURL = handler.page?.url,
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: true) else { return false }
+        components.fragment = nil
+        return components.url == pageURL
+    }
+
     private func loadPage() {
-        guard let pageURL else { return }
-        // Read access to "/" is for the document's images; the sandbox makes it read-only
-        currentNavigation = webView.loadFileURL(pageURL, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+        guard let pageURL = handler.page?.url else { return }
+        currentNavigation = webView.load(URLRequest(url: pageURL))
     }
 
     // MARK: - Plain text
@@ -98,11 +126,13 @@ final class PreviewView: NSView, WKNavigationDelegate {
     }
 
     private func replaceWebView(with newWebView: WKWebView) {
+        let hadFocus = (window?.firstResponder as? NSView)?.isDescendant(of: webView) ?? false
         webView.navigationDelegate = nil
         webView.uiDelegate = nil
         webView.removeFromSuperview()
         webView = newWebView
         addWebView()
+        if hadFocus { window?.makeFirstResponder(newWebView) }
     }
 
     private func addWebView() {
