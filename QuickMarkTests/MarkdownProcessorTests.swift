@@ -351,7 +351,7 @@ class MarkdownProcessorTests: XCTestCase {
     func testDrawioRefAfterTableIsReplaced() throws {
         let diagram = "```drawio\n<mxfile>\n</mxfile>\n```"
         for table in ["a | b\n--- | ---\nx | y\n\n", "> a | b\n> --- | ---\n", "a | b\n--- | ---\n```\ncode\n```\n",
-                      "a | b\n--- | x\n"] {
+                      "a | b\n--- | x\n", "a | b\n--- | ---\n1 | 2\n## Next\n", "| a |\n|---|\n| x |\n"] {
             XCTAssertEqual(try resolve(table + "![A](a.drawio)"), table + diagram)
         }
     }
@@ -446,6 +446,7 @@ class MarkdownProcessorTests: XCTestCase {
         let start = Date()
         _ = try resolve(String(repeating: "[![](a.drawio)](x ", count: 10_000))
         _ = try resolve(String(repeating: "`![](a.drawio)\n", count: 10_000))
+        _ = try resolve(String(repeating: "x ![](a.drawio)", count: 100_000))
         XCTAssertLessThan(Date().timeIntervalSince(start), 10)
     }
 

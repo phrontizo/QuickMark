@@ -84,8 +84,8 @@ enum MarkdownProcessor {
                 inList = false
             }
 
-            // A table begins with a header and a delimiter row, and ends before a blank line
-            // or another block. Its rows don't need a leading pipe.
+            // A table begins with a header and a delimiter row. Its rows don't need a leading
+            // pipe. A line without any pipe is taken for what follows the table.
             if isBlank || hasListMarker || quoteDepth != tableQuoteDepth { tableQuoteDepth = nil }
             if tableQuoteDepth == nil, index + 1 < lines.count, content.contains("|") {
                 let next = lines[index + 1]
@@ -107,7 +107,7 @@ enum MarkdownProcessor {
                 openFence = fence
                 tableQuoteDepth = nil
                 output.append(String(line))
-            } else if tableQuoteDepth != nil {
+            } else if tableQuoteDepth != nil, content.contains("|") {
                 output.append(String(line))
             } else if let expanded = expandReferences(
                 in: content, container: container, baseURL: baseURL, remainingSize: &remainingSize
