@@ -150,15 +150,24 @@ class StructuredTests: PageTestCase {
 
     func testBreaksDoNotSplitCharacters() throws {
         let content = "x" + String(repeating: "\u{1F600}", count: 1_300) + "\n"
-            + String(repeating: "x", count: 999) + String(repeating: "e\u{301}", count: 500)
+            + String(repeating: "x", count: 999) + String(repeating: "e\u{301}", count: 500) + "\n"
+            + "xx" + String(repeating: "\u{1F469}\u{200D}\u{1F4BB}", count: 500) + "\n"
+            + "x" + String(repeating: "\u{1F1E9}\u{1F1EA}", count: 600)
         load(PreviewViewController.buildHTML(content: content, language: "plaintext"))
 
         let broken = evaluateJS("""
             Array.from(document.querySelectorAll('wbr'), e => e.nextSibling.data)
-                .filter(text => /^[\\udc00-\\udfff\\u0301]/.test(text)).length
+                .filter(text => /^(?:[\\udc00-\\udfff\\u0301]|\\ud83d\\udcbb|\\ud83c\\uddea)/.test(text)).length
             """)
         XCTAssertEqual(broken as? Int, 0)
-        XCTAssertGreaterThan(evaluateJS("document.querySelectorAll('wbr').length") as? Int ?? 0, 1)
+        let linesWithBreaks = evaluateJS("Array.from(document.querySelectorAll('.line')).filter(e => e.querySelector('wbr')).length")
+        XCTAssertEqual(linesWithBreaks as? Int, 4)
+    }
+
+    func testMinifiedObjectsBreakBetweenObjects() throws {
+        let content = "[" + (1...200).map { "{\"id\":\($0),\"name\":\"item\($0)\"}" }.joined(separator: ",") + "]"
+        load(PreviewViewController.buildHTML(content: content, language: "json"))
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('wbr').length") as? Int, 0)
     }
 
     /// A large file shows its first lines at once and adds the rest later.

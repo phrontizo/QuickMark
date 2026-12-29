@@ -40,14 +40,15 @@
       return ++depth > 10 ? '' : tag;
     });
     // WebKit takes quadratic time to wrap a very long word, such as embedded base64 or a
-    // minified array, so allow a break about every 1000 characters. A word can go through
-    // several tags and entities. A break never splits an emoji or an accented letter.
+    // minified array of numbers, so allow a break about every 1000 characters. A word can
+    // go through several tags and entities, and ends where WebKit can break it already:
+    // at a space, and between "," and a bracket. Emoji, flags and accents stay whole.
     var run = 0;
-    var parts = /\s+|<[^>]*>|(?:&[^;]*;|[\ud800-\udbff][\udc00-\udfff]|[^\s<&]){1,100}/g;
-    highlighted = highlighted.replace(parts, function(part) {
+    var parts = /((?:\s|,(?=[\[{]))+)|<[^>]*>|(?:&[^;]*;|\p{RI}{2}|(?!,[\[{])[^\s<&](?:\u200d[^\s<&]|[\p{M}\u{1f3fb}-\u{1f3ff}])*){1,100}/gu;
+    highlighted = highlighted.replace(parts, function(part, gap) {
+      if (gap) { run = 0; return part; }
       if (part[0] === '<') return part;
-      if (!part.trim()) { run = 0; return part; }
-      if (run < 1000 || /^[\p{M}\u200d\u{1f3fb}-\u{1f3ff}]/u.test(part)) { run += part.length; return part; }
+      if (run < 1000) { run += part.length; return part; }
       run = part.length;
       return '<wbr>' + part;
     });
