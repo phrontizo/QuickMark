@@ -848,6 +848,19 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(stroke, "rgb(255, 255, 255)")
     }
 
+    /// Without CSS light-dark(), as before Safari 17.5, the page has to draw the diagram again.
+    func testDiagramFollowsAppearanceWithoutLightDarkSupport() throws {
+        let html = MxGraphHelper.buildHTML(xml: Self.diagramXML(pages: [("Only", 100, 50)]))
+        let setting = "var el = document.querySelector(\".mxgraph\");"
+        XCTAssertTrue(html.contains(setting))
+        webView.appearance = NSAppearance(named: .aqua)
+        load(html.replacingOccurrences(of: setting, with: "mxUtils.lightDarkColorSupported = false; " + setting))
+        let hasStroke = { "getComputedStyle(document.querySelector('.mxgraph svg rect')).stroke === '\($0)'" }
+        XCTAssertTrue(waitForJS(hasStroke("rgb(0, 0, 0)")))
+        webView.appearance = NSAppearance(named: .darkAqua)
+        XCTAssertTrue(waitForJS(hasStroke("rgb(255, 255, 255)")))
+    }
+
     // MARK: - Table of Contents Entries
 
     func testTocLabelsUseVisibleText() throws {
