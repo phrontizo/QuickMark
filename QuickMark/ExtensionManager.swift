@@ -1,7 +1,7 @@
 import Foundation
 
 /// The app's Quick Look extensions, and whether macOS uses them.
-enum PreviewExtension: String, CaseIterable, Identifiable {
+enum PreviewExtension: String, CaseIterable {
     case markdown = "com.phrontizo.QuickMark.QuickMarkPreview"
     case drawio = "com.phrontizo.QuickMark.QuickMarkDrawio"
     case structured = "com.phrontizo.QuickMark.QuickMarkStructured"
@@ -12,13 +12,11 @@ enum PreviewExtension: String, CaseIterable, Identifiable {
         case missing
     }
 
-    var id: String { rawValue }
-
     var name: String {
         switch self {
-        case .markdown: return "Markdown previews"
-        case .drawio: return "Draw.io previews"
-        case .structured: return "Structured data previews"
+        case .markdown: return "Markdown"
+        case .drawio: return "Draw.io"
+        case .structured: return "Structured Data"
         }
     }
 

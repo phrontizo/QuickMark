@@ -12,6 +12,7 @@
 		04A38CFD007A664ADFFB2834 /* QuickMarkStructured.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C453972B5A1B2B770ED31C35 /* QuickMarkStructured.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		0896D2E744D504BDACD29CB9 /* viewer-static.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 67F47867CF9E28B6C4C527A9 /* viewer-static.min.js */; };
 		08AB9E21A2D8184C6251724E /* PreviewExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8372963133E0F44EC74C3285 /* PreviewExtensionTests.swift */; };
+		0AD8CFE84470C90F5DFFBA8A /* ContentViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FA6ECD189DE75943D9CE9F /* ContentViewTests.swift */; };
 		0FCB85F17AF7ABDBAE3AB443 /* markdown-it.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 733EBB2778133BA55F3D6977 /* markdown-it.min.js */; };
 		0FEF39FD19D4279D1091ACE5 /* QuickMarkPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 37DA3BBC24FD11A22175E2F1 /* QuickMarkPreview.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		11995632D75BDB4E54EB1AE3 /* PageTestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0971A1F13190AD80735B2D4 /* PageTestCase.swift */; };
@@ -57,6 +58,7 @@
 		6984BEBAA997CEF0DEE37A6A /* QuickMarkApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653CE4750AE1FBB9B41ED4EC /* QuickMarkApp.swift */; };
 		6B22937016F4AFB798EF1109 /* PreviewSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED5F77E43112682BA86684C /* PreviewSchemeHandler.swift */; };
 		6E7759468C6036E67AD75CB9 /* FileUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7F57AF393FFDB7299F728A /* FileUtilities.swift */; };
+		6ED202AAC139A4B10F69B3E9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C92239FE1AFE0A52DE5E0FF6 /* ContentView.swift */; };
 		74839570D010007FC5047C32 /* hljs-themes.css in Resources */ = {isa = PBXBuildFile; fileRef = D13DA6FEFE9CC2EDAD7BF887 /* hljs-themes.css */; };
 		79245865980B94290EB18C94 /* stencils.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B740A7BB329C1652C51D97D /* stencils.min.js */; };
 		7AA5BA9745687E923F96B3CE /* PreviewURLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9EB85DBE4F1D59FCA15F772 /* PreviewURLTests.swift */; };
@@ -182,6 +184,7 @@
 		0A725AF637B2404AB1AC9AE5 /* DrawioViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawioViewController.swift; sourceTree = "<group>"; };
 		0FDE340D12F2796336DC8896 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		20B35B62AF13F278F8759EC0 /* PlainTextPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlainTextPageTests.swift; sourceTree = "<group>"; };
+		20FA6ECD189DE75943D9CE9F /* ContentViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentViewTests.swift; sourceTree = "<group>"; };
 		217F62B0F311CDB8FD194E2A /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
 		32CC275861A00703E0FE1302 /* structured-render.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "structured-render.js"; sourceTree = "<group>"; };
 		346A8DA0F97EAB6CB5CB50A8 /* PreviewViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewTests.swift; sourceTree = "<group>"; };
@@ -310,6 +313,7 @@
 			isa = PBXGroup;
 			children = (
 				6F6F848359AE5DCC9100DA6A /* AppearancePreferenceTests.swift */,
+				20FA6ECD189DE75943D9CE9F /* ContentViewTests.swift */,
 				EE2702DE7EFB055FBAC2F382 /* DrawioDocumentTests.swift */,
 				C3438597670B80A8329B6B35 /* FileUtilitiesTests.swift */,
 				BB04BBF826383A2C078A9960 /* HTMLBuilderTests.swift */,
@@ -696,6 +700,8 @@
 			files = (
 				D730DCAD2115B682CC9A770A /* AppearancePreference.swift in Sources */,
 				3DEE2AA9F3022FDCE306AC3B /* AppearancePreferenceTests.swift in Sources */,
+				6ED202AAC139A4B10F69B3E9 /* ContentView.swift in Sources */,
+				0AD8CFE84470C90F5DFFBA8A /* ContentViewTests.swift in Sources */,
 				A305C327E4B04D79E9874AC7 /* DrawioDocument.swift in Sources */,
 				D182B07EEB4B5F6C06F634CB /* DrawioDocumentTests.swift in Sources */,
 				98A08B450959CE453EC1D580 /* DrawioViewController.swift in Sources */,

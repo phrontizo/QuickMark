@@ -23,35 +23,24 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            if statuses.isEmpty {
-                ProgressView()
-                    .controlSize(.small)
-                    .padding(.top, 4)
+            if statuses.values.contains(.missing) {
+                Text("Move QuickMark to the Applications folder and open it again, or check the extension settings.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(PreviewExtension.allCases) { extensionRow($0) }
-                }
-                .padding(.top, 4)
-
-                if statuses.values.contains(.missing) {
-                    Text("Move QuickMark to the Applications folder and open it again, or check the extension settings.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                } else {
-                    Text("Select a file in Finder and press Space to preview it. Switch a preview off to use another app\u{2019}s.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                    Text("You can quit this app \u{2014} the extensions will continue to work.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                if statuses.values.contains(where: { $0 != .enabled }) {
-                    Button("Open Extension Settings") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
-                            NSWorkspace.shared.open(url)
-                        }
+                Text("Select a file in Finder and press Space to preview it. Switch a preview off to use another app\u{2019}s.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Text("You can quit this app \u{2014} the extensions will continue to work.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if statuses.values.contains(where: { $0 != .enabled }) {
+                Button("Open Extension Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
+                        NSWorkspace.shared.open(url)
                     }
                 }
             }
@@ -59,57 +48,41 @@ struct ContentView: View {
             Divider()
 
             HStack(alignment: .top, spacing: 32) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Markdown")
-                        .font(.callout)
-                        .fontWeight(.medium)
-                    featureRow("Syntax-highlighted code")
-                    featureRow("LaTeX math")
-                    featureRow("Mermaid diagrams")
-                    featureRow("Task lists & footnotes")
-                    featureRow("Embedded draw.io diagrams")
-                    featureRow("Local images")
-                    featureRow("Linked .md navigation")
-                    appearancePicker(selection: $markdownAppearance)
-                        .onChange(of: markdownAppearance) { _, newValue in
-                            AppearancePreference.markdown = newValue
-                        }
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Draw.io")
-                        .font(.callout)
-                        .fontWeight(.medium)
-                    featureRow("All diagram types")
-                    featureRow("Auto-fit to window")
-                    featureRow("Pinch-to-zoom")
-                    featureRow("Multi-page diagrams")
-                    featureRow("Opens in its own window")
-                    Spacer()
-                    appearancePicker(selection: $drawioAppearance)
-                        .onChange(of: drawioAppearance) { _, newValue in
-                            AppearancePreference.drawio = newValue
-                            for window in NSApp.windows where window.contentViewController is DiagramViewController {
-                                window.contentViewController?.view.appearance = newValue.nsAppearance
-                            }
-                        }
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Structured Data")
-                        .font(.callout)
-                        .fontWeight(.medium)
-                    featureRow("YAML / JSON / TOML / XML")
-                    featureRow("Syntax highlighting")
-                    featureRow("Line numbers")
-                    Spacer()
-                    appearancePicker(selection: $structuredAppearance)
-                        .onChange(of: structuredAppearance) { _, newValue in
-                            AppearancePreference.structured = newValue
-                        }
-                }
+                column(.markdown, appearance: $markdownAppearance, features: [
+                    "Syntax-highlighted code",
+                    "LaTeX math",
+                    "Mermaid diagrams",
+                    "Task lists & footnotes",
+                    "Embedded draw.io diagrams",
+                    "Local images",
+                    "Linked .md navigation",
+                ])
+                column(.drawio, appearance: $drawioAppearance, features: [
+                    "All diagram types",
+                    "Auto-fit to window",
+                    "Pinch-to-zoom",
+                    "Multi-page diagrams",
+                    "Opens in its own window",
+                ])
+                column(.structured, appearance: $structuredAppearance, features: [
+                    "YAML / JSON / TOML / XML",
+                    "Syntax highlighting",
+                    "Line numbers",
+                ])
             }
             .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: markdownAppearance) { _, newValue in
+                AppearancePreference.markdown = newValue
+            }
+            .onChange(of: drawioAppearance) { _, newValue in
+                AppearancePreference.drawio = newValue
+                for window in NSApp.windows where window.contentViewController is DiagramViewController {
+                    window.contentViewController?.view.appearance = newValue.nsAppearance
+                }
+            }
+            .onChange(of: structuredAppearance) { _, newValue in
+                AppearancePreference.structured = newValue
+            }
 
             Text("MIT Licence \u{00B7} \u{00A9} 2026 Phrontizo Limited")
                 .font(.caption)
@@ -123,22 +96,40 @@ struct ContentView: View {
         }
     }
 
-    private func extensionRow(_ previewExtension: PreviewExtension) -> some View {
-        let status = statuses[previewExtension] ?? .missing
+    /// A kind of file: its switch, what the preview can do and the appearance setting.
+    private func column(
+        _ previewExtension: PreviewExtension, appearance: Binding<AppearancePreference>, features: [String]
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(previewExtension.name)
+                .font(.callout)
+                .fontWeight(.medium)
+            previewSwitch(previewExtension)
+            ForEach(features, id: \.self) { featureRow($0) }
+            Spacer(minLength: 0)
+            appearancePicker(selection: appearance)
+        }
+    }
+
+    private func previewSwitch(_ previewExtension: PreviewExtension) -> some View {
+        let status = statuses[previewExtension]
         let isOn = Binding(
-            get: { status == .enabled },
+            // Most likely on, so that it doesn't flip when macOS answers
+            get: { status == nil || status == .enabled },
             set: { newValue in
                 // Shown at once; the check afterwards corrects it if macOS disagrees
                 statuses[previewExtension] = newValue ? .enabled : .disabled
                 updateStatuses { previewExtension.setEnabled(newValue) }
             })
         return Toggle(isOn: isOn) {
-            Text(status == .missing ? "\(previewExtension.name) (not installed)" : previewExtension.name)
+            Text(status == .missing ? "Not installed" : "Quick Look preview")
                 .font(.callout)
         }
         .toggleStyle(.switch)
         .controlSize(.small)
-        .disabled(status == .missing)
+        .disabled(status == nil || status == .missing)
+        .accessibilityLabel("\(previewExtension.name) preview")
+        .padding(.bottom, 4)
     }
 
     private func appearancePicker(selection: Binding<AppearancePreference>) -> some View {

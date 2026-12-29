@@ -270,6 +270,8 @@ targets:
       # Structured's static methods (language(for:), buildHTML(...)) directly.
       - path: Structured/PreviewViewController.swift
         type: file
+      - path: QuickMark/ContentView.swift
+        type: file
       - path: QuickMark/DrawioDocument.swift
         type: file
       - path: QuickMark/ExtensionManager.swift
