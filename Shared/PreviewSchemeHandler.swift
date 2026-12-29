@@ -8,9 +8,7 @@ import WebKit
 final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
 
     /// The page that can be loaded, and its HTML.
-    var page: (url: URL, html: String)? {
-        didSet { imageBytes = 0 }
-    }
+    var page: (url: URL, html: String)?
 
     /// A small document can refer to a huge file, and to the same one many times.
     static let maximumImageSize = 100_000_000
@@ -27,6 +25,8 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         if let page, page.url == url {
+            // The page is loaded again after a crash
+            imageBytes = 0
             answer(task, url: url, data: Data(page.html.utf8), mimeType: "text/html")
             return
         }
