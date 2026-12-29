@@ -3,8 +3,8 @@ import Foundation
 enum FileUtilities {
 
     /// Reads a text file. A byte order mark decides the encoding when there is one
-    /// (and is dropped from the result); otherwise UTF-8 is tried first, falling
-    /// back to Windows-1252.
+    /// (and is dropped from the result); otherwise UTF-8 is tried first, then the
+    /// encoding that an XML file declares, and finally Windows-1252.
     ///
     /// Fails for a file larger than `maximumSize`, because a page takes many times the
     /// memory of the file it shows.
@@ -24,7 +24,25 @@ enum FileUtilities {
         if let utf8 = String(data: data, encoding: .utf8) {
             return utf8
         }
+        if let encoding = declaredXMLEncoding(of: data), let text = String(data: data, encoding: encoding) {
+            return text
+        }
         return decodeWindows1252(data)
+    }
+
+    /// The encoding in an XML declaration, such as `<?xml version="1.0" encoding="koi8-r"?>`.
+    private static func declaredXMLEncoding(of data: Data) -> String.Encoding? {
+        guard data.starts(with: Array("<?xml".utf8)),
+              let start = String(data: data.prefix(200), encoding: .isoLatin1),
+              let name = start.prefixMatch(of: #/<\?xml[^>]*?\sencoding\s*=\s*["']([\w.:-]+)["']/#)?.output.1 else { return nil }
+        let encoding = CFStringConvertIANACharSetNameToEncoding(String(name) as CFString)
+        guard encoding != kCFStringEncodingInvalidId else { return nil }
+        let result = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(encoding))
+        // Text with a readable declaration isn't UTF-16 or UTF-32. Like browsers, read
+        // ISO Latin 1 and ASCII as Windows-1252, which has more characters.
+        let isWrong = [.isoLatin1, .ascii, .utf16, .utf16BigEndian, .utf16LittleEndian,
+                       .utf32, .utf32BigEndian, .utf32LittleEndian].contains(result)
+        return isWrong ? nil : result
     }
 
     /// Windows-1252 is ISO Latin 1 with punctuation such as curly quotes, dashes and
