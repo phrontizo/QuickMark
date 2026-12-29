@@ -29,7 +29,7 @@ final class PreviewViewTests: XCTestCase {
         XCTAssertFalse(view.webView === hungWebView)
         XCTAssertNil(hungWebView.superview)
         let text = try await waitForText("# <Title>", in: view)
-        XCTAssertTrue(text.contains("took too long"), text)
+        XCTAssertTrue(text.contains("can't be drawn"), text)
     }
 
     func testNewPageLoadsAfterAHang() async throws {
@@ -53,7 +53,24 @@ final class PreviewViewTests: XCTestCase {
         let view = makeView(responseTimeout: 3)
         let page = "<p>Page</p><script>setTimeout(() => { while (true) {} }, 1500)</script>"
         try await loadAndWaitForFallback(view, page: page, plainText: "Text")
-        _ = try await waitForText("took too long", in: view)
+        _ = try await waitForText("can't be drawn", in: view)
+    }
+
+    func testCrashedPageIsReloadedOnceThenReplaced() async throws {
+        let view = makeView(responseTimeout: 10)
+        view.onFallback = { XCTFail("The first crash should reload the page") }
+        view.load(html: "<p>Page</p>", plainText: "Text")
+        _ = try await waitForText("Page", in: view)
+
+        _ = try await view.webView.evaluateJavaScript("document.body.innerText = 'Changed'")
+        view.recoverFromCrash()
+        _ = try await waitForText("Page", in: view)
+
+        let replaced = expectation(description: "Page replaced")
+        view.onFallback = { replaced.fulfill() }
+        view.recoverFromCrash()
+        await fulfillment(of: [replaced], timeout: 5)
+        _ = try await waitForText("Text", in: view)
     }
 
     func testRespondingPageIsKept() async throws {

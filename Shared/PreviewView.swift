@@ -3,7 +3,8 @@ import WebKit
 
 /// Holds the web view of a preview, which only gets what `PreviewSchemeHandler` gives it.
 ///
-/// Shows the file's plain text instead if the page stops responding or keeps crashing.
+/// Shows the file's plain text instead if the page stops responding or keeps crashing, or
+/// if remote content can't be blocked.
 /// Nothing can interrupt a script from outside, so a page that hangs is given up together
 /// with its web view and that view's process.
 @MainActor
@@ -71,9 +72,9 @@ final class PreviewView: NSView, WKNavigationDelegate {
         currentNavigation = nil
         startWatching()
         let currentLoad = loadID
-        RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] in
+        RemoteContentBlocker.install(in: webView.configuration.userContentController) { [weak self] isBlocking in
             guard let self, self.loadID == currentLoad else { return }
-            self.loadPage()
+            if isBlocking { self.loadPage() } else { self.showPlainText() }
         }
     }
 
@@ -108,7 +109,7 @@ final class PreviewView: NSView, WKNavigationDelegate {
         // Even plain text can be too much. Then only the notice is left.
         let isTextUsable = stage != .plainText
         stage = isTextUsable ? .plainText : .noticeOnly
-        NSLog("QuickMark: the page doesn't respond, showing %@", isTextUsable ? "plain text" : "a notice")
+        NSLog("QuickMark: the page can't be shown, showing %@", isTextUsable ? "plain text" : "a notice")
 
         let config = WKWebViewConfiguration()
         config.defaultWebpagePreferences.allowsContentJavaScript = false
