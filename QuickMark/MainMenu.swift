@@ -32,8 +32,13 @@ enum MainMenu {
             item("Copy", #selector(NSText.copy(_:)), key: "c"),
             item("Select All", #selector(NSText.selectAll(_:)), key: "a"),
         ])
+        // On many keyboards "+" needs Shift, but Command-= should zoom in as well
+        let zoomInWithoutShift = item("Zoom In", #selector(DiagramViewController.zoomIn(_:)), key: "=")
+        zoomInWithoutShift.isHidden = true
+        zoomInWithoutShift.allowsKeyEquivalentWhenHidden = true
         menu.addSubmenu("View", [
             item("Zoom In", #selector(DiagramViewController.zoomIn(_:)), key: "+"),
+            zoomInWithoutShift,
             item("Zoom Out", #selector(DiagramViewController.zoomOut(_:)), key: "-"),
             item("Fit to Window", #selector(DiagramViewController.fitToWindow(_:)), key: "0"),
             .separator(),
