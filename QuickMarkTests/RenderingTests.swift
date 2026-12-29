@@ -522,12 +522,13 @@ class RenderingTests: PageTestCase {
     }
 
     func testTextAfterDisplayFormulaIsKept() throws {
-        try loadMarkdown("$$x$$ where **x**\n\n$$a$$, $$b$$\n\n$$\nc\n$$ (see note)\n\n$$d$$ (1)\n")
+        try loadMarkdown("$$x$$ where **x**\n\n$$a$$, $$b$$\n\n$$\nc\n$$ (see note)\n\n$$d$$ (1)\n\n$$\nE\n- b\n\n+ c\n$$.\n")
         let text = evaluateJS("""
             document.querySelectorAll('.katex').forEach(e => e.replaceWith('F'));
             document.getElementById('content').textContent.replace(/\\s+/g, ' ').trim()
             """) as? String
-        XCTAssertEqual(text, "F where x F, F F (see note) F(1)")
+        XCTAssertEqual(text, "F where x F, F F(see note) F(1)F.")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content li').length") as? Int, 0)
     }
 
     func testFormulaDoesNotEndInsideCode() throws {

@@ -123,13 +123,16 @@
     }
 
     if (typeof texmath !== "undefined" && typeof katex !== "undefined") {
-        // texmath drops what follows a closing "$$" on the same line. Such a line isn't
-        // a block: as part of a paragraph, it keeps its text next to the formula.
+        // texmath drops what follows a closing "$$" on the same line. A formula in one line
+        // isn't a block then: as part of a paragraph, it keeps its text next to it. One with
+        // several lines stays a block, because its lines can look like a list or have a blank
+        // line between them. The text after it is parsed below.
         texmath.rules.dollars.block.forEach(function(rule) {
             rule.post = function(text, outerSpace, end) {
                 var rest = /[ \t]*(?:\n|$)/y;
                 rest.lastIndex = end + 1;
-                return rest.test(text);
+                if (rest.test(text)) return true;
+                return rule.name === "math_block" && text.slice(text.lastIndexOf("$$", end - 2), end).includes("\n");
             };
         });
 
@@ -209,6 +212,20 @@
             return katex.renderToString(tex, options);
         } };
         md.use(texmath, { engine: engine, delimiters: "dollars", katexOptions: { throwOnError: false } });
+        texmath.rules.dollars.block.forEach(function(rule) {
+            var parse = texmath.block(rule);
+            md.block.ruler.at(rule.name, function(state, startLine, endLine, silent) {
+                if (!parse(state, startLine, endLine, silent)) return false;
+                var line = state.line - 1, end = rule.rex.lastIndex;
+                if (silent || !state.src.slice(end, state.eMarks[line]).trim()) return true;
+                // Go on with the text after the closing "$$"
+                state.bMarks[line] = end;
+                state.tShift[line] = state.src.slice(end, state.eMarks[line]).search(/[^ \t]/);
+                state.sCount[line] = state.blkIndent;
+                state.line = line;
+                return true;
+            });
+        });
     }
 
     // Heading anchors, with "-1", "-2"... after a slug that is already taken
