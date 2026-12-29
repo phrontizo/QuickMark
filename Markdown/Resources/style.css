@@ -399,3 +399,18 @@ li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
     border-bottom-color: var(--link);
     font-weight: 600;
 }
+
+/* --- Blocks at the start of a list item --- */
+
+/* WebKit puts the item's marker in the first line of text inside the block. That moves a
+   diagram out of its box, and hides the marker where the block clips or scrolls. So the
+   marker gets an empty line of its own. */
+li:where(:not(.mxgraph *, .geDiagramContainer *, #toc *, .long-list > *)):has(> :is(pre, .mxgraph, .drawio-tabs, .mermaid, .table-wrap, section):first-child)::before {
+    content: "\200B";
+    display: block;
+    height: 0;
+}
+
+li > :is(pre, .mxgraph, .drawio-tabs, .mermaid, .table-wrap):first-child:where(:not(.mxgraph *, .geDiagramContainer *)) {
+    margin-top: 0;
+}

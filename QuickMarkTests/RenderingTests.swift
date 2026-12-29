@@ -798,6 +798,15 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(evaluateJS("document.documentElement.dir") as? String, "rtl")
     }
 
+    func testDiagramInListItemStaysInItsBox() throws {
+        try loadMarkdown("- item\n\n1. ```drawio\n   \(Self.diagramXML(pages: [("Only", 100, 50)]))\n   ```\n")
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"))
+        let offset = evaluateJS(
+            "document.querySelector('.mxgraph svg').getBoundingClientRect().top"
+            + " - document.querySelector('.mxgraph').getBoundingClientRect().top") as? Double
+        XCTAssertEqual(try XCTUnwrap(offset), 0, accuracy: 3)
+    }
+
     // MARK: - Draw.io Errors and Dark Mode
 
     func testInvalidDiagramShowsMessageAndDoesNotStopLaterOnes() throws {
