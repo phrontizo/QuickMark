@@ -1,4 +1,6 @@
 :root {
+    /* For checkboxes and scroll bars */
+    color-scheme: light dark;
     --text: #24292f;
     --bg: #ffffff;
     --secondary: #656d76;
@@ -60,6 +62,12 @@ body.has-toc article {
 
 #toc {
     display: none;
+}
+
+/* Neither the contents nor KaTeX's second, hidden copy of a formula belong in copied text */
+#toc, .katex-mathml {
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* The list scrolls, not #toc, so that the resize handle stays put */

@@ -1,4 +1,6 @@
 :root {
+    /* For scroll bars */
+    color-scheme: light dark;
     --line-num: #8b949e;
     --line-border: #d0d7de;
     --bg: #ffffff;

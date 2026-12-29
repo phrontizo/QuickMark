@@ -766,6 +766,14 @@ class RenderingTests: PageTestCase {
         for distance in try XCTUnwrap(distances) { XCTAssertEqual(distance, 0, accuracy: 5) }
     }
 
+    func testCopiedTextLeavesOutContentsAndHiddenFormula() throws {
+        try loadMarkdown("# One\n\nA $x^2$ b\n\n# Two\n")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#toc a').length") as? Int, 2)
+        _ = evaluateJS("document.execCommand('selectAll'); 0")
+        let text = evaluateJS("getSelection().toString().replace(/\\s+/g, '')") as? String
+        XCTAssertEqual(text, "OneAx2bTwo")
+    }
+
     func testTocResizeHandleStaysInPlaceWhenListScrolls() throws {
         try loadMarkdown((1...100).map { "# Heading \($0)" }.joined(separator: "\n\n"))
         let top = evaluateJS(

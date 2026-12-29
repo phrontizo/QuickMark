@@ -31,6 +31,7 @@ CI checks that previews appear in Quick Look and that the app opens a diagram. I
 
 - [ ] A Markdown file opens with its contents, local images and any embedded draw.io diagram.
 - [ ] Clicking a table of contents entry scrolls to it, and the highlighted entry follows as you scroll.
+- [ ] Text copied from a Markdown preview with Command-A and Command-C leaves out the table of contents.
 - [ ] A web link opens in the browser. A link to another `.md` file opens in the preview.
 - [ ] `sample.drawio` opens at a size that fits the diagram, with two connectors. Making the window smaller shrinks the diagram, and pinching zooms in.
 - [ ] `multi-page.drawio` switches pages from its tabs. Each page fits the window, and the tabs keep their size. The Icons page shows an AWS icon and an Azure icon, also without an internet connection.
