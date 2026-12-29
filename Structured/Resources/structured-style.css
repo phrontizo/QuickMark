@@ -64,18 +64,18 @@ code.hljs::before {
     content-visibility: auto;
 }
 
-/* The number is placed in the padding, so that wrapped text lines up with the first row
-   and tab stops are counted from the start of the text */
+/* The number floats into the padding, so that wrapped text lines up with the first row and
+   tab stops are counted from the start of the text. With "position" instead, each line
+   would get two layers, which makes WebKit slow to scroll a long file. */
 .line {
     display: block;
     padding-inline-start: calc(var(--number-width) + 13px);
     padding-inline-end: 16px;
-    position: relative;
 }
 
 .line-number {
-    position: absolute;
-    inset-inline-start: 0;
+    float: inline-start;
+    margin-inline: calc(-1 * (var(--number-width) + 13px)) 13px;
     width: var(--number-width);
     padding-inline-end: 12px;
     text-align: end;
