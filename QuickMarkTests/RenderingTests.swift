@@ -752,6 +752,20 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(evaluateJS("document.querySelectorAll('#content input:disabled').length") as? Int, 2)
     }
 
+    func testNestedListsAreIndentedAndEvenlySpaced() throws {
+        try loadMarkdown("- a\n  - b\n- c\n- d\n\n<!-- -->\n\n- [ ] a\n  - [ ] b\n  - c\n")
+        let distances = evaluateJS("""
+            const place = item => {
+                const range = document.createRange();
+                range.selectNode(Array.from(item.childNodes).find(n => n.nodeType === 3 && n.data.trim()));
+                return range.getBoundingClientRect();
+            };
+            const [a, b, c, d, a2, b2, c2] = Array.from(document.querySelectorAll('#content li'), place);
+            [(c.top - b.top) - (d.top - c.top), (b2.left - a2.left) - (b.left - a.left), c2.left - b.left]
+            """) as? [Double]
+        for distance in try XCTUnwrap(distances) { XCTAssertEqual(distance, 0, accuracy: 5) }
+    }
+
     func testTocResizeHandleStaysInPlaceWhenListScrolls() throws {
         try loadMarkdown((1...100).map { "# Heading \($0)" }.joined(separator: "\n\n"))
         let top = evaluateJS(
