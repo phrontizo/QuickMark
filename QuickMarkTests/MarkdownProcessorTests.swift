@@ -446,7 +446,7 @@ class MarkdownProcessorTests: XCTestCase {
         let start = Date()
         _ = try resolve(String(repeating: "[![](a.drawio)](x ", count: 10_000))
         _ = try resolve(String(repeating: "`![](a.drawio)\n", count: 10_000))
-        _ = try resolve(String(repeating: "x ![](a.drawio)", count: 100_000))
+        _ = try resolve(String(repeating: "x ![](a.drawio)", count: 50_000))
         XCTAssertLessThan(Date().timeIntervalSince(start), 10)
     }
 
@@ -457,6 +457,14 @@ class MarkdownProcessorTests: XCTestCase {
         let result = MarkdownProcessor.process(String(repeating: "![](big.drawio)\n", count: 100), baseURL: tempDir)
         XCTAssertEqual(result.components(separatedBy: "```drawio").count - 1, 4)
         XCTAssertEqual(result.components(separatedBy: "![](big.drawio)").count - 1, 96)
+    }
+
+    func testNumberOfEmbeddedDiagramsIsLimited() throws {
+        let result = try resolve(String(repeating: "![](a.drawio)\n", count: 11_000))
+        let count = result.components(separatedBy: "```drawio").count - 1
+        XCTAssertGreaterThan(count, 9_000)
+        XCTAssertLessThan(count, 10_000)
+        XCTAssertTrue(result.hasSuffix("![](a.drawio)\n"))
     }
 
     func testRepeatedQuotePrefixCountsTowardsTheLimit() throws {

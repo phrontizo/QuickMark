@@ -143,7 +143,7 @@ enum MarkdownProcessor {
     private static func expandReferences(
         in content: Substring, container: Substring, baseURL: URL, remainingSize: inout Int
     ) -> [String]? {
-        guard content.range(of: ".drawio", options: .caseInsensitive) != nil else { return nil }
+        guard remainingSize >= 0, content.range(of: ".drawio", options: .caseInsensitive) != nil else { return nil }
         var codeSpans = codeSpanRanges(in: content)[...]
         // List markers must not repeat, or each line would start a new item.
         let continuation = String(container.map { " \t>".contains($0) ? $0 : " " })
@@ -165,10 +165,11 @@ enum MarkdownProcessor {
             }
 
             // The container is repeated on each line of the diagram, on those of the
-            // fence, and on that of the text before it. A line also has a cost of its own.
+            // fence, and on that of the text before it. A line also has a cost of its own,
+            // and so has reading the file, which allows for almost 10,000 small diagrams.
             let lineCount = xml.utf8.count { $0 == UInt8(ascii: "\n") } + 4
-            remainingSize -= xml.utf8.count + lineCount * (container.utf8.count + 16)
-            guard remainingSize >= 0 else { continue }
+            remainingSize -= 2_000 + xml.utf8.count + lineCount * (container.utf8.count + 16)
+            guard remainingSize >= 0 else { break }
 
             let range = includingEnclosingLink(match.range, in: content)
             let before = content[cursor..<range.lowerBound].trimmingCharacters(in: .whitespaces)
