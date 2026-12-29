@@ -248,6 +248,15 @@
         });
     });
 
+    // For the style sheet, which can't tell whether there is text before a block
+    md.core.ruler.after("block", "leading-blocks", function(state) {
+        state.tokens.forEach(function(token, i, tokens) {
+            if (token.type === "list_item_open" && /^(fence|code_block|table_open)$/.test(tokens[i + 1].type)) {
+                token.attrJoin("class", "starts-with-block");
+            }
+        });
+    });
+
     // GitHub-style alerts: [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]
     md.core.ruler.after("block", "github-alerts", function(state) {
         var tokens = state.tokens, output = [];

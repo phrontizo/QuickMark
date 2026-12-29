@@ -822,6 +822,15 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(try XCTUnwrap(offset), 0, accuracy: 3)
     }
 
+    func testBlocksAreSpacedFromTheTextAboveThem() throws {
+        try loadMarkdown("1. text\n   ```\n   a\n   ```\n2. ```\n   b\n   ```\n\n<!-- -->\n\n- c\n\n  > - d\n  >\n  > after\n")
+        let margins = evaluateJS("Array.from(document.querySelectorAll('#content pre'), e => parseFloat(getComputedStyle(e).marginTop))")
+        let values = try XCTUnwrap(margins as? [Double])
+        XCTAssertGreaterThan(values[0], 10)
+        XCTAssertEqual(values[1], 0)
+        XCTAssertEqual(evaluateJS("getComputedStyle(document.querySelector('blockquote ul')).marginBottom") as? String, "16px")
+    }
+
     // MARK: - Draw.io Errors and Dark Mode
 
     func testInvalidDiagramShowsMessageAndDoesNotStopLaterOnes() throws {
