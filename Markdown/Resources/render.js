@@ -137,11 +137,13 @@
         // rule out the ones that have none first. All the "$" before it share one search.
         var closing = { text: null, from: 0, index: -1 };
 
-        // The code spans of a text, in order, as [start, end]. The next run of backticks
+        // The code spans of each text, in order, as [start, end]. Footnotes in a line are texts of
+        // their own, so the parser goes back and forth between texts. The next run of backticks
         // of the same length closes a span.
-        var spans = { text: null, ranges: [] };
+        var codeSpans = new Map();
         function isInCode(text, index) {
-            if (text !== spans.text) {
+            var ranges = codeSpans.get(text);
+            if (!ranges) {
                 var runs = Array.from(text.matchAll(/`+/g), function(match) {
                     var before = match.index;
                     while (text[before - 1] === "\\") before--;
@@ -152,19 +154,19 @@
                     next[i] = latest[runs[i].length];
                     latest[runs[i].length] = i;
                 }
-                spans = { text: text, ranges: [] };
+                codeSpans.set(text, ranges = []);
                 for (i = 0; i < runs.length; i++) {
                     if (runs[i].isEscaped || next[i] === undefined) continue;
-                    spans.ranges.push([runs[i].start, runs[next[i]].start]);
+                    ranges.push([runs[i].start, runs[next[i]].start]);
                     i = next[i];
                 }
             }
-            var low = 0, high = spans.ranges.length;
+            var low = 0, high = ranges.length;
             while (low < high) {
                 var middle = (low + high) >> 1;
-                if (spans.ranges[middle][1] < index) low = middle + 1; else high = middle;
+                if (ranges[middle][1] < index) low = middle + 1; else high = middle;
             }
-            return low < spans.ranges.length && spans.ranges[low][0] < index;
+            return low < ranges.length && ranges[low][0] < index;
         }
 
         texmath.rules.dollars.inline.forEach(function(rule) {
