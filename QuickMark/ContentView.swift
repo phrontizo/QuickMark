@@ -105,11 +105,12 @@ struct ContentView: View {
                 Text(previewExtension.name)
                     .font(.callout)
                     .fontWeight(.medium)
+                    .accessibilityAddTraits(.isHeader)
                 previewSwitch(previewExtension)
             }
             ForEach(features, id: \.self) { featureRow($0) }
             Spacer(minLength: 0)
-            appearancePicker(selection: appearance)
+            appearancePicker(previewExtension, selection: appearance)
         }
     }
 
@@ -131,8 +132,11 @@ struct ContentView: View {
             .help(status == .missing ? "Not installed" : "Quick Look preview")
     }
 
-    private func appearancePicker(selection: Binding<AppearancePreference>) -> some View {
-        Picker("Appearance", selection: selection) {
+    private func appearancePicker(
+        _ previewExtension: PreviewExtension, selection: Binding<AppearancePreference>
+    ) -> some View {
+        // Hidden labels are still read out by VoiceOver
+        Picker("\(previewExtension.name) appearance", selection: selection) {
             ForEach(AppearancePreference.allCases, id: \.self) { pref in
                 Text(pref.displayName).tag(pref)
             }
@@ -147,6 +151,7 @@ struct ContentView: View {
             Image(systemName: "checkmark")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.callout)
                 .foregroundStyle(.secondary)
