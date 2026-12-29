@@ -442,6 +442,13 @@ class MarkdownProcessorTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(start), 10)
     }
 
+    func testManySmallReferencesAreProcessedQuickly() throws {
+        let start = Date()
+        _ = try resolve(String(repeating: "[![](a.drawio)](x ", count: 10_000))
+        _ = try resolve(String(repeating: "`![](a.drawio)\n", count: 10_000))
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
     func testEmbeddedDiagramsHaveATotalLimit() throws {
         let tempDir = try makeTempDir()
         let xml = "<mxfile>" + String(repeating: "x", count: 4_000_000) + "</mxfile>"

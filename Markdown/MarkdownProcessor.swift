@@ -24,6 +24,12 @@ enum MarkdownProcessor {
     /// Blockquote markers, list markers and indentation at the start of a line.
     private static let containerPattern = #/(?:[ \t]*(?:>|[-*+](?=[ \t])|[0-9]{1,9}[.)](?=[ \t])))*[ \t]*/#
 
+    // Not written where they are used, because a regex literal is compiled each time it runs
+    private static let linkEndPattern = #/\]\([^)\n]*\)/#
+    private static let blockMarkerPattern = #/>|(?:-+|\++|\*+|\#+|=+)(?:[ \t]|$)/#
+    private static let listNumberPattern = #/([0-9]{1,9})[.)](?:[ \t]|$)/#
+    private static let backticksPattern = #/`+/#
+
     /// The most text that the diagrams may add to a document, because a short document
     /// can refer to the same large file many times. Later references stay as they are.
     private static let maximumEmbeddedSize = 20_000_000
@@ -36,8 +42,9 @@ enum MarkdownProcessor {
     /// References inside code are left alone, and so are those in table rows,
     /// because a table cell can't hold a fenced block.
     static func resolveDrawioReferences(_ markdown: String, baseURL: URL) -> String {
-        // Going through a very long document line by line takes seconds
-        guard markdown.utf8.count <= 10_000_000,
+        // Going through a very long document line by line takes seconds, and nothing can
+        // interrupt it
+        guard markdown.utf8.count <= 2_000_000,
               markdown.range(of: ".drawio", options: .caseInsensitive) != nil else { return markdown }
 
         var output: [String] = []
@@ -204,16 +211,16 @@ enum MarkdownProcessor {
     ) -> Range<Substring.Index> {
         guard range.lowerBound > content.startIndex,
               content[content.index(before: range.lowerBound)] == "[",
-              let suffix = content[range.upperBound...].prefixMatch(of: #/\]\([^)\n]*\)/#) else { return range }
+              let suffix = content[range.upperBound...].prefixMatch(of: linkEndPattern) else { return range }
         return content.index(before: range.lowerBound)..<suffix.range.upperBound
     }
 
     /// Text moved onto its own line must not turn into a list, heading or quote.
     private static func escapingBlockMarker(_ text: String) -> String {
-        if text.prefixMatch(of: #/>|(?:-+|\++|\*+|\#+|=+)(?:[ \t]|$)/#) != nil {
+        if text.prefixMatch(of: blockMarkerPattern) != nil {
             return "\\" + text
         }
-        if let number = text.prefixMatch(of: #/([0-9]{1,9})[.)](?:[ \t]|$)/#) {
+        if let number = text.prefixMatch(of: listNumberPattern) {
             return "\(number.output.1)\\\(text[number.output.1.endIndex...])"
         }
         return text
@@ -248,7 +255,7 @@ enum MarkdownProcessor {
     /// Ranges of the inline code spans in a line.
     private static func codeSpanRanges(in line: Substring) -> [Range<Substring.Index>] {
         var ranges: [Range<Substring.Index>] = []
-        let runs = line.matches(of: #/`+/#).map(\.range)
+        let runs = line.matches(of: backticksPattern).map(\.range)
         // For each run, the index of the next one of the same length
         var next = [Int?](repeating: nil, count: runs.count)
         var latest: [Int: Int] = [:]
