@@ -1,5 +1,7 @@
 # Structured Data Viewer QuickLook Extension
 
+> **Historical:** This was the design spec of this extension. It has been built, and the implementation has changed since, for example in how it loads its resources. See the codebase and CLAUDE.md for the current architecture.
+
 ## Overview
 
 Add a new QuickLook extension to QuickMark that provides syntax-highlighted previews with line numbers for `.yml`, `.yaml`, `.json`, and `.toml` files. Uses highlight.js (already bundled for the Markdown extension).

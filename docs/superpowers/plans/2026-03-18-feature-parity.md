@@ -1,5 +1,7 @@
 # Feature Parity Implementation Plan
 
+> **Historical:** This was the plan for these features. They have been built, and some of its steps no longer apply: `render.js` creates the heading anchors itself, without markdown-it-anchor. See the codebase and CLAUDE.md for the current architecture.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add six features to QuickMark's markdown preview: heading anchors, ToC sidebar, target heading animation, GitHub Alerts, RTL text direction, and XML syntax highlighting.
@@ -57,7 +59,7 @@ echo "  markdown-it-anchor@$ANCHOR_VER ✓"
 
 - [ ] **Step 2: Run download-libs.sh --rehash to get the real hash**
 
-Run: `cd /Users/kiril/Dev/QuickMark && ./scripts/download-libs.sh --rehash`
+Run: `./scripts/download-libs.sh --rehash`
 
 Copy the printed hash for `markdown-it-anchor` and replace `PLACEHOLDER` in the script.
 

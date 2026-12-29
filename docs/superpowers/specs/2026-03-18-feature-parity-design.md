@@ -1,7 +1,9 @@
 # Feature Parity with QL-Win/QuickLook
 
+> **Historical:** This was the design spec of these features. They have been built, and the implementation has changed since: `render.js` creates the heading anchors itself, without markdown-it-anchor. See the codebase and CLAUDE.md for the current architecture.
+
 **Date:** 2026-03-18
-**Status:** Draft
+**Status:** Implemented
 
 ## Overview
 

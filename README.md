@@ -63,6 +63,15 @@ open QuickMark.xcodeproj
 
 The JS/CSS libraries are in the repository. To upgrade one, change its version in `scripts/download-libs.sh`, then run `./scripts/download-libs.sh --rehash`.
 
+The project is set up for the author's developer team. To build in Xcode, choose your own team under Signing & Capabilities for the app and its three extensions, again after each `xcodegen generate`. You can also build without a team, as CI does:
+
+```bash
+xcodebuild build -scheme QuickMark -destination "platform=macOS" \
+  -derivedDataPath build/DerivedData CODE_SIGN_IDENTITY="-"
+```
+
+The app is then in `build/DerivedData/Build/Products/Debug`.
+
 Build and run the **QuickMark** scheme. The host app has a switch for each extension and links to System Settings if any need enabling.
 
 ## How it works
