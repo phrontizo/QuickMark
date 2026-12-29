@@ -111,6 +111,8 @@ preview() {
 SHAPES=(2000 dae8fc d5e8d4 fff2cc)
 preview TestFiles/sample.drawio quicklook-drawio "${SHAPES[@]}"
 preview TestFiles/drawio-test.md quicklook-markdown "${SHAPES[@]}"
+# Temporary: how often does it not appear?
+for i in 1 2 3 4 5 6 7 8 9 10; do preview TestFiles/drawio-test.md "quicklook-markdown-$i" "${SHAPES[@]}"; done
 preview TestFiles/sample.json quicklook-json 200 005cc5
 # An ordinary JSON file of 20 KB, with some lines that are wider than the window
 python3 - >"$SHOTS/long.json" <<'PYTHON'
