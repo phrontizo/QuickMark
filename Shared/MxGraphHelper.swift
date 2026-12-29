@@ -56,7 +56,7 @@ enum MxGraphHelper {
                 onData.call(this, chunk);
             };
             inflator.push(data, true);
-            if (inflator.err) throw inflator.msg || inflator.err;
+            if (inflator.err) throw new Error(inflator.msg || "The diagram's data is incomplete");
             return inflator.result;
         };
     })();

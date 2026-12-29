@@ -826,6 +826,13 @@ class RenderingTests: PageTestCase {
         XCTAssertTrue(message?.contains("can't be displayed") == true)
     }
 
+    func testIncompleteDiagramIsExplained() throws {
+        // The first bytes of a compressed diagram
+        try loadDrawio("<mxfile><diagram>7VhNc9owEP01HNsBGwgcA4S0M2knHQ5Jjx1hr201suWRRYD8+q5s+UsYQtLQNG</diagram></mxfile>")
+        let message = evaluateJS("document.querySelector('.drawio-error')?.textContent") as? String
+        XCTAssertTrue(message?.contains("The diagram's data is incomplete") == true, message ?? "")
+    }
+
     func testInvalidDrawioFileShowsMeasurableMessage() throws {
         try loadDrawio("not a diagram")
         XCTAssertEqual(evaluateJS("document.querySelectorAll('.drawio-error').length") as? Int, 1)
