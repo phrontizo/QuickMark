@@ -62,21 +62,21 @@ code.hljs::before {
     content-visibility: auto;
 }
 
-/* The number hangs in the padding, so that wrapped text lines up with the first row */
+/* The number is placed in the padding, so that wrapped text lines up with the first row
+   and tab stops are counted from the start of the text */
 .line {
     display: block;
     padding-inline-start: calc(var(--number-width) + 13px);
     padding-inline-end: 16px;
-    text-indent: calc(-1 * (var(--number-width) + 13px));
+    position: relative;
 }
 
 .line-number {
-    display: inline-block;
+    position: absolute;
+    inset-inline-start: 0;
     width: var(--number-width);
     padding-inline-end: 12px;
-    margin-inline-end: 13px;
     text-align: end;
-    text-indent: 0;
     color: var(--line-num);
     user-select: none;
     -webkit-user-select: none;

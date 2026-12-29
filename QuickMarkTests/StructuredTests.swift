@@ -235,6 +235,23 @@ class StructuredTests: PageTestCase {
         }
     }
 
+    func testTabsLineUpInLongFiles() throws {
+        let content = String(repeating: "\n", count: 10_000) + "\tx\na\tx\nabc\tx"
+        load(PreviewViewController.buildHTML(content: content, language: "plaintext"))
+        XCTAssertTrue(waitForJS("document.querySelector('code').dataset.highlighted === 'yes'"))
+
+        let stops = evaluateJS("""
+            document.querySelectorAll('.lines').forEach(e => e.style.contentVisibility = 'visible');
+            new Set(Array.from(document.querySelectorAll('.line')).slice(-3).map(line => {
+                const range = document.createRange();
+                range.selectNodeContents(line.lastChild);
+                range.setStart(line.lastChild, line.lastChild.length - 1);
+                return Math.round(range.getBoundingClientRect().left);
+            })).size
+            """)
+        XCTAssertEqual(stops as? Int, 1, "The text after the tab should start in the same column on each line")
+    }
+
     /// highlight.js closes a block string or an unclosed comment after the last newline.
     func testOpenTokenAtTheEndAddsNoLine() throws {
         for (content, language) in [("a: |\n  line\n", "yaml"), ("<a/>\n<!-- open\n", "xml")] {
