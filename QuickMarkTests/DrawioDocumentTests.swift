@@ -17,12 +17,12 @@ final class DrawioDocumentTests: XCTestCase {
         let window = try XCTUnwrap(document.windowControllers.first?.window)
         let viewController = try XCTUnwrap(window.contentViewController as? DiagramViewController)
         try await waitUntil("The diagram should appear") {
-            viewController.webView.alphaValue == 1 && viewController.preferredContentSize != .zero
+            viewController.webView.alphaValue == 1 && viewController.measuredSize != nil
         }
         let hasDiagram = try await viewController.webView.evaluateJavaScript(
             "document.querySelectorAll('.mxgraph svg').length") as? Int
         XCTAssertEqual(hasDiagram, 1)
-        XCTAssertEqual(window.contentLayoutRect.width, viewController.preferredContentSize.width, accuracy: 1)
+        XCTAssertEqual(window.contentLayoutRect.width, try XCTUnwrap(viewController.measuredSize).width, accuracy: 1)
 
         // The menu items have to reach the diagram without a click in it first
         var responder = window.firstResponder
@@ -51,8 +51,30 @@ final class DrawioDocumentTests: XCTestCase {
         let window = try XCTUnwrap(document.windowControllers.first?.window)
         let viewController = try XCTUnwrap(window.contentViewController as? DiagramViewController)
         try await waitUntil("The page should be shown without waiting") { viewController.webView.alphaValue == 1 }
-        try await waitUntil("The diagram should be measured") { viewController.preferredContentSize != .zero }
-        XCTAssertEqual(window.contentLayoutRect.width, viewController.preferredContentSize.width, accuracy: 1)
+        try await waitUntil("The diagram should be measured") { viewController.measuredSize != nil }
+        XCTAssertEqual(window.contentLayoutRect.width, try XCTUnwrap(viewController.measuredSize).width, accuracy: 1)
+    }
+
+    func testWindowsOfTheSameSizeDoNotCoverEachOther() async throws {
+        var origins: [NSPoint] = []
+        for _ in 0..<2 {
+            let (document, window, viewController) = try openSample()
+            addTeardownBlock { @MainActor in document.close() }
+            try await waitUntil("The diagram should be measured") { viewController.measuredSize != nil }
+            origins.append(window.frame.origin)
+        }
+        XCTAssertNotEqual(origins[0], origins[1])
+    }
+
+    func testMovedWindowKeepsItsFrame() async throws {
+        let (document, window, viewController) = try openSample()
+        defer { document.close() }
+        window.setFrame(window.frame.offsetBy(dx: 30, dy: -20).insetBy(dx: 40, dy: 40), display: true)
+        let frame = window.frame
+        try await waitUntil("The diagram should appear") {
+            viewController.webView.alphaValue == 1 && viewController.measuredSize != nil
+        }
+        XCTAssertEqual(window.frame, frame)
     }
 
     func testOpeningAFileAgainShowsItsNewContents() async throws {
@@ -77,6 +99,16 @@ final class DrawioDocumentTests: XCTestCase {
         try await waitUntil("The new diagram should appear") { viewController.webView.alphaValue == 1 }
         let text = try await viewController.webView.evaluateJavaScript("document.querySelector('.mxgraph').textContent") as? String
         XCTAssertTrue(text?.contains("Changed") ?? false, text ?? "")
+    }
+
+    private func openSample() throws -> (DrawioDocument, NSWindow, DiagramViewController) {
+        let document = DrawioDocument()
+        try document.read(
+            from: PageTestCase.testFiles.appendingPathComponent("sample.drawio"), ofType: "com.jgraph.drawio")
+        document.makeWindowControllers()
+        document.showWindows()
+        let window = try XCTUnwrap(document.windowControllers.first?.window)
+        return (document, window, try XCTUnwrap(window.contentViewController as? DiagramViewController))
     }
 
     private func waitUntil(_ message: String, _ condition: () -> Bool) async throws {

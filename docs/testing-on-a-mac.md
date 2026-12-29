@@ -40,6 +40,7 @@ CI checks that previews appear in Quick Look and that the app opens a diagram. I
 - [ ] Moving through several files with the arrow keys while the preview is open shows each one, without a blank window.
 - [ ] The QuickMark app shows a switch next to each of its three headings. Switching off Markdown previews there makes a Markdown file open as plain text or in another app's preview, and the switch agrees with System Settings. Switching it on again brings the preview back.
 - [ ] Right-clicking `multi-page.drawio` and choosing Open With > QuickMark shows it in a window that fits the diagram, without the settings window. The page tabs, pinching, View > Zoom In (also with Command-=) and View > Fit to Window work. QuickMark > Settings opens the settings, and closing the last window quits the app.
+- [ ] Two diagrams opened at once appear in two windows that don't cover each other.
 - [ ] A diagram that was double-clicked before still opens in the same app as before the update.
 - [ ] Previews follow the system when you switch between light and dark, and the appearance settings in the QuickMark app override it.
 

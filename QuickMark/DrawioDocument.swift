@@ -29,13 +29,13 @@ final class DrawioDocument: NSDocument {
 
         let initialFrame = window.frame
         shownXML = xml
-        viewController.onMeasured = { [weak viewController, weak window] in
+        viewController.onMeasured = { [weak viewController, weak window] size in
             guard let viewController, let window else { return }
             viewController.onMeasured = nil
             // Leave a window alone that was moved, or that is a tab or in full screen
             guard window.frame == initialFrame, !window.styleMask.contains(.fullScreen),
                   (window.tabbedWindows?.count ?? 1) < 2 else { return }
-            window.setContentSize(viewController.preferredContentSize)
+            window.setContentSize(size)
             window.center()
             Self.cascadePoint = window.cascadeTopLeft(from: Self.cascadePoint)
         }
@@ -62,6 +62,17 @@ final class DiagramViewController: DrawioViewController {
             .appendingPathComponent("QuickMarkDrawio.appex/Contents/Resources", isDirectory: true)
         guard let shared, FileManager.default.fileExists(atPath: shared.path) else { return super.resources }
         return shared
+    }
+
+    /// The window size that fits the current diagram.
+    private(set) var measuredSize: CGSize?
+    var onMeasured: ((CGSize) -> Void)?
+
+    /// The document decides about its window. The preferred size stays unset, because AppKit
+    /// may resize a window to it, even one that the user has moved.
+    override func makeRoom(for size: CGSize) {
+        measuredSize = size
+        onMeasured?(size)
     }
 
     @objc func zoomIn(_ sender: Any?) { zoom(to: webView.magnification * 1.25) }

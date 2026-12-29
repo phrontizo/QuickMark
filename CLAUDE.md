@@ -72,7 +72,7 @@ CSS rules for plain elements in `style.css` end in `:where(:not(.mxgraph *, .geD
 
 ## Draw.io Sizing
 
-The standalone page renders a diagram unscaled, stores the size it needs in `window.quickMarkSize`, and then has the viewer shrink each page to the window (`allow-zoom-out` and `max-height`), again whenever the window changes. The Swift side only reads the size to set `preferredContentSize`. Don't scale with `WKWebView.magnification`: it would shrink the page tabs too, and it belongs to the user's pinch gesture.
+The standalone page renders a diagram unscaled, stores the size it needs in `window.quickMarkSize`, and then has the viewer shrink each page to the window (`allow-zoom-out` and `max-height`), again whenever the window changes. The Swift side only reads the size for the window: as `preferredContentSize` in Quick Look, and with `setContentSize` in the app's own window. Don't scale with `WKWebView.magnification`: it would shrink the page tabs too, and it belongs to the user's pinch gesture.
 
 ## SharedResources
 
