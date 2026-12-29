@@ -861,7 +861,9 @@ class RenderingTests: PageTestCase {
         XCTAssertTrue(html.contains(setting))
         webView.appearance = NSAppearance(named: .aqua)
         load(html.replacingOccurrences(of: setting, with: "mxUtils.lightDarkColorSupported = false; " + setting))
-        let hasStroke = { "getComputedStyle(document.querySelector('.mxgraph svg rect')).stroke === '\($0)'" }
+        let hasStroke: (String) -> String = {
+            "getComputedStyle(document.querySelector('.mxgraph svg rect')).stroke === '\($0)'"
+        }
         XCTAssertTrue(waitForJS(hasStroke("rgb(0, 0, 0)")))
         webView.appearance = NSAppearance(named: .darkAqua)
         XCTAssertTrue(waitForJS(hasStroke("rgb(255, 255, 255)")))
