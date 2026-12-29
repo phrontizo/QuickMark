@@ -133,6 +133,37 @@
         // Each "$" makes texmath search the rest of the line for the closing one, so
         // rule out the ones that have none first. All the "$" before it share one search.
         var closing = { text: null, from: 0, index: -1 };
+
+        // The code spans of a text, in order, as [start, end]. The next run of backticks
+        // of the same length closes a span.
+        var spans = { text: null, ranges: [] };
+        function isInCode(text, index) {
+            if (text !== spans.text) {
+                var runs = Array.from(text.matchAll(/`+/g), function(match) {
+                    var before = match.index;
+                    while (text[before - 1] === "\\") before--;
+                    return { start: match.index, length: match[0].length, isEscaped: (match.index - before) % 2 === 1 };
+                });
+                var latest = {}, next = [];
+                for (var i = runs.length - 1; i >= 0; i--) {
+                    next[i] = latest[runs[i].length];
+                    latest[runs[i].length] = i;
+                }
+                spans = { text: text, ranges: [] };
+                for (i = 0; i < runs.length; i++) {
+                    if (runs[i].isEscaped || next[i] === undefined) continue;
+                    spans.ranges.push([runs[i].start, runs[next[i]].start]);
+                    i = next[i];
+                }
+            }
+            var low = 0, high = spans.ranges.length;
+            while (low < high) {
+                var middle = (low + high) >> 1;
+                if (spans.ranges[middle][1] < index) low = middle + 1; else high = middle;
+            }
+            return low < spans.ranges.length && spans.ranges[low][0] < index;
+        }
+
         texmath.rules.dollars.inline.forEach(function(rule) {
             if (rule.name !== "math_inline") return;
             rule.pre = function(text, outerSpace, start) {
@@ -143,7 +174,7 @@
                     pattern.lastIndex = from;
                     var match = pattern.exec(text);
                     closing = { text: text, from: from, index: match ? match.index : Infinity,
-                        isDollar: !!match && match[0].length === 2 };
+                        isDollar: !!match && match[0].length === 2 && !isInCode(text, match.index + 1) };
                 }
                 return closing.isDollar && texmath.$_post(text, outerSpace, closing.index + 1);
             };

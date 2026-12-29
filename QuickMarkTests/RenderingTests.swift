@@ -530,6 +530,14 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(text, "F where x F, F F (see note) F(1)")
     }
 
+    func testFormulaDoesNotEndInsideCode() throws {
+        try loadMarkdown("Set $HOME or `$XDG` or ``$TMP`` and $5 for `$x`, `y`.\n\n$x+y$ and $z$ `$`\n")
+        let result = evaluateJS(
+            "Array.from(document.querySelectorAll('#content p'), p => [p.querySelectorAll('.katex').length]"
+            + ".concat(Array.from(p.querySelectorAll('code'), c => c.textContent)).join(' ')).join('|')")
+        XCTAssertEqual(result as? String, "0 $XDG $TMP $x y|2 $")
+    }
+
     func testHugeMacrosShowAnError() throws {
         let macros = "\\def\\a{" + String(repeating: "x", count: 1_000) + "}" + String(repeating: "\\a", count: 900)
         try loadMarkdown("$$\(macros)$$\n\n$$\\def\\b#1{#1^2}\\b{y}$$")
