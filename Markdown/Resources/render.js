@@ -387,7 +387,8 @@
         if (!rest.length) {
             var list = first.match(/^\[([^[\]{}]*)\]$/);
             if (!list) return unquote(first);
-            return (list[1].match(/"[^"]*"|'[^']*'|[^,"']+/g) || [])
+            // An item that starts with a quote ends with one, any other at the next comma
+            return (list[1].match(/"(?:[^"\\]|\\.)*"[^,]*|'(?:[^']|'')*'[^,]*|[^,\s][^,]*/g) || [])
                 .map(function(item) { return unquote(item.trim()); }).filter(Boolean).join(", ");
         }
         // A list of plain values

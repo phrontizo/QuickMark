@@ -685,6 +685,13 @@ class RenderingTests: PageTestCase {
                        "Only the document's own heading should be left")
     }
 
+    func testQuotesInFrontMatterLists() throws {
+        try loadMarkdown("---\na: [Conan O'Brien, Jane]\nb: ['it''s', \"x, y\", \"q\\\"r\"]\n---\n")
+        XCTAssertEqual(
+            evaluateJS("Array.from(document.querySelectorAll('.front-matter td'), c => c.textContent).join('|')") as? String,
+            "Conan O'Brien, Jane|it's, x, y, q\"r")
+    }
+
     func testRuleAtStartIsNotFrontMatter() throws {
         for markdown in ["---\n\nNote: text\n\n---\n", "---\nJust words\n---\n", "---\ntitle: x\n\nNo end"] {
             try loadMarkdown(markdown)
