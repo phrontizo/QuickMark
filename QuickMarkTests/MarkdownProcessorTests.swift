@@ -338,8 +338,21 @@ class MarkdownProcessorTests: XCTestCase {
     }
 
     func testDrawioRefInTableOrEscapedIsUntouched() throws {
-        for markdown in ["| a |\n|---|\n| ![A](a.drawio) |", "\\![A](a.drawio)"] {
+        for markdown in [
+            "| a |\n|---|\n| ![A](a.drawio) |", "\\![A](a.drawio)",
+            "a | b\n--- | :-:\nx | ![A](a.drawio)\n![A](a.drawio) | y",
+            "a | ![A](a.drawio)\n:- | -:\nx | y",
+            "> a | b\n> --- | ---\n> x | ![A](a.drawio)",
+        ] {
             XCTAssertEqual(try resolve(markdown), markdown)
+        }
+    }
+
+    func testDrawioRefAfterTableIsReplaced() throws {
+        let diagram = "```drawio\n<mxfile>\n</mxfile>\n```"
+        for table in ["a | b\n--- | ---\nx | y\n\n", "> a | b\n> --- | ---\n", "a | b\n--- | ---\n```\ncode\n```\n",
+                      "a | b\n--- | x\n"] {
+            XCTAssertEqual(try resolve(table + "![A](a.drawio)"), table + diagram)
         }
     }
 

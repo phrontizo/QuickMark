@@ -47,12 +47,13 @@ enum MarkdownProcessor {
         var inList = false
         var previousWasBlank = true
         var previousWasIndentedCode = false
+        var tableQuoteDepth: Int?
 
         // Swift treats CRLF as a single Character, so normalise before splitting.
         let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n")
             .split(separator: "\n", omittingEmptySubsequences: false)
 
-        for line in lines {
+        for (index, line) in lines.enumerated() {
             let container = line.prefixMatch(of: containerPattern)?.output ?? ""
             let content = line[container.endIndex...]
             let quoteDepth = container.count { $0 == ">" }
@@ -76,6 +77,15 @@ enum MarkdownProcessor {
                 inList = false
             }
 
+            // A table begins with a header and a delimiter row, and ends before a blank line
+            // or another block. Its rows don't need a leading pipe.
+            if isBlank || hasListMarker || quoteDepth != tableQuoteDepth { tableQuoteDepth = nil }
+            if tableQuoteDepth == nil, index + 1 < lines.count, content.contains("|") {
+                let next = lines[index + 1]
+                let nextContainer = next.prefixMatch(of: containerPattern)?.output ?? ""
+                if isTableDelimiter(next[nextContainer.endIndex...]) { tableQuoteDepth = quoteDepth }
+            }
+
             let isIndentedCode = !isBlank && !inList && !hasListMarker
                 && indentWidth(of: container) >= 4
                 && (previousWasBlank || previousWasIndentedCode)
@@ -88,6 +98,9 @@ enum MarkdownProcessor {
                 output.append(String(line))
             } else if let fence = CodeFence(opening: content, indent: indentWidth(of: container), quoteDepth: quoteDepth) {
                 openFence = fence
+                tableQuoteDepth = nil
+                output.append(String(line))
+            } else if tableQuoteDepth != nil {
                 output.append(String(line))
             } else if let expanded = expandReferences(
                 in: content, container: container, baseURL: baseURL, remainingSize: &remainingSize
@@ -100,6 +113,21 @@ enum MarkdownProcessor {
         }
 
         return didReplace ? output.joined(separator: "\n") : markdown
+    }
+
+    /// Whether a line separates a table's header from its rows, as in `--- | :-:`.
+    private static func isTableDelimiter(_ content: Substring) -> Bool {
+        guard content.contains("|"), content.utf8.allSatisfy({ " \t|:-".utf8.contains($0) }) else { return false }
+        var cells = content.split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces)[...] }
+        if cells.first?.isEmpty == true { cells.removeFirst() }
+        if cells.last?.isEmpty == true { cells.removeLast() }
+        return !cells.isEmpty && cells.allSatisfy { cell in
+            var dashes = cell
+            if dashes.hasPrefix(":") { dashes.removeFirst() }
+            if dashes.hasSuffix(":") { dashes.removeLast() }
+            return !dashes.isEmpty && dashes.allSatisfy { $0 == "-" }
+        }
     }
 
     /// Expands the draw.io references in one line. A fenced block has to start on its
