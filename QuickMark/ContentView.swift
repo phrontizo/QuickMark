@@ -101,10 +101,12 @@ struct ContentView: View {
         _ previewExtension: PreviewExtension, appearance: Binding<AppearancePreference>, features: [String]
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(previewExtension.name)
-                .font(.callout)
-                .fontWeight(.medium)
-            previewSwitch(previewExtension)
+            HStack(spacing: 8) {
+                Text(previewExtension.name)
+                    .font(.callout)
+                    .fontWeight(.medium)
+                previewSwitch(previewExtension)
+            }
             ForEach(features, id: \.self) { featureRow($0) }
             Spacer(minLength: 0)
             appearancePicker(selection: appearance)
@@ -121,15 +123,12 @@ struct ContentView: View {
                 statuses[previewExtension] = newValue ? .enabled : .disabled
                 updateStatuses { previewExtension.setEnabled(newValue) }
             })
-        return Toggle(isOn: isOn) {
-            Text(status == .missing ? "Not installed" : "Quick Look preview")
-                .font(.callout)
-        }
-        .toggleStyle(.switch)
-        .controlSize(.small)
-        .disabled(status == nil || status == .missing)
-        .accessibilityLabel("\(previewExtension.name) preview")
-        .padding(.bottom, 4)
+        return Toggle("\(previewExtension.name) preview", isOn: isOn)
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
+            .disabled(status == nil || status == .missing)
+            .help(status == .missing ? "Not installed" : "Quick Look preview")
     }
 
     private func appearancePicker(selection: Binding<AppearancePreference>) -> some View {
