@@ -123,6 +123,33 @@ class StructuredTests: PageTestCase {
         XCTAssertEqual(numbers as? String, "1,2", "Wrapped rows should not be numbered")
     }
 
+    /// WebKit needs quadratic time to wrap a word of this length without break points.
+    func testLongWordsOfManyTokensCanBreak() throws {
+        let numbers = "[" + (0..<40_000).map { String($0 % 1_000) }.joined(separator: ",") + "]"
+        let escapedXML = "<a>" + String(repeating: "&lt;Item&gt;&lt;Id&gt;7&lt;/Id&gt;&lt;/Item&gt;", count: 2_000) + "</a>"
+        for (content, language) in [(numbers, "json"), (escapedXML, "xml")] {
+            load(PreviewViewController.buildHTML(content: content, language: language))
+            XCTAssertTrue(waitForJS("document.querySelector('code').dataset.highlighted === 'yes'"), language)
+            let longest = evaluateJS(
+                "Math.max(...document.querySelector('.line').innerHTML.split('<wbr>')"
+                + ".map(part => part.replace(/<[^>]*>|\\s/g, '').length))") as? Int
+            XCTAssertLessThan(longest ?? .max, 1_500, language)
+        }
+    }
+
+    func testBreaksDoNotSplitCharacters() throws {
+        let content = "x" + String(repeating: "\u{1F600}", count: 1_300) + "\n"
+            + String(repeating: "x", count: 999) + String(repeating: "e\u{301}", count: 500)
+        load(PreviewViewController.buildHTML(content: content, language: "plaintext"))
+
+        let broken = evaluateJS("""
+            Array.from(document.querySelectorAll('wbr'), e => e.nextSibling.data)
+                .filter(text => /^[\\udc00-\\udfff\\u0301]/.test(text)).length
+            """)
+        XCTAssertEqual(broken as? Int, 0)
+        XCTAssertGreaterThan(evaluateJS("document.querySelectorAll('wbr').length") as? Int ?? 0, 1)
+    }
+
     /// A large file shows its first lines at once and adds the rest later.
     func testLargeFileIsComplete() throws {
         let lines = (1...6_000).map { "  \"key\($0)\": \"value\"," }

@@ -35,9 +35,18 @@
       if (tag === '</span>') return depth-- > 10 ? '' : tag;
       return ++depth > 10 ? '' : tag;
     });
-    // WebKit takes quadratic time to wrap a very long word, such as embedded base64. No tag
-    // is this long, so the break is never inside one.
-    highlighted = highlighted.replace(/[^\s<&]{1000}(?=[^\s<&])/g, '$&<wbr>');
+    // WebKit takes quadratic time to wrap a very long word, such as embedded base64 or a
+    // minified array, so allow a break about every 1000 characters. A word can go through
+    // several tags and entities. A break never splits an emoji or an accented letter.
+    var run = 0;
+    var parts = /\s+|<[^>]*>|(?:&[^;]*;|[\ud800-\udbff][\udc00-\udfff]|[^\s<&]){1,100}/g;
+    highlighted = highlighted.replace(parts, function(part) {
+      if (part[0] === '<') return part;
+      if (!part.trim()) { run = 0; return part; }
+      if (run < 1000 || /^[\p{M}\u200d\u{1f3fb}-\u{1f3ff}]/u.test(part)) { run += part.length; return part; }
+      run = part.length;
+      return '<wbr>' + part;
+    });
     var lines = highlighted.split('\n');
     if (lines[lines.length - 1] === '') lines.pop();
     // An empty line keeps its newline, or it would be missing from copied text.
