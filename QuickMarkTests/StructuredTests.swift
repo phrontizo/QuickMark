@@ -169,6 +169,8 @@ class StructuredTests: PageTestCase {
 
         let first = evaluateJS("document.querySelector('.line .hljs-attr')?.textContent")
         XCTAssertEqual(first as? String, "\"key1\"")
+        XCTAssertEqual(evaluateJS("document.querySelector('code').style.getPropertyValue('--digits')") as? String, "4",
+                       "The first part should leave room for the numbers of the whole file")
         XCTAssertTrue(waitForJS("document.querySelector('code').dataset.highlighted === 'yes'"))
         let result = evaluateJS(
             "[document.querySelectorAll('.line').length, document.querySelectorAll('.hljs-attr').length].join()")

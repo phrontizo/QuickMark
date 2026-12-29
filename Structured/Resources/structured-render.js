@@ -71,7 +71,6 @@
 
   function renderAll() {
     var lines = render(source);
-    code.style.setProperty('--digits', String(lines.length).length);
     if (lines.length <= BLOCK_LINES) {
       code.innerHTML = lines.join('');
       code.setAttribute('data-highlighted', 'yes');
@@ -82,6 +81,7 @@
     // an estimate of their height for the scroll bar.
     var probe = document.createElement('span');
     probe.textContent = '0'.repeat(100);
+    probe.style.cssText = 'position: absolute; white-space: pre';
     code.appendChild(probe);
     var number = code.querySelector('.line-number');
     var columns = Math.max(1, Math.floor(
@@ -105,6 +105,8 @@
   }
 
   code.classList.add('hljs');
+  // The width of the number column, set for the whole file so that the first part doesn't move
+  code.style.setProperty('--digits', String(source.replace(/\n$/, '').split('\n').length).length);
   if (source.length <= MAX_IMMEDIATE) {
     renderAll();
   } else {
