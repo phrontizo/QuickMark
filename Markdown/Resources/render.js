@@ -196,6 +196,8 @@
             return "";
         } } });
         var engine = { renderToString: function(tex, options) {
+            // GitHub's other notation for a formula in a line: $`x`$
+            tex = tex.replace(/^`([^]+)`$/, "$1");
             macroAllowance = Math.max(macroAllowance, 0) + 10 * tex.length;
             // Each "#1" is filled in before the result can be checked
             if ((tex.match(/#[1-9]/g) || []).length * tex.length > 5000000) throw new Error("Macros are too long");
@@ -282,7 +284,14 @@
         var token = tokens[idx];
         var info = token.info.trim();
 
-        if (info === "mermaid") {
+        // Other tools write attributes after the language
+        var language = info.split(/\s+/)[0].toLowerCase();
+
+        if (language === "math" && typeof texmath !== "undefined" && typeof katex !== "undefined") {
+            return "<section><eqn>" + texmath.render(token.content, true, { throwOnError: false }) + "</eqn></section>\n";
+        }
+
+        if (language === "mermaid") {
             // HTML-escape the content to prevent injection; mermaid reads textContent
             // so it sees the original unescaped text (arrows like --> work correctly).
             return '<div class="mermaid">' + md.utils.escapeHtml(token.content) + "</div>\n";
@@ -666,6 +675,8 @@
                 if (!diagrams.length) return;
                 mermaid.run({ nodes: [diagrams.shift()] }).catch(function(e) {
                     console.error("Mermaid rendering failed:", e);
+                    // Or the settings of this diagram would make all later ones fail too
+                    mermaid.mermaidAPI.reset();
                 }).then(function() { setTimeout(renderNext, 0); });
             })();
         } catch (e) {

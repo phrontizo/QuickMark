@@ -538,6 +538,14 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(result as? String, "0 $XDG $TMP $x y|2 $")
     }
 
+    func testGitHubMathNotations() throws {
+        try loadMarkdown("```math\nx^2\n```\n\nand $`y^2`$\n")
+        let formulas = evaluateJS("Array.from(document.querySelectorAll('annotation'), a => a.textContent.trim()).join('|')")
+        XCTAssertEqual(formulas as? String, "x^2|y^2")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('.katex-display').length") as? Int, 1)
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content code').length") as? Int, 0)
+    }
+
     func testHugeMacrosShowAnError() throws {
         let macros = "\\def\\a{" + String(repeating: "x", count: 1_000) + "}" + String(repeating: "\\a", count: 900)
         try loadMarkdown("$$\(macros)$$\n\n$$\\def\\b#1{#1^2}\\b{y}$$")
@@ -644,6 +652,19 @@ class RenderingTests: PageTestCase {
         try loadMarkdown("[go](#परिचय)" + Self.filler + "# परिचय" + Self.filler)
         _ = evaluateJS("document.querySelector('#content a').click(); true")
         XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading (\(pageState()))")
+    }
+
+    func testMermaidFenceWithAttributes() throws {
+        try loadMarkdown("```mermaid title=\"Flow\"\nflowchart LR\nA --> B\n```")
+        XCTAssertTrue(waitForJS("document.querySelector('.mermaid svg') !== null"))
+    }
+
+    /// Mermaid keeps the settings of a diagram that failed to parse them.
+    func testInvalidMermaidColourDoesNotStopLaterDiagrams() throws {
+        try loadMarkdown(
+            "```mermaid\n%%{init: {\"theme\":\"base\",\"themeVariables\":{\"primaryColor\":\"brandblue\"}}}%%\n"
+            + "flowchart LR\nA --> B\n```\n\n```mermaid\nflowchart LR\nC --> D\n```")
+        XCTAssertTrue(waitForJS("document.querySelectorAll('.mermaid')[1].querySelector('svg') !== null"))
     }
 
     /// WebKit paints positioned elements in a foreignObject at the diagram's origin.
