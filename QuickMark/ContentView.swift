@@ -160,16 +160,29 @@ struct ContentView: View {
 
     /// Runs `action` and checks the extensions, one call after another. Only the newest
     /// result counts: an older one may be from before the latest switch.
+    ///
+    /// macOS registers the extensions of a new app around its first launch, so one that is
+    /// missing gets ten seconds to appear before the window says so.
     private func updateStatuses(after action: @escaping @Sendable () -> Void = {}) {
         let previousCheck = statusCheck
         previousCheck?.cancel()
         statusCheck = Task {
             await previousCheck?.value
-            let result = await Task.detached {
-                action()
-                return Dictionary(uniqueKeysWithValues: PreviewExtension.allCases.map { ($0, $0.status()) })
-            }.value
-            if !Task.isCancelled { statuses = result }
+            await Task.detached(operation: action).value
+            for retriesLeft in (0...10).reversed() {
+                let result = await Task.detached {
+                    Dictionary(uniqueKeysWithValues: PreviewExtension.allCases.map { ($0, $0.status()) })
+                }.value
+                if Task.isCancelled { return }
+                if retriesLeft == 0 || !result.values.contains(.missing) {
+                    statuses = result
+                    return
+                }
+                let known = statuses
+                statuses = result.filter { $0.value != .missing || known[$0.key] == .missing }
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+            }
         }
     }
 }
