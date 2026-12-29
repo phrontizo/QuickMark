@@ -521,6 +521,15 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(marker, "\"4.\"")
     }
 
+    func testTextAfterDisplayFormulaIsKept() throws {
+        try loadMarkdown("$$x$$ where **x**\n\n$$a$$, $$b$$\n\n$$\nc\n$$ (see note)\n\n$$d$$ (1)\n")
+        let text = evaluateJS("""
+            document.querySelectorAll('.katex').forEach(e => e.replaceWith('F'));
+            document.getElementById('content').textContent.replace(/\\s+/g, ' ').trim()
+            """) as? String
+        XCTAssertEqual(text, "F where x F, F F (see note) F(1)")
+    }
+
     func testHugeMacrosShowAnError() throws {
         let macros = "\\def\\a{" + String(repeating: "x", count: 1_000) + "}" + String(repeating: "\\a", count: 900)
         try loadMarkdown("$$\(macros)$$\n\n$$\\def\\b#1{#1^2}\\b{y}$$")

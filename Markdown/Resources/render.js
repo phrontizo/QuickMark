@@ -120,6 +120,16 @@
     }
 
     if (typeof texmath !== "undefined" && typeof katex !== "undefined") {
+        // texmath drops what follows a closing "$$" on the same line. Such a line isn't
+        // a block: as part of a paragraph, it keeps its text next to the formula.
+        texmath.rules.dollars.block.forEach(function(rule) {
+            rule.post = function(text, outerSpace, end) {
+                var rest = /[ \t]*(?:\n|$)/y;
+                rest.lastIndex = end + 1;
+                return rest.test(text);
+            };
+        });
+
         // Each "$" makes texmath search the rest of the line for the closing one, so
         // rule out the ones that have none first. All the "$" before it share one search.
         var closing = { text: null, from: 0, index: -1 };
