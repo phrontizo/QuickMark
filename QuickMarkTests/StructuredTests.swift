@@ -224,15 +224,21 @@ class StructuredTests: PageTestCase {
     }
 
     func testCopiedTextKeepsBlankLines() throws {
-        let html = PreviewViewController.buildHTML(
-            content: "a: 1\n\n\nb: 2", language: "yaml")
-        load(html)
+        for content in ["a: 1\n\n\nb: 2", "run: |\n  one\n\n  two", "a: >-\n  one\n\n\nb: 1"] {
+            load(PreviewViewController.buildHTML(content: content, language: "yaml"))
+            let text = evaluateJS(
+                "getSelection().selectAllChildren(document.querySelector('code')); getSelection().toString()"
+            )
+            XCTAssertEqual((text as? String)?.trimmingCharacters(in: .newlines), content)
+        }
+    }
 
-        let text = evaluateJS(
-            "getSelection().selectAllChildren(document.querySelector('code')); getSelection().toString()"
-        )
-
-        XCTAssertEqual((text as? String)?.trimmingCharacters(in: .newlines), "a: 1\n\n\nb: 2")
+    /// highlight.js closes a block string or an unclosed comment after the last newline.
+    func testOpenTokenAtTheEndAddsNoLine() throws {
+        for (content, language) in [("a: |\n  line\n", "yaml"), ("<a/>\n<!-- open\n", "xml")] {
+            load(PreviewViewController.buildHTML(content: content, language: language))
+            XCTAssertEqual(evaluateJS("document.querySelectorAll('.line').length") as? Int, 2, language)
+        }
     }
 
     // MARK: - Whole preview

@@ -51,8 +51,10 @@
       run = part.length;
       return '<wbr>' + part;
     });
-    var lines = highlighted.split('\n');
-    if (lines[lines.length - 1] === '') lines.pop();
+    // Counted in the source, because a span that is open at the end is closed on a line of its own
+    var texts = text.split('\n');
+    if (texts[texts.length - 1] === '') texts.pop();
+    var lines = highlighted.split('\n').slice(0, texts.length);
     // An empty line keeps its newline, or it would be missing from copied text.
     // A highlight span can cover several lines (comments, block strings). Close the
     // open spans at the end of each line and reopen them on the next.
@@ -63,7 +65,7 @@
         if (tag === '</span>') open.pop(); else open.push(tag);
       });
       return '<span class="line"><span class="line-number">' + (i + 1) + '</span>'
-        + prefix + (line || '\n') + '</span>'.repeat(open.length) + '</span>';
+        + prefix + line + (texts[i] ? '' : '\n') + '</span>'.repeat(open.length) + '</span>';
     });
   }
 
