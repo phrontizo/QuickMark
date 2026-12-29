@@ -31,7 +31,7 @@
     // Only autolink what GitHub does: explicit URLs, "www." and email addresses.
     // Fuzzy links would turn file names such as README.md or main.rs into web links,
     // because .md and .rs are top-level domains.
-    // linkify-it checks every "www." and "//", even inside a link that it has already
+    // linkify-it checks every "www." and "http:", even inside a link that it has already
     // found, and a check can read up to the next space. On long lines without spaces that
     // takes quadratic time, and WebKit gives up on very long links. So a link has a
     // maximum length, and all checks together may read a few times what an ordinary
@@ -52,9 +52,8 @@
             return length;
         };
     }
-    ["http:", "//"].forEach(function(name) {
-        md.linkify.add(name, { validate: limited(md.linkify.__schemas__[name].validate) });
-    });
+    md.linkify.add("http:", { validate: limited(md.linkify.__schemas__["http:"].validate) });
+    md.linkify.add("//", null);
     md.linkify.set({ fuzzyLink: false }).add("www.", {
         validate: limited(function(text, pos, self) {
             // Anchored, or each invalid "www." would search the rest of the text
@@ -64,6 +63,10 @@
         }),
         normalize: function(match) { match.url = "http://" + match.url; }
     });
+
+    // "//host/path" takes the scheme of the page, which is https on GitHub
+    var normalizeLink = md.normalizeLink;
+    md.normalizeLink = function(url) { return normalizeLink(url.replace(/^\/\//, "https://")); };
 
     // Task lists: "- [ ] open" and "- [x] done". The checkboxes are disabled: toggling
     // one can't change the file.
@@ -266,7 +269,7 @@
     md.renderer.rules.image = function(tokens, idx, options, env, self) {
         var token = tokens[idx];
         var src = token.attrGet("src");
-        if (!/^(https?:)?\/\//i.test(src)) return defaultImage(tokens, idx, options, env, self);
+        if (!/^https?:\/\//i.test(src)) return defaultImage(tokens, idx, options, env, self);
         var label = md.utils.escapeHtml(self.renderInlineAsText(token.children, options, env) || src);
         // An image that is already inside a link can't hold another link
         if (linkScan.tokens !== tokens || linkScan.index > idx) linkScan = { tokens: tokens, index: 0, depth: 0 };
@@ -275,7 +278,7 @@
             else if (tokens[linkScan.index].type === "link_close") linkScan.depth--;
         }
         if (linkScan.depth > 0) return '<span class="remote-image">' + label + "</span>";
-        return '<a class="remote-image" href="' + md.utils.escapeHtml(src.replace(/^\/\//, "https://")) + '">' + label + "</a>";
+        return '<a class="remote-image" href="' + md.utils.escapeHtml(src) + '">' + label + "</a>";
     };
 
     // Custom fence rules: render mermaid and drawio blocks as divs instead of <pre><code>

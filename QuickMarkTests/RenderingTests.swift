@@ -701,6 +701,12 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(links, "www.example.com https://example.org")
     }
 
+    func testLinksWithoutSchemeUseHTTPS() throws {
+        try loadMarkdown("[a](//example.com/a) //example.com/b ![c](//example.com/c)")
+        let links = evaluateJS("Array.from(document.querySelectorAll('#content a'), a => a.href).join(' ')") as? String
+        XCTAssertEqual(links, "https://example.com/a https://example.com/c")
+    }
+
     func testPageGetsImagesButNoOtherFiles() throws {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("test \(UUID().uuidString) #1", isDirectory: true)

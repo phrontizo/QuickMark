@@ -12,7 +12,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 
 - **Formatted Markdown** — headings, lists, tables, blockquotes, links, images
 - **Syntax-highlighted code blocks** — via highlight.js
-- **LaTeX math** — inline (`$...$`) and display (`$$...$$`) via KaTeX + texmath
+- **LaTeX math** — inline (`$...$`) and display (`$$...$$` or a `math` code block) via KaTeX + texmath
 - **Mermaid diagrams** — flowcharts, sequence diagrams, etc.
 - **Task lists & footnotes** — via markdown-it plugins
 - **Embedded draw.io diagrams** — `![diagram](file.drawio)` references rendered inline, with optional fragment to select a page by name (`![](file.drawio#Key Derivation)`) or 0-based index (`![](file.drawio#2)`)
