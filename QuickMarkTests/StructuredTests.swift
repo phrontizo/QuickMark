@@ -137,6 +137,17 @@ class StructuredTests: PageTestCase {
         }
     }
 
+    /// highlight.js needs quadratic time for a long line of plain words in YAML.
+    func testOnlyWordyYamlLinesTurnOffHighlighting() throws {
+        let words = "a: 1\nbody: " + String(repeating: "word ", count: 40_000)
+        let base64 = "a: 1\nbody: " + String(repeating: "QUJD", count: 10_000)
+        for (content, keys) in [(words, 0), (base64, 2)] {
+            load(PreviewViewController.buildHTML(content: content, language: "yaml"))
+            XCTAssertTrue(waitForJS("document.querySelector('code').dataset.highlighted === 'yes'"))
+            XCTAssertEqual(evaluateJS("document.querySelectorAll('.hljs-attr').length") as? Int, keys)
+        }
+    }
+
     func testBreaksDoNotSplitCharacters() throws {
         let content = "x" + String(repeating: "\u{1F600}", count: 1_300) + "\n"
             + String(repeating: "x", count: 999) + String(repeating: "e\u{301}", count: 500)

@@ -10,7 +10,11 @@
   if (!code) return;
   var lang = (code.className.match(/language-(\w+)/) || [])[1] || '';
   var source = code.textContent;
-  var isHighlighted = typeof hljs !== 'undefined' && lang && source.length <= MAX_HIGHLIGHTED;
+  // highlight.js looks for a YAML key from each word to the end of a line without punctuation
+  var isSlowYaml = lang === 'yaml' && (source.match(/[\w*@ :()./-]+/g) || []).some(function(run) {
+    return run.length > 10000 && run.split(' ').length > 1000;
+  });
+  var isHighlighted = typeof hljs !== 'undefined' && lang && source.length <= MAX_HIGHLIGHTED && !isSlowYaml;
 
   function escapeHtml(text) {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
