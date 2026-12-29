@@ -8,7 +8,14 @@ import WebKit
 final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
 
     /// The page that can be loaded, and its HTML.
-    var page: (url: URL, html: String)?
+    var page: (url: URL, html: String)? {
+        didSet { imageBytes = 0 }
+    }
+
+    /// A small document can refer to a huge file, and to the same one many times.
+    static let maximumImageSize = 100_000_000
+    private static let maximumTotalImageSize = 1_000_000_000
+    private var imageBytes = 0
 
     private let resources: URL
     private var runningTasks = Set<ObjectIdentifier>()
@@ -32,7 +39,7 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
         let id = ObjectIdentifier(task)
         runningTasks.insert(id)
         Task {
-            let content = await Self.read(file, imagesOnly: appFile == nil)
+            let content = await content(of: file, isFromDocument: appFile == nil)
             // WebKit raises an exception if a stopped task gets an answer
             guard runningTasks.remove(id) != nil else { return }
             if let content {
@@ -55,11 +62,27 @@ final class PreviewSchemeHandler: NSObject, WKURLSchemeHandler {
         task.didFinish()
     }
 
-    /// Reads a file in the background. Only regular files: others may never end.
-    private nonisolated static func read(_ file: URL, imagesOnly: Bool) async -> (data: Data, type: UTType?)? {
+    private func content(of url: URL, isFromDocument: Bool) async -> (data: Data, type: UTType?)? {
+        guard let file = await Self.regularFile(at: url) else { return nil }
+        if isFromDocument {
+            guard file.size <= Self.maximumImageSize,
+                  imageBytes + file.size <= Self.maximumTotalImageSize else { return nil }
+            imageBytes += file.size
+        }
+        return await Self.read(file.url, imagesOnly: isFromDocument)
+    }
+
+    /// Only regular files: reading others may never end.
+    private nonisolated static func regularFile(at url: URL) async -> (url: URL, size: Int)? {
         // By path, because a document's address can carry a fragment
-        let file = URL(fileURLWithPath: file.path).resolvingSymlinksInPath()
-        guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
+        let file = URL(fileURLWithPath: url.path).resolvingSymlinksInPath()
+        guard let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+              values.isRegularFile == true, let size = values.fileSize else { return nil }
+        return (file, size)
+    }
+
+    /// Reads a file in the background.
+    private nonisolated static func read(_ file: URL, imagesOnly: Bool) async -> (data: Data, type: UTType?)? {
         var type = UTType(filenameExtension: file.pathExtension)
         if imagesOnly, !isImage(type) {
             // The name may lack an extension, or have an unknown one

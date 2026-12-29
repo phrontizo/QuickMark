@@ -726,11 +726,17 @@ class RenderingTests: PageTestCase {
         let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         try XCTUnwrap(Data(base64Encoded: png)).write(to: folder.appendingPathComponent("logo"))
         try "text".write(to: folder.appendingPathComponent("text"), atomically: true, encoding: .utf8)
+        // Too large, although it takes no space on the disk
+        let huge = folder.appendingPathComponent("huge.png")
+        try XCTUnwrap(Data(base64Encoded: png)).write(to: huge)
+        let handle = try FileHandle(forWritingTo: huge)
+        try handle.truncate(atOffset: UInt64(PreviewSchemeHandler.maximumImageSize) + 1)
+        try handle.close()
 
-        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg) ![](logo) ![](text)", directory: folder)
+        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg) ![](logo) ![](text) ![](huge.png)", directory: folder)
         XCTAssertEqual(
             evaluateJS("Array.from(document.querySelectorAll('#content img')).map(i => i.naturalWidth).join()") as? String,
-            "30,0,0,1,0")
+            "30,0,0,1,0,0")
 
         for url in [PreviewURL.document(in: folder).absoluteString + "a%20b.svg", "file:///etc/hosts"] {
             _ = evaluateJS("window.answer = null; fetch('\(url)').then(r => r.text()).then(t => { answer = t; }, () => { answer = 'refused'; }); 0")
