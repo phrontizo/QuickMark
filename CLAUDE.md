@@ -17,7 +17,7 @@ Merge and push the final tag after that. Tags are releases, so only push one whe
 
 - **`ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES` is required** for WKWebView to function in a sandboxed QuickLook extension. The WebContent process uses IPC that the sandbox classifies as network activity. Removing this entitlement causes blank/white previews.
 
-- **The page has no file access.** `PreviewView` loads it as `quickmark://page/<id>`, and `PreviewSchemeHandler` answers every request: `quickmark://app/…` for the extension's resources, `quickmark://document/<absolute path>` for images next to a document (images and PDFs only, recognized by extension or else by content; regular files only). `PreviewURL` builds and reads these addresses. Don't go back to `loadFileURL`, which would give the page read access to files again, and don't write pages to temporary files.
+- **The page has no file access.** `PreviewView` loads it as `quickmark://page/<id>`, and `PreviewSchemeHandler` answers every request: `quickmark://app/…` for the extension's resources, `quickmark://document/<absolute path>` for images next to a document (images and PDFs only, recognized by extension or else by content; regular files only, up to 100 MB each and 1 GB per document). `PreviewURL` builds and reads these addresses. Don't go back to `loadFileURL`, which would give the page read access to files again, and don't write pages to temporary files.
 
 - **Don't add Content Security Policy (CSP) meta tags.** They were unreliable with `file:` pages, and the scheme handler and `RemoteContentBlocker` already decide what a page can load.
 
@@ -52,7 +52,7 @@ The app isn't sandboxed. It is an AppKit application whose settings window hosts
 
 ## Hanging Pages
 
-`Shared/PreviewView.swift` owns the web view in all three extensions. It asks the page for a sign of life every second, and after 10 seconds without an answer (or a second crash) it replaces the web view with the file's plain text, because nothing can interrupt a running script. This can't help against slow Swift code, which runs on the extension's main thread, so `MarkdownProcessor` has to stay fast for any input. Load pages through `PreviewView.load`, which also installs `RemoteContentBlocker`.
+`Shared/PreviewView.swift` owns the web view in all three extensions. It asks the page for a sign of life every second, and after 10 seconds without an answer (or a second crash) it replaces the web view with the file's plain text, because nothing can interrupt a running script. This can't help against slow Swift code, which runs on the extension's main thread, so `MarkdownProcessor` has to stay fast for any input. Load pages through `PreviewView.load`, which also installs `RemoteContentBlocker`, and shows the plain text if its rules can't be installed.
 
 `render.js`, `structured-render.js` and `MxGraphHelper.viewerPatchScript` also limit input that is slow in the libraries or in WebKit: long runs of links or words, lists over 5,000 items, KaTeX macros, two Mermaid layouts and the unpacked size of a diagram. WebKit is often far slower than Chromium with such input, so measure in WebKit. What isn't covered, such as draw.io's sketch style with invalid settings, is left to the 10 seconds.
 
@@ -72,7 +72,7 @@ CSS rules for plain elements in `style.css` end in `:where(:not(.mxgraph *, .geD
 
 ## Draw.io Sizing
 
-The standalone page renders a diagram unscaled, stores the size it needs in `window.quickMarkSize`, and then has the viewer shrink each page to the window (`allow-zoom-out` and `max-height`), again whenever the window changes. The Swift side only reads the size to set `preferredContentSize`. Don't scale with `WKWebView.magnification`: it would shrink the page tabs too, and it belongs to the user's pinch gesture.
+The standalone page renders a diagram unscaled, stores the size it needs in `window.quickMarkSize`, and then has the viewer shrink each page to the window (`allow-zoom-out` and `max-height`), again whenever the window changes. The Swift side only reads the size for the window: as `preferredContentSize` in Quick Look, and with `setContentSize` in the app's own window. Don't scale with `WKWebView.magnification`: it would shrink the page tabs too, and it belongs to the user's pinch gesture.
 
 ## SharedResources
 

@@ -521,6 +521,32 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(marker, "\"4.\"")
     }
 
+    func testTextAfterDisplayFormulaIsKept() throws {
+        try loadMarkdown("$$x$$ where **x**\n\n$$a$$, $$b$$\n\n$$\nc\n$$ (see note)\n\n$$d$$ (1)\n\n$$\nE\n- b\n\n+ c\n$$.\n")
+        let text = evaluateJS("""
+            document.querySelectorAll('.katex').forEach(e => e.replaceWith('F'));
+            document.getElementById('content').textContent.replace(/\\s+/g, ' ').trim()
+            """) as? String
+        XCTAssertEqual(text, "F where x F, F F(see note) F(1)F.")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content li').length") as? Int, 0)
+    }
+
+    func testFormulaDoesNotEndInsideCode() throws {
+        try loadMarkdown("Set $HOME or `$XDG` or ``$TMP`` and $5 for `$x`, `y`.\n\n$x+y$ and $z$ `$`\n")
+        let result = evaluateJS(
+            "Array.from(document.querySelectorAll('#content p'), p => [p.querySelectorAll('.katex').length]"
+            + ".concat(Array.from(p.querySelectorAll('code'), c => c.textContent)).join(' ')).join('|')")
+        XCTAssertEqual(result as? String, "0 $XDG $TMP $x y|2 $")
+    }
+
+    func testGitHubMathNotations() throws {
+        try loadMarkdown("```math\nx^2\n```\n\nand $`y^2`$\n")
+        let formulas = evaluateJS("Array.from(document.querySelectorAll('annotation'), a => a.textContent.trim()).join('|')")
+        XCTAssertEqual(formulas as? String, "x^2|y^2")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('.katex-display').length") as? Int, 1)
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#content code').length") as? Int, 0)
+    }
+
     func testHugeMacrosShowAnError() throws {
         let macros = "\\def\\a{" + String(repeating: "x", count: 1_000) + "}" + String(repeating: "\\a", count: 900)
         try loadMarkdown("$$\(macros)$$\n\n$$\\def\\b#1{#1^2}\\b{y}$$")
@@ -629,6 +655,19 @@ class RenderingTests: PageTestCase {
         XCTAssertTrue(waitForJS("window.scrollY > 200"), "In-page link should scroll to the heading (\(pageState()))")
     }
 
+    func testMermaidFenceWithAttributes() throws {
+        try loadMarkdown("```mermaid title=\"Flow\"\nflowchart LR\nA --> B\n```")
+        XCTAssertTrue(waitForJS("document.querySelector('.mermaid svg') !== null"))
+    }
+
+    /// Mermaid keeps the settings of a diagram that failed to parse them.
+    func testInvalidMermaidColourDoesNotStopLaterDiagrams() throws {
+        try loadMarkdown(
+            "```mermaid\n%%{init: {\"theme\":\"base\",\"themeVariables\":{\"primaryColor\":\"brandblue\"}}}%%\n"
+            + "flowchart LR\nA --> B\n```\n\n```mermaid\nflowchart LR\nC --> D\n```")
+        XCTAssertTrue(waitForJS("document.querySelectorAll('.mermaid')[1].querySelector('svg') !== null"))
+    }
+
     /// WebKit paints positioned elements in a foreignObject at the diagram's origin.
     func testFormulasInMermaidLabelsAreNotPositioned() throws {
         try loadMarkdown("```mermaid\nflowchart LR\nA[\"$$x^2$$\"] --> B\n```")
@@ -647,6 +686,13 @@ class RenderingTests: PageTestCase {
                        "Only the document's own heading should be left")
     }
 
+    func testQuotesInFrontMatterLists() throws {
+        try loadMarkdown("---\na: [Conan O'Brien, Jane]\nb: ['it''s', \"x, y\", \"q\\\"r\"]\n---\n")
+        XCTAssertEqual(
+            evaluateJS("Array.from(document.querySelectorAll('.front-matter td'), c => c.textContent).join('|')") as? String,
+            "Conan O'Brien, Jane|it's, x, y, q\"r")
+    }
+
     func testRuleAtStartIsNotFrontMatter() throws {
         for markdown in ["---\n\nNote: text\n\n---\n", "---\nJust words\n---\n", "---\ntitle: x\n\nNo end"] {
             try loadMarkdown(markdown)
@@ -663,6 +709,12 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(links, "www.example.com https://example.org")
     }
 
+    func testLinksWithoutSchemeUseHTTPS() throws {
+        try loadMarkdown("[a](//example.com/a) //example.com/b ![c](//example.com/c)")
+        let links = evaluateJS("Array.from(document.querySelectorAll('#content a'), a => a.href).join(' ')") as? String
+        XCTAssertEqual(links, "https://example.com/a https://example.com/c")
+    }
+
     func testPageGetsImagesButNoOtherFiles() throws {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("test \(UUID().uuidString) #1", isDirectory: true)
@@ -675,11 +727,17 @@ class RenderingTests: PageTestCase {
         let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
         try XCTUnwrap(Data(base64Encoded: png)).write(to: folder.appendingPathComponent("logo"))
         try "text".write(to: folder.appendingPathComponent("text"), atomically: true, encoding: .utf8)
+        // Too large, although it takes no space on the disk
+        let huge = folder.appendingPathComponent("huge.png")
+        try XCTUnwrap(Data(base64Encoded: png)).write(to: huge)
+        let handle = try FileHandle(forWritingTo: huge)
+        try handle.truncate(atOffset: UInt64(PreviewSchemeHandler.maximumImageSize) + 1)
+        try handle.close()
 
-        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg) ![](logo) ![](text)", directory: folder)
+        try loadMarkdown("![](a%20b.svg) ![](note.txt) ![](missing.svg) ![](logo) ![](text) ![](huge.png)", directory: folder)
         XCTAssertEqual(
             evaluateJS("Array.from(document.querySelectorAll('#content img')).map(i => i.naturalWidth).join()") as? String,
-            "30,0,0,1,0")
+            "30,0,0,1,0,0")
 
         for url in [PreviewURL.document(in: folder).absoluteString + "a%20b.svg", "file:///etc/hosts"] {
             _ = evaluateJS("window.answer = null; fetch('\(url)').then(r => r.text()).then(t => { answer = t; }, () => { answer = 'refused'; }); 0")
@@ -699,6 +757,28 @@ class RenderingTests: PageTestCase {
     func testTaskListCheckboxesAreDisabled() throws {
         try loadMarkdown("- [ ] todo\n- [x] done")
         XCTAssertEqual(evaluateJS("document.querySelectorAll('#content input:disabled').length") as? Int, 2)
+    }
+
+    func testNestedListsAreIndentedAndEvenlySpaced() throws {
+        try loadMarkdown("- a\n  - b\n- c\n- d\n\n<!-- -->\n\n- [ ] a\n  - [ ] b\n  - c\n")
+        let distances = evaluateJS("""
+            const place = item => {
+                const range = document.createRange();
+                range.selectNode(Array.from(item.childNodes).find(n => n.nodeType === 3 && n.data.trim()));
+                return range.getBoundingClientRect();
+            };
+            const [a, b, c, d, a2, b2, c2] = Array.from(document.querySelectorAll('#content li'), place);
+            [(c.top - b.top) - (d.top - c.top), (b2.left - a2.left) - (b.left - a.left), c2.left - b.left]
+            """) as? [Double]
+        for distance in try XCTUnwrap(distances) { XCTAssertEqual(distance, 0, accuracy: 5) }
+    }
+
+    func testCopiedTextLeavesOutContentsAndHiddenFormula() throws {
+        try loadMarkdown("# One\n\nA $x^2$ b\n\n# Two\n")
+        XCTAssertEqual(evaluateJS("document.querySelectorAll('#toc a').length") as? Int, 2)
+        _ = evaluateJS("document.execCommand('selectAll'); 0")
+        let text = evaluateJS("getSelection().toString().replace(/\\s+/g, '')") as? String
+        XCTAssertEqual(text, "OneAx2bTwo")
     }
 
     func testTocResizeHandleStaysInPlaceWhenListScrolls() throws {
@@ -733,6 +813,24 @@ class RenderingTests: PageTestCase {
         XCTAssertEqual(evaluateJS("document.documentElement.dir") as? String, "rtl")
     }
 
+    func testDiagramInListItemStaysInItsBox() throws {
+        try loadMarkdown("- item\n\n1. ```drawio\n   \(Self.diagramXML(pages: [("Only", 100, 50)]))\n   ```\n")
+        XCTAssertTrue(waitForJS("document.querySelector('.mxgraph svg') !== null"))
+        let offset = evaluateJS(
+            "document.querySelector('.mxgraph svg').getBoundingClientRect().top"
+            + " - document.querySelector('.mxgraph').getBoundingClientRect().top") as? Double
+        XCTAssertEqual(try XCTUnwrap(offset), 0, accuracy: 3)
+    }
+
+    func testBlocksAreSpacedFromTheTextAboveThem() throws {
+        try loadMarkdown("1. text\n   ```\n   a\n   ```\n2. ```\n   b\n   ```\n\n<!-- -->\n\n- c\n\n  > - d\n  >\n  > after\n")
+        let margins = evaluateJS("Array.from(document.querySelectorAll('#content pre'), e => parseFloat(getComputedStyle(e).marginTop))")
+        let values = try XCTUnwrap(margins as? [Double])
+        XCTAssertGreaterThan(values[0], 10)
+        XCTAssertEqual(values[1], 0)
+        XCTAssertEqual(evaluateJS("getComputedStyle(document.querySelector('blockquote ul')).marginBottom") as? String, "16px")
+    }
+
     // MARK: - Draw.io Errors and Dark Mode
 
     func testInvalidDiagramShowsMessageAndDoesNotStopLaterOnes() throws {
@@ -742,6 +840,13 @@ class RenderingTests: PageTestCase {
                       "A diagram after an invalid one should render")
         let message = evaluateJS("document.querySelector('.mxgraph').textContent") as? String
         XCTAssertTrue(message?.contains("can't be displayed") == true)
+    }
+
+    func testIncompleteDiagramIsExplained() throws {
+        // The first bytes of a compressed diagram
+        try loadDrawio("<mxfile><diagram>7VhNc9owEP01HNsBGwgcA4S0M2knHQ5Jjx1hr201suWRRYD8+q5s+UsYQtLQNG</diagram></mxfile>")
+        let message = evaluateJS("document.querySelector('.drawio-error')?.textContent") as? String
+        XCTAssertTrue(message?.contains("The diagram's data is incomplete") == true, message ?? "")
     }
 
     func testInvalidDrawioFileShowsMeasurableMessage() throws {
@@ -757,6 +862,21 @@ class RenderingTests: PageTestCase {
         // The first shape's outline has no colour of its own, so it is black in light mode
         let stroke = evaluateJS("getComputedStyle(document.querySelector('.mxgraph svg rect')).stroke") as? String
         XCTAssertEqual(stroke, "rgb(255, 255, 255)")
+    }
+
+    /// Without CSS light-dark(), as before Safari 17.5, the page has to draw the diagram again.
+    func testDiagramFollowsAppearanceWithoutLightDarkSupport() throws {
+        let html = MxGraphHelper.buildHTML(xml: Self.diagramXML(pages: [("Only", 100, 50)]))
+        let setting = "var el = document.querySelector(\".mxgraph\");"
+        XCTAssertTrue(html.contains(setting))
+        webView.appearance = NSAppearance(named: .aqua)
+        load(html.replacingOccurrences(of: setting, with: "mxUtils.lightDarkColorSupported = false; " + setting))
+        let hasStroke: (String) -> String = {
+            "getComputedStyle(document.querySelector('.mxgraph svg rect')).stroke === '\($0)'"
+        }
+        XCTAssertTrue(waitForJS(hasStroke("rgb(0, 0, 0)")))
+        webView.appearance = NSAppearance(named: .darkAqua)
+        XCTAssertTrue(waitForJS(hasStroke("rgb(255, 255, 255)")))
     }
 
     // MARK: - Table of Contents Entries

@@ -1,4 +1,6 @@
 :root {
+    /* For checkboxes and scroll bars */
+    color-scheme: light dark;
     --text: #24292f;
     --bg: #ffffff;
     --secondary: #656d76;
@@ -60,6 +62,12 @@ body.has-toc article {
 
 #toc {
     display: none;
+}
+
+/* Neither the contents nor KaTeX's second, hidden copy of a formula belong in copied text */
+#toc, .katex-mathml {
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* The list scrolls, not #toc, so that the resize handle stays put */
@@ -307,6 +315,8 @@ tr:nth-child(even):where(:not(.mxgraph *, .geDiagramContainer *)) { background: 
 
 :is(ul, ol):where(:not(.mxgraph *, .geDiagramContainer *)) { padding-inline-start: 2em; margin-bottom: 16px; }
 li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
+/* Items without paragraphs are a tight list */
+li > :is(ul, ol):where(:not(p ~ *, .mxgraph *, .geDiagramContainer *)) { margin-bottom: 0; }
 
 /* See MAX_LIST_ITEMS in render.js */
 .long-list > li { display: block; position: relative; }
@@ -322,11 +332,10 @@ li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
 
 .task-list-item {
     list-style-type: none;
-    margin-inline-start: -1.5em;
 }
 
 .task-list-item input[type="checkbox"] {
-    margin-inline-end: 0.5em;
+    margin-inline: -1.5em 0.5em;
     pointer-events: none;
 }
 
@@ -397,4 +406,19 @@ li + li:where(:not(.mxgraph *, .geDiagramContainer *)) { margin-top: 0.25em; }
     color: var(--text);
     border-bottom-color: var(--link);
     font-weight: 600;
+}
+
+/* --- Blocks at the start of a list item --- */
+
+/* WebKit puts the item's marker in the first line of text inside the block. That moves a
+   diagram out of its box, and hides the marker where the block clips or scrolls. So the
+   marker gets an empty line of its own. */
+li:where(:not(.mxgraph *, .geDiagramContainer *, #toc *, .long-list > *)):has(> :is(pre, .mxgraph, .drawio-tabs, .mermaid, .table-wrap, section):first-child)::before {
+    content: "\200B";
+    display: block;
+    height: 0;
+}
+
+.starts-with-block > :first-child {
+    margin-top: 0;
 }

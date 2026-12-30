@@ -338,8 +338,21 @@ class MarkdownProcessorTests: XCTestCase {
     }
 
     func testDrawioRefInTableOrEscapedIsUntouched() throws {
-        for markdown in ["| a |\n|---|\n| ![A](a.drawio) |", "\\![A](a.drawio)"] {
+        for markdown in [
+            "| a |\n|---|\n| ![A](a.drawio) |", "\\![A](a.drawio)",
+            "a | b\n--- | :-:\nx | ![A](a.drawio)\n![A](a.drawio) | y",
+            "a | ![A](a.drawio)\n:- | -:\nx | y",
+            "> a | b\n> --- | ---\n> x | ![A](a.drawio)",
+        ] {
             XCTAssertEqual(try resolve(markdown), markdown)
+        }
+    }
+
+    func testDrawioRefAfterTableIsReplaced() throws {
+        let diagram = "```drawio\n<mxfile>\n</mxfile>\n```"
+        for table in ["a | b\n--- | ---\nx | y\n\n", "> a | b\n> --- | ---\n", "a | b\n--- | ---\n```\ncode\n```\n",
+                      "a | b\n--- | x\n", "a | b\n--- | ---\n1 | 2\n## Next\n", "| a |\n|---|\n| x |\n"] {
+            XCTAssertEqual(try resolve(table + "![A](a.drawio)"), table + diagram)
         }
     }
 
@@ -429,6 +442,14 @@ class MarkdownProcessorTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(start), 10)
     }
 
+    func testManySmallReferencesAreProcessedQuickly() throws {
+        let start = Date()
+        _ = try resolve(String(repeating: "[![](a.drawio)](x ", count: 10_000))
+        _ = try resolve(String(repeating: "`![](a.drawio)\n", count: 10_000))
+        _ = try resolve(String(repeating: "x ![](a.drawio)", count: 50_000))
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
     func testEmbeddedDiagramsHaveATotalLimit() throws {
         let tempDir = try makeTempDir()
         let xml = "<mxfile>" + String(repeating: "x", count: 4_000_000) + "</mxfile>"
@@ -436,6 +457,14 @@ class MarkdownProcessorTests: XCTestCase {
         let result = MarkdownProcessor.process(String(repeating: "![](big.drawio)\n", count: 100), baseURL: tempDir)
         XCTAssertEqual(result.components(separatedBy: "```drawio").count - 1, 4)
         XCTAssertEqual(result.components(separatedBy: "![](big.drawio)").count - 1, 96)
+    }
+
+    func testNumberOfEmbeddedDiagramsIsLimited() throws {
+        let result = try resolve(String(repeating: "![](a.drawio)\n", count: 11_000))
+        let count = result.components(separatedBy: "```drawio").count - 1
+        XCTAssertGreaterThan(count, 9_000)
+        XCTAssertLessThan(count, 10_000)
+        XCTAssertTrue(result.hasSuffix("![](a.drawio)\n"))
     }
 
     func testRepeatedQuotePrefixCountsTowardsTheLimit() throws {

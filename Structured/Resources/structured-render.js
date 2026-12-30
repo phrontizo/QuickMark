@@ -10,7 +10,11 @@
   if (!code) return;
   var lang = (code.className.match(/language-(\w+)/) || [])[1] || '';
   var source = code.textContent;
-  var isHighlighted = typeof hljs !== 'undefined' && lang && source.length <= MAX_HIGHLIGHTED;
+  // highlight.js looks for a YAML key from each word to the end of a line without punctuation
+  var isSlowYaml = lang === 'yaml' && (source.match(/[\w*@ :()./-]+/g) || []).some(function(run) {
+    return run.length > 10000 && run.split(' ').length > 1000;
+  });
+  var isHighlighted = typeof hljs !== 'undefined' && lang && source.length <= MAX_HIGHLIGHTED && !isSlowYaml;
 
   function escapeHtml(text) {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -35,11 +39,23 @@
       if (tag === '</span>') return depth-- > 10 ? '' : tag;
       return ++depth > 10 ? '' : tag;
     });
-    // WebKit takes quadratic time to wrap a very long word, such as embedded base64. No tag
-    // is this long, so the break is never inside one.
-    highlighted = highlighted.replace(/[^\s<&]{1000}(?=[^\s<&])/g, '$&<wbr>');
-    var lines = highlighted.split('\n');
-    if (lines[lines.length - 1] === '') lines.pop();
+    // WebKit takes quadratic time to wrap a very long word, such as embedded base64 or a
+    // minified array of numbers, so allow a break about every 1000 characters. A word can
+    // go through several tags and entities, and ends where WebKit can break it already:
+    // at a space, and between "," and a bracket. Emoji, flags and accents stay whole.
+    var run = 0;
+    var parts = /((?:\s|,(?=[\[{]))+)|<[^>]*>|(?:&[^;]*;|\p{RI}{2}|(?!,[\[{])[^\s<&](?:\u200d[^\s<&]|[\p{M}\u{1f3fb}-\u{1f3ff}])*){1,100}/gu;
+    highlighted = highlighted.replace(parts, function(part, gap) {
+      if (gap) { run = 0; return part; }
+      if (part[0] === '<') return part;
+      if (run < 1000) { run += part.length; return part; }
+      run = part.length;
+      return '<wbr>' + part;
+    });
+    // Counted in the source, because a span that is open at the end is closed on a line of its own
+    var texts = text.split('\n');
+    if (texts[texts.length - 1] === '') texts.pop();
+    var lines = highlighted.split('\n').slice(0, texts.length);
     // An empty line keeps its newline, or it would be missing from copied text.
     // A highlight span can cover several lines (comments, block strings). Close the
     // open spans at the end of each line and reopen them on the next.
@@ -50,13 +66,12 @@
         if (tag === '</span>') open.pop(); else open.push(tag);
       });
       return '<span class="line"><span class="line-number">' + (i + 1) + '</span>'
-        + prefix + (line || '\n') + '</span>'.repeat(open.length) + '</span>';
+        + prefix + line + (texts[i] ? '' : '\n') + '</span>'.repeat(open.length) + '</span>';
     });
   }
 
   function renderAll() {
     var lines = render(source);
-    code.style.setProperty('--digits', String(lines.length).length);
     if (lines.length <= BLOCK_LINES) {
       code.innerHTML = lines.join('');
       code.setAttribute('data-highlighted', 'yes');
@@ -67,6 +82,7 @@
     // an estimate of their height for the scroll bar.
     var probe = document.createElement('span');
     probe.textContent = '0'.repeat(100);
+    probe.style.cssText = 'position: absolute; white-space: pre';
     code.appendChild(probe);
     var number = code.querySelector('.line-number');
     var columns = Math.max(1, Math.floor(
@@ -90,6 +106,8 @@
   }
 
   code.classList.add('hljs');
+  // The width of the number column, set for the whole file so that the first part doesn't move
+  code.style.setProperty('--digits', String(source.replace(/\n$/, '').split('\n').length).length);
   if (source.length <= MAX_IMMEDIATE) {
     renderAll();
   } else {

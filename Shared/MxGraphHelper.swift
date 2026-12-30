@@ -56,7 +56,7 @@ enum MxGraphHelper {
                 onData.call(this, chunk);
             };
             inflator.push(data, true);
-            if (inflator.err) throw inflator.msg || inflator.err;
+            if (inflator.err) throw new Error(inflator.msg || "The diagram's data is incomplete");
             return inflator.result;
         };
     })();
@@ -166,7 +166,12 @@ enum MxGraphHelper {
             el.innerText = "";
             // Without CSS light-dark() (before Safari 17.5) the viewer needs to be told
             if (!mxUtils.lightDarkColorSupported) {
-                mxUtils.preferDarkColor = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                var dark = window.matchMedia("(prefers-color-scheme: dark)");
+                mxUtils.preferDarkColor = dark.matches;
+                dark.addEventListener("change", function() {
+                    mxUtils.preferDarkColor = dark.matches;
+                    if (window.quickMarkFit) window.quickMarkFit(true);
+                });
             }
             try {
                 GraphViewer.createViewerForElement(el, function(viewer) {
@@ -206,10 +211,10 @@ enum MxGraphHelper {
             function scaleToFit(viewer) {
                 var fittedWidth, fittedHeight, timer;
                 viewer.allowZoomOut = true;
-                window.quickMarkFit = function() {
+                window.quickMarkFit = function(isForced) {
                     clearTimeout(timer);
                     var root = document.documentElement;
-                    if (root.clientWidth === fittedWidth && root.clientHeight === fittedHeight) return;
+                    if (isForced !== true && root.clientWidth === fittedWidth && root.clientHeight === fittedHeight) return;
                     fittedWidth = root.clientWidth;
                     fittedHeight = root.clientHeight;
                     viewer.graphConfig["max-height"] = Math.max(1, fittedHeight - tabBar.offsetHeight);

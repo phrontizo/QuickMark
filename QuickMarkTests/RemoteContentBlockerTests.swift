@@ -2,52 +2,42 @@ import Network
 import WebKit
 import XCTest
 
-final class RemoteContentBlockerTests: XCTestCase, WKNavigationDelegate {
+final class RemoteContentBlockerTests: PageTestCase {
 
-    private var pageLoaded: XCTestExpectation?
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        pageLoaded?.fulfill()
+    private final class Counter: @unchecked Sendable {
+        var count = 0
     }
 
-    func testRulesStopRequests() throws {
-        XCTAssertTrue(try serverIsContacted(blocking: false), "Without the rules the page should reach the server")
-        XCTAssertFalse(try serverIsContacted(blocking: true))
-    }
-
-    /// Loads a page with an image from a server on this Mac, and returns whether the
-    /// server was contacted. The TLS handshake fails, but it needs a connection first.
-    private func serverIsContacted(blocking: Bool) throws -> Bool {
+    /// The page asks a server on this Mac for an image. The TLS handshake would fail, but it
+    /// needs a connection first.
+    func testPagesCannotContactAServer() throws {
         let listener = try NWListener(using: .tcp, on: .any)
         let ready = expectation(description: "Server ready")
-        var connectionCount = 0
+        let connections = Counter()
         listener.stateUpdateHandler = { if case .ready = $0 { ready.fulfill() } }
         listener.newConnectionHandler = { connection in
-            connectionCount += 1
+            connections.count += 1
             connection.cancel()
         }
         listener.start(queue: .main)
         defer { listener.cancel() }
         wait(for: [ready], timeout: 5)
-        let port = try XCTUnwrap(listener.port).rawValue
-
-        let page = FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-remote-\(UUID().uuidString).html")
-        try "<img src=\"https://127.0.0.1:\(port)/a.png\">".write(to: page, atomically: true, encoding: .utf8)
-        defer { try? FileManager.default.removeItem(at: page) }
-
-        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
-        webView.navigationDelegate = self
-        if blocking {
-            let installed = expectation(description: "Rules installed")
-            RemoteContentBlocker.install(in: webView.configuration.userContentController) { installed.fulfill() }
-            wait(for: [installed], timeout: 10)
-        }
+        let server = "https://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
 
         // The page finishes loading once the image has failed
-        pageLoaded = expectation(description: "Page loaded")
-        webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
-        wait(for: [pageLoaded!], timeout: 10)
-        return connectionCount > 0
+        load("<img src=\"\(server)/a.png\">")
+        XCTAssertEqual(connections.count, 0)
+
+        // Only the rules can have stopped the request, because without them it gets there
+        webView.configuration.userContentController.removeAllContentRuleLists()
+        _ = evaluateJS("""
+            window.hasFailed = false;
+            const image = new Image();
+            image.onerror = () => { hasFailed = true; };
+            image.src = "\(server)/b.png";
+            0
+            """)
+        XCTAssertTrue(waitForJS("hasFailed"))
+        XCTAssertGreaterThan(connections.count, 0)
     }
 }

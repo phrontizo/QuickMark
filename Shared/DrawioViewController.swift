@@ -16,8 +16,6 @@ class DrawioViewController: NSViewController, WKNavigationDelegate, WKUIDelegate
     /// Identifies the current file, so that callbacks for an earlier one are ignored.
     private var loadID = 0
     nonisolated(unsafe) private var completionHandler: ((Error?) -> Void)?
-    /// Called when `preferredContentSize` fits the diagram, which can be after `completion`.
-    var onMeasured: (() -> Void)?
     /// Until when to keep asking for the size of the diagram, while it has none.
     private var measuringDeadline: Date?
     /// How long to wait for the diagram before showing whatever there is.
@@ -48,8 +46,14 @@ class DrawioViewController: NSViewController, WKNavigationDelegate, WKUIDelegate
         view = previewView
     }
 
-    /// Shows a diagram. Calls `completion` once `preferredContentSize` fits it, or after
-    /// a few seconds without a result.
+    /// Makes room for the diagram once its size is known, which can be after `completion`.
+    /// Quick Look follows the preferred size.
+    func makeRoom(for size: CGSize) {
+        preferredContentSize = size
+    }
+
+    /// Shows a diagram. Calls `completion` once it has been measured, or after a few seconds
+    /// without a result.
     func show(xml: String, completion: @escaping (Error?) -> Void) {
         loadViewIfNeeded()
         // QuickLook can reuse the controller: complete the request this one replaces
@@ -166,13 +170,12 @@ class DrawioViewController: NSViewController, WKNavigationDelegate, WKUIDelegate
 
     private func applyDiagramSize(width: CGFloat, height: CGFloat) {
         measuringDeadline = nil
-        // Tell QuickLook the ideal window size: not too small to be useful,
+        // The ideal window size: not too small to be useful,
         // and capped at screen bounds
         let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1200, height: 900)
-        preferredContentSize = CGSize(
+        makeRoom(for: CGSize(
             width: min(max(width + 20, 400), screen.width * 0.8),
-            height: min(max(height + 20, 300), screen.height * 0.8))
-        onMeasured?()
+            height: min(max(height + 20, 300), screen.height * 0.8)))
 
         // Scale once QuickLook has had a chance to resize the view, then show it.
         // The page follows later size changes itself.

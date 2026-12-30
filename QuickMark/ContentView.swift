@@ -105,11 +105,12 @@ struct ContentView: View {
                 Text(previewExtension.name)
                     .font(.callout)
                     .fontWeight(.medium)
+                    .accessibilityAddTraits(.isHeader)
                 previewSwitch(previewExtension)
             }
             ForEach(features, id: \.self) { featureRow($0) }
             Spacer(minLength: 0)
-            appearancePicker(selection: appearance)
+            appearancePicker(previewExtension, selection: appearance)
         }
     }
 
@@ -131,8 +132,11 @@ struct ContentView: View {
             .help(status == .missing ? "Not installed" : "Quick Look preview")
     }
 
-    private func appearancePicker(selection: Binding<AppearancePreference>) -> some View {
-        Picker("Appearance", selection: selection) {
+    private func appearancePicker(
+        _ previewExtension: PreviewExtension, selection: Binding<AppearancePreference>
+    ) -> some View {
+        // Hidden labels are still read out by VoiceOver
+        Picker("\(previewExtension.name) appearance", selection: selection) {
             ForEach(AppearancePreference.allCases, id: \.self) { pref in
                 Text(pref.displayName).tag(pref)
             }
@@ -147,6 +151,7 @@ struct ContentView: View {
             Image(systemName: "checkmark")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -155,16 +160,29 @@ struct ContentView: View {
 
     /// Runs `action` and checks the extensions, one call after another. Only the newest
     /// result counts: an older one may be from before the latest switch.
+    ///
+    /// macOS registers the extensions of a new app around its first launch, so one that is
+    /// missing gets ten seconds to appear before the window says so.
     private func updateStatuses(after action: @escaping @Sendable () -> Void = {}) {
         let previousCheck = statusCheck
         previousCheck?.cancel()
         statusCheck = Task {
             await previousCheck?.value
-            let result = await Task.detached {
-                action()
-                return Dictionary(uniqueKeysWithValues: PreviewExtension.allCases.map { ($0, $0.status()) })
-            }.value
-            if !Task.isCancelled { statuses = result }
+            await Task.detached(operation: action).value
+            for retriesLeft in (0...10).reversed() {
+                let result = await Task.detached {
+                    Dictionary(uniqueKeysWithValues: PreviewExtension.allCases.map { ($0, $0.status()) })
+                }.value
+                if Task.isCancelled { return }
+                if retriesLeft == 0 || !result.values.contains(.missing) {
+                    statuses = result
+                    return
+                }
+                let known = statuses
+                statuses = result.filter { $0.value != .missing || known[$0.key] == .missing }
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+            }
         }
     }
 }

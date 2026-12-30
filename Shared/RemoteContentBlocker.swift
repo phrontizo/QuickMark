@@ -25,10 +25,11 @@ enum RemoteContentBlocker {
     ]
     """
 
-    /// Adds the rules to a web view's configuration. Load the page in `completion`:
-    /// the rules don't apply to requests made before then.
+    /// Adds the rules to a web view's configuration. Load the page in `completion`, because
+    /// the rules don't apply to requests made before then. It gets false if there are no
+    /// rules, for example because the disk is full. Then the page may not be loaded.
     @MainActor
-    static func install(in controller: WKUserContentController, completion: @escaping @MainActor () -> Void) {
+    static func install(in controller: WKUserContentController, completion: @escaping @MainActor (Bool) -> Void) {
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "remote-content", encodedContentRuleList: rules
         ) { ruleList, error in
@@ -38,7 +39,7 @@ enum RemoteContentBlocker {
             } else {
                 NSLog("QuickMark: can't block remote content: %@", error?.localizedDescription ?? "unknown error")
             }
-            completion()
+            completion(ruleList != nil)
         }
     }
 }

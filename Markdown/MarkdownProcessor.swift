@@ -24,6 +24,12 @@ enum MarkdownProcessor {
     /// Blockquote markers, list markers and indentation at the start of a line.
     private static let containerPattern = #/(?:[ \t]*(?:>|[-*+](?=[ \t])|[0-9]{1,9}[.)](?=[ \t])))*[ \t]*/#
 
+    // Not written where they are used, because a regex literal is compiled each time it runs
+    private static let linkEndPattern = #/\]\([^)\n]*\)/#
+    private static let blockMarkerPattern = #/>|(?:-+|\++|\*+|\#+|=+)(?:[ \t]|$)/#
+    private static let listNumberPattern = #/([0-9]{1,9})[.)](?:[ \t]|$)/#
+    private static let backticksPattern = #/`+/#
+
     /// The most text that the diagrams may add to a document, because a short document
     /// can refer to the same large file many times. Later references stay as they are.
     private static let maximumEmbeddedSize = 20_000_000
@@ -36,8 +42,9 @@ enum MarkdownProcessor {
     /// References inside code are left alone, and so are those in table rows,
     /// because a table cell can't hold a fenced block.
     static func resolveDrawioReferences(_ markdown: String, baseURL: URL) -> String {
-        // Going through a very long document line by line takes seconds
-        guard markdown.utf8.count <= 10_000_000,
+        // Going through a very long document line by line takes seconds, and nothing can
+        // interrupt it
+        guard markdown.utf8.count <= 2_000_000,
               markdown.range(of: ".drawio", options: .caseInsensitive) != nil else { return markdown }
 
         var output: [String] = []
@@ -47,12 +54,13 @@ enum MarkdownProcessor {
         var inList = false
         var previousWasBlank = true
         var previousWasIndentedCode = false
+        var tableQuoteDepth: Int?
 
         // Swift treats CRLF as a single Character, so normalise before splitting.
         let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n")
             .split(separator: "\n", omittingEmptySubsequences: false)
 
-        for line in lines {
+        for (index, line) in lines.enumerated() {
             let container = line.prefixMatch(of: containerPattern)?.output ?? ""
             let content = line[container.endIndex...]
             let quoteDepth = container.count { $0 == ">" }
@@ -76,6 +84,15 @@ enum MarkdownProcessor {
                 inList = false
             }
 
+            // A table begins with a header and a delimiter row. Its rows don't need a leading
+            // pipe. A line without any pipe is taken for what follows the table.
+            if isBlank || hasListMarker || quoteDepth != tableQuoteDepth { tableQuoteDepth = nil }
+            if tableQuoteDepth == nil, index + 1 < lines.count, content.contains("|") {
+                let next = lines[index + 1]
+                let nextContainer = next.prefixMatch(of: containerPattern)?.output ?? ""
+                if isTableDelimiter(next[nextContainer.endIndex...]) { tableQuoteDepth = quoteDepth }
+            }
+
             let isIndentedCode = !isBlank && !inList && !hasListMarker
                 && indentWidth(of: container) >= 4
                 && (previousWasBlank || previousWasIndentedCode)
@@ -88,6 +105,9 @@ enum MarkdownProcessor {
                 output.append(String(line))
             } else if let fence = CodeFence(opening: content, indent: indentWidth(of: container), quoteDepth: quoteDepth) {
                 openFence = fence
+                tableQuoteDepth = nil
+                output.append(String(line))
+            } else if tableQuoteDepth != nil, content.contains("|") {
                 output.append(String(line))
             } else if let expanded = expandReferences(
                 in: content, container: container, baseURL: baseURL, remainingSize: &remainingSize
@@ -102,13 +122,28 @@ enum MarkdownProcessor {
         return didReplace ? output.joined(separator: "\n") : markdown
     }
 
+    /// Whether a line separates a table's header from its rows, as in `--- | :-:`.
+    private static func isTableDelimiter(_ content: Substring) -> Bool {
+        guard content.contains("|"), content.utf8.allSatisfy({ " \t|:-".utf8.contains($0) }) else { return false }
+        var cells = content.split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces)[...] }
+        if cells.first?.isEmpty == true { cells.removeFirst() }
+        if cells.last?.isEmpty == true { cells.removeLast() }
+        return !cells.isEmpty && cells.allSatisfy { cell in
+            var dashes = cell
+            if dashes.hasPrefix(":") { dashes.removeFirst() }
+            if dashes.hasSuffix(":") { dashes.removeLast() }
+            return !dashes.isEmpty && dashes.allSatisfy { $0 == "-" }
+        }
+    }
+
     /// Expands the draw.io references in one line. A fenced block has to start on its
     /// own line, so any text around the reference moves to separate lines that stay in
     /// the same blockquote or list item. Returns nil if there is nothing to expand.
     private static func expandReferences(
         in content: Substring, container: Substring, baseURL: URL, remainingSize: inout Int
     ) -> [String]? {
-        guard content.range(of: ".drawio", options: .caseInsensitive) != nil else { return nil }
+        guard remainingSize >= 0, content.range(of: ".drawio", options: .caseInsensitive) != nil else { return nil }
         var codeSpans = codeSpanRanges(in: content)[...]
         // List markers must not repeat, or each line would start a new item.
         let continuation = String(container.map { " \t>".contains($0) ? $0 : " " })
@@ -130,10 +165,11 @@ enum MarkdownProcessor {
             }
 
             // The container is repeated on each line of the diagram, on those of the
-            // fence, and on that of the text before it. A line also has a cost of its own.
+            // fence, and on that of the text before it. A line also has a cost of its own,
+            // and so has reading the file, which allows for almost 10,000 small diagrams.
             let lineCount = xml.utf8.count { $0 == UInt8(ascii: "\n") } + 4
-            remainingSize -= xml.utf8.count + lineCount * (container.utf8.count + 16)
-            guard remainingSize >= 0 else { continue }
+            remainingSize -= 2_000 + xml.utf8.count + lineCount * (container.utf8.count + 16)
+            guard remainingSize >= 0 else { break }
 
             let range = includingEnclosingLink(match.range, in: content)
             let before = content[cursor..<range.lowerBound].trimmingCharacters(in: .whitespaces)
@@ -176,16 +212,16 @@ enum MarkdownProcessor {
     ) -> Range<Substring.Index> {
         guard range.lowerBound > content.startIndex,
               content[content.index(before: range.lowerBound)] == "[",
-              let suffix = content[range.upperBound...].prefixMatch(of: #/\]\([^)\n]*\)/#) else { return range }
+              let suffix = content[range.upperBound...].prefixMatch(of: linkEndPattern) else { return range }
         return content.index(before: range.lowerBound)..<suffix.range.upperBound
     }
 
     /// Text moved onto its own line must not turn into a list, heading or quote.
     private static func escapingBlockMarker(_ text: String) -> String {
-        if text.prefixMatch(of: #/>|(?:-+|\++|\*+|\#+|=+)(?:[ \t]|$)/#) != nil {
+        if text.prefixMatch(of: blockMarkerPattern) != nil {
             return "\\" + text
         }
-        if let number = text.prefixMatch(of: #/([0-9]{1,9})[.)](?:[ \t]|$)/#) {
+        if let number = text.prefixMatch(of: listNumberPattern) {
             return "\(number.output.1)\\\(text[number.output.1.endIndex...])"
         }
         return text
@@ -220,7 +256,7 @@ enum MarkdownProcessor {
     /// Ranges of the inline code spans in a line.
     private static func codeSpanRanges(in line: Substring) -> [Range<Substring.Index>] {
         var ranges: [Range<Substring.Index>] = []
-        let runs = line.matches(of: #/`+/#).map(\.range)
+        let runs = line.matches(of: backticksPattern).map(\.range)
         // For each run, the index of the next one of the same length
         var next = [Int?](repeating: nil, count: runs.count)
         var latest: [Int: Int] = [:]

@@ -9,6 +9,7 @@ set -euo pipefail
 
 APP="${1:?usage: check-entitlements.sh path/to/QuickMark.app}"
 EXCEPTION=com.apple.security.temporary-exception.files
+SETTINGS=/Library/Preferences/com.phrontizo.QuickMark.plist
 REQUIRED=(com.apple.security.app-sandbox com.apple.security.network.client)
 
 failed=0
@@ -19,12 +20,15 @@ fail() {
 
 for extension in QuickMarkPreview QuickMarkDrawio QuickMarkStructured; do
   entitlements=$(codesign -d --entitlements - --xml "$APP/Contents/PlugIns/$extension.appex")
+  compact=$(tr -d '[:space:]' <<<"$entitlements")
   required=("${REQUIRED[@]}")
+  [[ "$compact" != *".read-write</key>"* ]] || fail "$extension can write files"
   if [ "$extension" = QuickMarkPreview ]; then
     # For the images and diagrams next to a document
     required+=("$EXCEPTION.absolute-path.read-only")
   else
-    required+=("$EXCEPTION.home-relative-path.read-only")
+    [[ "$compact" == *"<key>$EXCEPTION.home-relative-path.read-only</key><array><string>$SETTINGS</string></array>"* ]] \
+      || fail "$extension should only read the app's settings in the home folder"
     [[ "$entitlements" != *"<key>$EXCEPTION.absolute-path."* ]] || fail "$extension can read files anywhere"
   fi
   for key in "${required[@]}"; do

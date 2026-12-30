@@ -12,7 +12,7 @@ macOS has no built-in Markdown preview. QuickLook shows `.md` files as plain tex
 
 - **Formatted Markdown** — headings, lists, tables, blockquotes, links, images
 - **Syntax-highlighted code blocks** — via highlight.js
-- **LaTeX math** — inline (`$...$`) and display (`$$...$$`) via KaTeX + texmath
+- **LaTeX math** — inline (`$...$`) and display (`$$...$$` or a `math` code block) via KaTeX + texmath
 - **Mermaid diagrams** — flowcharts, sequence diagrams, etc.
 - **Task lists & footnotes** — via markdown-it plugins
 - **Embedded draw.io diagrams** — `![diagram](file.drawio)` references rendered inline, with optional fragment to select a page by name (`![](file.drawio#Key Derivation)`) or 0-based index (`![](file.drawio#2)`)
@@ -62,6 +62,15 @@ open QuickMark.xcodeproj
 ```
 
 The JS/CSS libraries are in the repository. To upgrade one, change its version in `scripts/download-libs.sh`, then run `./scripts/download-libs.sh --rehash`.
+
+The project is set up for the author's developer team. To build in Xcode, choose your own team under Signing & Capabilities for the app and its three extensions, again after each `xcodegen generate`. You can also build without a team, as CI does:
+
+```bash
+xcodebuild build -scheme QuickMark -destination "platform=macOS" \
+  -derivedDataPath build/DerivedData CODE_SIGN_IDENTITY="-"
+```
+
+The app is then in `build/DerivedData/Build/Products/Debug`.
 
 Build and run the **QuickMark** scheme. The host app has a switch for each extension and links to System Settings if any need enabling.
 

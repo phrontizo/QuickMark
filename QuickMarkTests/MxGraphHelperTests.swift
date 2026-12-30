@@ -33,7 +33,7 @@ class MxGraphHelperTests: XCTestCase {
         let result = MxGraphHelper.drawioDiv(xml: xml)
 
         // Ampersands in the JSON must be HTML-escaped for the attribute
-        XCTAssertTrue(result.contains("&amp;"), "Ampersands should be HTML-escaped")
+        XCTAssertTrue(result.contains("A&amp;amp;B"), "Ampersands should be HTML-escaped")
     }
 
     func testDrawioDivEscapesAngleBrackets() {

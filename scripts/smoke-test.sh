@@ -70,6 +70,19 @@ check() {
   done
 }
 
+# Shows what Quick Look and the extensions are doing, to find out which one is stuck
+diagnose() {
+  local id
+  cat "$SHOTS/qlmanage.log"
+  for id in $(pgrep "qlmanage|QuickMark|QuickLookUIService" || true); do
+    echo "--- $(ps -o pid=,etime=,time=,command= -p "$id")"
+    # The main thread comes first
+    sudo -n sample "$id" 1 -mayDie 2>/dev/null | sed -n '/^Call graph/,$p' | head -45 || true
+  done
+  log show --last 40s --style compact --predicate 'process == "qlmanage" OR process BEGINSWITH "QuickMark" OR process == "QuickLookUIService"' \
+    | grep -v " Db " | cut -c1-260 | tail -100 || true
+}
+
 # preview <file> <arguments of check>: also shows how long the preview took to appear
 preview() {
   local file=$1 name=$2 minimum=$3 last=${!#}
@@ -78,11 +91,13 @@ preview() {
   qlmanage -p "$file" >"$SHOTS/qlmanage.log" 2>&1 &
   local id=$!
   SECONDS=0
-  while [ "$SECONDS" -lt 20 ]; do
+  local has_appeared=
+  while [ -z "$has_appeared" ] && [ "$SECONDS" -lt 20 ]; do
     screencapture -x "$SHOTS/$name.png"
-    if [ "$("$TOOL" "$SHOTS/$name.png" "$last")" -gt "$minimum" ]; then break; fi
+    if [ "$("$TOOL" "$SHOTS/$name.png" "$last")" -gt "$minimum" ]; then has_appeared=1; fi
   done
   echo "$name: took $SECONDS s"
+  [ -n "$has_appeared" ] || diagnose
   sleep 1
   check "$@"
   pgrep -fl QuickMark || true

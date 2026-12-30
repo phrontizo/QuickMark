@@ -27,6 +27,21 @@ class FileUtilitiesTests: XCTestCase {
         XCTAssertEqual(try FileUtilities.readFile(at: file), "\u{201C}hi\u{201D} \u{20AC}5 \u{2014} \u{E9}")
     }
 
+    func testReadFileUsesTheEncodingOfAnXMLFile() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("test-xml-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+        let cases: [(String, [UInt8], String)] = [
+            ("<?xml version=\"1.0\" encoding=\"windows-1251\"?>", [0xCF, 0xF0, 0xE8], "\u{41F}\u{440}\u{438}"),
+            ("<?xml version='1.0' encoding='ISO-8859-1'?>", [0x93, 0xE9, 0x94], "\u{201C}\u{E9}\u{201D}"),
+            ("<?xml version=\"1.0\" encoding=\"UTF-16\"?>", [0xE9], "\u{E9}"),
+            ("<?xml version=\"1.0\" encoding=\"unknown\"?>", [0xE9], "\u{E9}"),
+        ]
+        for (declaration, bytes, text) in cases {
+            try (Data(declaration.utf8) + Data(bytes)).write(to: file)
+            XCTAssertEqual(try FileUtilities.readFile(at: file), declaration + text)
+        }
+    }
+
     func testReadFileRefusesPipesAndLargeFiles() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

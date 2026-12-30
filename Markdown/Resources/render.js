@@ -31,7 +31,7 @@
     // Only autolink what GitHub does: explicit URLs, "www." and email addresses.
     // Fuzzy links would turn file names such as README.md or main.rs into web links,
     // because .md and .rs are top-level domains.
-    // linkify-it checks every "www." and "//", even inside a link that it has already
+    // linkify-it checks every "www." and "http:", even inside a link that it has already
     // found, and a check can read up to the next space. On long lines without spaces that
     // takes quadratic time, and WebKit gives up on very long links. So a link has a
     // maximum length, and all checks together may read a few times what an ordinary
@@ -52,9 +52,8 @@
             return length;
         };
     }
-    ["http:", "//"].forEach(function(name) {
-        md.linkify.add(name, { validate: limited(md.linkify.__schemas__[name].validate) });
-    });
+    md.linkify.add("http:", { validate: limited(md.linkify.__schemas__["http:"].validate) });
+    md.linkify.add("//", null);
     md.linkify.set({ fuzzyLink: false }).add("www.", {
         validate: limited(function(text, pos, self) {
             // Anchored, or each invalid "www." would search the rest of the text
@@ -64,6 +63,10 @@
         }),
         normalize: function(match) { match.url = "http://" + match.url; }
     });
+
+    // "//host/path" takes the scheme of the page, which is https on GitHub
+    var normalizeLink = md.normalizeLink;
+    md.normalizeLink = function(url) { return normalizeLink(url.replace(/^\/\//, "https://")); };
 
     // Task lists: "- [ ] open" and "- [x] done". The checkboxes are disabled: toggling
     // one can't change the file.
@@ -120,9 +123,55 @@
     }
 
     if (typeof texmath !== "undefined" && typeof katex !== "undefined") {
+        // texmath drops what follows a closing "$$" on the same line. A formula in one line
+        // isn't a block then: as part of a paragraph, it keeps its text next to it. One with
+        // several lines stays a block, because its lines can look like a list or have a blank
+        // line between them. The text after it is parsed below.
+        texmath.rules.dollars.block.forEach(function(rule) {
+            rule.post = function(text, outerSpace, end) {
+                var rest = /[ \t]*(?:\n|$)/y;
+                rest.lastIndex = end + 1;
+                if (rest.test(text)) return true;
+                return rule.name === "math_block" && text.slice(text.lastIndexOf("$$", end - 2), end).includes("\n");
+            };
+        });
+
         // Each "$" makes texmath search the rest of the line for the closing one, so
         // rule out the ones that have none first. All the "$" before it share one search.
         var closing = { text: null, from: 0, index: -1 };
+
+        // The code spans of each text, in order, as [start, end]. Footnotes in a line are texts of
+        // their own, so the parser goes back and forth between texts. The next run of backticks
+        // of the same length closes a span.
+        var codeSpans = new Map();
+        function isInCode(text, index) {
+            var ranges = codeSpans.get(text);
+            if (!ranges) {
+                var runs = Array.from(text.matchAll(/`+/g), function(match) {
+                    var before = match.index;
+                    while (text[before - 1] === "\\") before--;
+                    return { start: match.index, length: match[0].length, isEscaped: (match.index - before) % 2 === 1 };
+                });
+                var latest = {}, next = [];
+                for (var i = runs.length - 1; i >= 0; i--) {
+                    next[i] = latest[runs[i].length];
+                    latest[runs[i].length] = i;
+                }
+                codeSpans.set(text, ranges = []);
+                for (i = 0; i < runs.length; i++) {
+                    if (runs[i].isEscaped || next[i] === undefined) continue;
+                    ranges.push([runs[i].start, runs[next[i]].start]);
+                    i = next[i];
+                }
+            }
+            var low = 0, high = ranges.length;
+            while (low < high) {
+                var middle = (low + high) >> 1;
+                if (ranges[middle][1] < index) low = middle + 1; else high = middle;
+            }
+            return low < ranges.length && ranges[low][0] < index;
+        }
+
         texmath.rules.dollars.inline.forEach(function(rule) {
             if (rule.name !== "math_inline") return;
             rule.pre = function(text, outerSpace, start) {
@@ -133,7 +182,7 @@
                     pattern.lastIndex = from;
                     var match = pattern.exec(text);
                     closing = { text: text, from: from, index: match ? match.index : Infinity,
-                        isDollar: !!match && match[0].length === 2 };
+                        isDollar: !!match && match[0].length === 2 && !isInCode(text, match.index + 1) };
                 }
                 return closing.isDollar && texmath.$_post(text, outerSpace, closing.index + 1);
             };
@@ -155,12 +204,28 @@
             return "";
         } } });
         var engine = { renderToString: function(tex, options) {
+            // GitHub's other notation for a formula in a line: $`x`$
+            tex = tex.replace(/^`([^]+)`$/, "$1");
             macroAllowance = Math.max(macroAllowance, 0) + 10 * tex.length;
             // Each "#1" is filled in before the result can be checked
             if ((tex.match(/#[1-9]/g) || []).length * tex.length > 5000000) throw new Error("Macros are too long");
             return katex.renderToString(tex, options);
         } };
         md.use(texmath, { engine: engine, delimiters: "dollars", katexOptions: { throwOnError: false } });
+        texmath.rules.dollars.block.forEach(function(rule) {
+            var parse = texmath.block(rule);
+            md.block.ruler.at(rule.name, function(state, startLine, endLine, silent) {
+                if (!parse(state, startLine, endLine, silent)) return false;
+                var line = state.line - 1, end = rule.rex.lastIndex;
+                if (silent || !state.src.slice(end, state.eMarks[line]).trim()) return true;
+                // Go on with the text after the closing "$$"
+                state.bMarks[line] = end;
+                state.tShift[line] = state.src.slice(end, state.eMarks[line]).search(/[^ \t]/);
+                state.sCount[line] = state.blkIndent;
+                state.line = line;
+                return true;
+            });
+        });
     }
 
     // Heading anchors, with "-1", "-2"... after a slug that is already taken
@@ -180,6 +245,15 @@
             taken[id] = true;
             token.attrSet("id", id);
             token.attrSet("tabindex", "-1");
+        });
+    });
+
+    // For the style sheet, which can't tell whether there is text before a block
+    md.core.ruler.after("block", "leading-blocks", function(state) {
+        state.tokens.forEach(function(token, i, tokens) {
+            if (token.type === "list_item_open" && /^(fence|code_block|table_open)$/.test(tokens[i + 1].type)) {
+                token.attrJoin("class", "starts-with-block");
+            }
         });
     });
 
@@ -223,7 +297,7 @@
     md.renderer.rules.image = function(tokens, idx, options, env, self) {
         var token = tokens[idx];
         var src = token.attrGet("src");
-        if (!/^(https?:)?\/\//i.test(src)) return defaultImage(tokens, idx, options, env, self);
+        if (!/^https?:\/\//i.test(src)) return defaultImage(tokens, idx, options, env, self);
         var label = md.utils.escapeHtml(self.renderInlineAsText(token.children, options, env) || src);
         // An image that is already inside a link can't hold another link
         if (linkScan.tokens !== tokens || linkScan.index > idx) linkScan = { tokens: tokens, index: 0, depth: 0 };
@@ -232,7 +306,7 @@
             else if (tokens[linkScan.index].type === "link_close") linkScan.depth--;
         }
         if (linkScan.depth > 0) return '<span class="remote-image">' + label + "</span>";
-        return '<a class="remote-image" href="' + md.utils.escapeHtml(src.replace(/^\/\//, "https://")) + '">' + label + "</a>";
+        return '<a class="remote-image" href="' + md.utils.escapeHtml(src) + '">' + label + "</a>";
     };
 
     // Custom fence rules: render mermaid and drawio blocks as divs instead of <pre><code>
@@ -241,7 +315,14 @@
         var token = tokens[idx];
         var info = token.info.trim();
 
-        if (info === "mermaid") {
+        // Other tools write attributes after the language
+        var language = info.split(/\s+/)[0].toLowerCase();
+
+        if (language === "math" && typeof texmath !== "undefined" && typeof katex !== "undefined") {
+            return "<section><eqn>" + texmath.render(token.content, true, { throwOnError: false }) + "</eqn></section>\n";
+        }
+
+        if (language === "mermaid") {
             // HTML-escape the content to prevent injection; mermaid reads textContent
             // so it sees the original unescaped text (arrows like --> work correctly).
             return '<div class="mermaid">' + md.utils.escapeHtml(token.content) + "</div>\n";
@@ -334,7 +415,8 @@
         if (!rest.length) {
             var list = first.match(/^\[([^[\]{}]*)\]$/);
             if (!list) return unquote(first);
-            return (list[1].match(/"[^"]*"|'[^']*'|[^,"']+/g) || [])
+            // An item that starts with a quote ends with one, any other at the next comma
+            return (list[1].match(/"(?:[^"\\]|\\.)*"[^,]*|'(?:[^']|'')*'[^,]*|[^,\s][^,]*/g) || [])
                 .map(function(item) { return unquote(item.trim()); }).filter(Boolean).join(", ");
         }
         // A list of plain values
@@ -625,6 +707,8 @@
                 if (!diagrams.length) return;
                 mermaid.run({ nodes: [diagrams.shift()] }).catch(function(e) {
                     console.error("Mermaid rendering failed:", e);
+                    // Or the settings of this diagram would make all later ones fail too
+                    mermaid.mermaidAPI.reset();
                 }).then(function() { setTimeout(renderNext, 0); });
             })();
         } catch (e) {

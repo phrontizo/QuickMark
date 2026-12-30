@@ -13,7 +13,7 @@ enum PlainTextPage {
         if let text {
             // Scalars rather than characters: one character can have any number of scalars
             let shown = String(text.unicodeScalars.prefix(maximumLength))
-            notice = "This preview took too long to draw, so the file's text is shown instead."
+            notice = "This preview can't be drawn, so the file's text is shown instead."
             if shown.unicodeScalars.count < text.unicodeScalars.count { notice += " Only the beginning is shown." }
             body = "<pre>\n\(shown.htmlEscaped)</pre>\n"
         }

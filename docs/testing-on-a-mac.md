@@ -31,6 +31,7 @@ CI checks that previews appear in Quick Look and that the app opens a diagram. I
 
 - [ ] A Markdown file opens with its contents, local images and any embedded draw.io diagram.
 - [ ] Clicking a table of contents entry scrolls to it, and the highlighted entry follows as you scroll.
+- [ ] Text copied from a Markdown preview with Command-A and Command-C leaves out the table of contents.
 - [ ] A web link opens in the browser. A link to another `.md` file opens in the preview.
 - [ ] `sample.drawio` opens at a size that fits the diagram, with two connectors. Making the window smaller shrinks the diagram, and pinching zooms in.
 - [ ] `multi-page.drawio` switches pages from its tabs. Each page fits the window, and the tabs keep their size. The Icons page shows an AWS icon and an Azure icon, also without an internet connection.
@@ -38,7 +39,8 @@ CI checks that previews appear in Quick Look and that the app opens a diagram. I
 - [ ] A JSON file of about 20 KB appears as quickly as a small one. Its long lines wrap, without a horizontal scroll bar.
 - [ ] Moving through several files with the arrow keys while the preview is open shows each one, without a blank window.
 - [ ] The QuickMark app shows a switch next to each of its three headings. Switching off Markdown previews there makes a Markdown file open as plain text or in another app's preview, and the switch agrees with System Settings. Switching it on again brings the preview back.
-- [ ] Right-clicking `multi-page.drawio` and choosing Open With > QuickMark shows it in a window that fits the diagram, without the settings window. The page tabs, pinching, View > Zoom In and View > Fit to Window work. QuickMark > Settings opens the settings, and closing the last window quits the app.
+- [ ] Right-clicking `multi-page.drawio` and choosing Open With > QuickMark shows it in a window that fits the diagram, without the settings window. The page tabs, pinching, View > Zoom In (also with Command-=) and View > Fit to Window work. QuickMark > Settings opens the settings, and closing the last window quits the app.
+- [ ] Two diagrams opened at once appear in two windows. The second is a little lower and to the right, so both title bars are visible.
 - [ ] A diagram that was double-clicked before still opens in the same app as before the update.
 - [ ] Previews follow the system when you switch between light and dark, and the appearance settings in the QuickMark app override it.
 
